@@ -260,7 +260,6 @@ export const toolkit = [
         "label": "TOOLS & PLATFORMS",
         "skills": [
           "Docker",
-          "AWS",
           "Git",
           "GitHub",
           "React",
