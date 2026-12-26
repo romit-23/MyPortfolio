@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://romit-23.github.io/MyPortfolio/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index-Dx-sEJEJ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DjlDHwlD.css">
+  <script type="module" crossorigin src="./assets/index--ECBVKfu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dt_3JzVJ.css">
 </head>
 <body>
 <a class="skip-link" href="#flight">Skip to content</a>
@@ -65,9 +65,12 @@
     <div class="stop-copy"><div class="copy">
       <h2>AgentGate</h2>
       <p class="purpose">Stops a pull request when it makes an LLM agent worse.</p>
-      <p>It checks quality, safety, cost and speed. In testing, the statistics and the security suite together blocked all 5 versions I broke on purpose. An unchanged agent was never blocked in 10 trials.</p>
-      <p>Open source, on PyPI and GitHub Marketplace.</p>
-      <p class="actions"><a class="pill" href="https://agentgate-ci.pages.dev">Open the live dashboard</a><a class="pill" href="https://github.com/romit-23/AgentGate">AgentGate on GitHub</a></p>
+      <p>It checks quality, safety, cost and speed. In testing, the statistics and the security suite together blocked all 5 versions I broke on purpose. An unchanged agent was never blocked in 10 trials. It is open source, on PyPI and GitHub Marketplace.</p>
+      <div class="shots">
+        <a href="./shots/blocked.webp" data-note="A real run that AgentGate blocked. This version was broken on purpose for the test." data-w="1680" data-h="890"><img src="./shots/blocked-small.webp" width="640" height="400" loading="lazy" alt="Table from the AgentGate dashboard: answer correctness fell from 0.93 to 0.85 and the change was blocked."><span>A real blocked run</span></a>
+        <a href="./shots/dashboard.webp" data-note="The public dashboard. It is a saved copy of real test runs, including the versions broken on purpose." data-w="1680" data-h="1050"><img src="./shots/dashboard-small.webp" width="640" height="400" loading="lazy" alt="AgentGate dashboard with trend lines for answer correctness, tool selection, recall, groundedness, latency and cost."><span>The dashboard</span></a>
+      </div>
+      <p class="actions"><a class="pill" href="https://agentgate-dashboard.pages.dev/">Open the dashboard</a><a class="pill" href="https://github.com/romit-23/AgentGate">AgentGate on GitHub</a></p>
     </div></div>
   </section>
 
@@ -95,8 +98,11 @@
     <div class="stop-copy"><div class="copy">
       <h2>ProofFit</h2>
       <p class="purpose">Tailors a resume, then checks each line against real evidence.</p>
-      <p>I tested the checker on 120 lines it had not seen. It caught all 20 invented numbers, tools, names and solo claims. It caught only 18 of 40 lines that inflated scope or results, and wrongly flagged 4 of 60 honest ones.</p>
-      <p>The test lines were labelled by an AI, not by a person.</p>
+      <p>I tested the checker on 120 lines it had not seen. It caught all 20 invented numbers, tools, names and solo claims. It caught only 18 of 40 lines that inflated scope or results, and wrongly flagged 4 of 60 honest ones. The test lines were labelled by an AI, not by a person.</p>
+      <div class="shots">
+        <a href="./shots/check.webp" data-note="Real output of the check command, on the sample profile in the repo." data-w="1600" data-h="704"><img src="./shots/check-small.webp" width="640" height="400" loading="lazy" alt="ProofFit command line output: 65%, Kubernetes and the word led are flagged as not in the evidence, and the line is not supported."><span>Stopping a false line</span></a>
+        <a href="./shots/resume.webp" data-note="A resume ProofFit wrote from the sample profile. The person is made up." data-w="1311" data-h="1051"><img src="./shots/resume-small.webp" width="640" height="400" loading="lazy" alt="One-page sample resume for a made-up person, written by ProofFit."><span>A resume it wrote</span></a>
+      </div>
       <p class="actions"><a class="pill" href="https://github.com/romit-23/prooffit">ProofFit on GitHub</a></p>
     </div></div>
   </section>
@@ -105,8 +111,11 @@
     <div class="stop-copy"><div class="copy">
       <h2>Research Reader</h2>
       <p class="purpose">Read a paper, mark it up and ask questions about it.</p>
-      <p>A full-stack app for PDF highlights, comments and notes you can export as Markdown. AI can explain a passage, answer a question or write a summary.</p>
-      <p>Built with React, TypeScript, PDF.js and FastAPI.</p>
+      <p>A full-stack app for PDF highlights, comments and notes you can export as Markdown. AI can explain a passage, answer a question or write a summary. Built with React, TypeScript, PDF.js and FastAPI.</p>
+      <div class="shots">
+        <a href="./shots/reader.webp" data-note="Reading view, with highlights on the page and comments beside it. The paper is a sample." data-w="1600" data-h="1000"><img src="./shots/reader-small.webp" width="640" height="400" loading="lazy" alt="Research Reader showing a paper with coloured highlights and a list of comments beside it."><span>Highlights and comments</span></a>
+        <a href="./shots/library.webp" data-note="The library, with reading progress for each paper." data-w="1600" data-h="1000"><img src="./shots/library-small.webp" width="640" height="400" loading="lazy" alt="Research Reader document library with three papers and reading progress."><span>The paper library</span></a>
+      </div>
       <p class="actions"><a class="pill" href="https://github.com/romit-23/research-reader">Research Reader on GitHub</a></p>
     </div></div>
   </section>
@@ -134,6 +143,9 @@
       <h2>Fraud detection</h2>
       <p class="purpose">Looks for rare fraud in a very large set of payments.</p>
       <p>The dataset has 6.36 million transactions, and only 0.13% are fraud. I built new features, used SMOTE for the imbalance, and trained Random Forest and XGBoost models.</p>
+      <div class="shots">
+        <a href="./shots/fraud.webp" data-note="Chart from the notebook. In this dataset, fraud appears only in cash-outs and transfers. The legitimate chart is a random sample." data-w="1237" data-h="538"><img src="./shots/fraud-small.webp" width="640" height="400" loading="lazy" alt="Two bar charts. Fraud appears only in cash-out and transfer transactions; a legitimate sample is spread over five types."><span>From the notebook</span></a>
+      </div>
       <p class="actions"><a class="pill" href="https://github.com/romit-23/Fraud-Detection-Model">Fraud detection on GitHub</a></p>
     </div></div>
   </section>
@@ -193,7 +205,23 @@
     </div>
   </section>
 </main>
+<dialog class="viewer" aria-label="Screenshot">
+  <form method="dialog"><button class="pill">Close</button></form>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</dialog>
 <script>
+(function () {
+  const box = document.querySelector(".viewer"), img = box.querySelector("img"), note = box.querySelector("figcaption"), root = document.documentElement;
+  document.addEventListener("click", function (e) {
+    const a = e.target.closest(".shots a");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return;
+    e.preventDefault();
+    img.width = a.dataset.w; img.height = a.dataset.h; img.src = a.href; img.alt = a.querySelector("img").alt; note.textContent = a.dataset.note;
+    root.style.overflow = "hidden"; box.showModal();
+  });
+  box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
+  box.addEventListener("close", function () { root.style.overflow = ""; img.removeAttribute("src"); });
+})();
 document.getElementById("menu").addEventListener("click", function (e) {
   if (e.target.closest("a") && this.matches(":popover-open")) this.hidePopover();
 });

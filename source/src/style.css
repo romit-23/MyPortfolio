@@ -79,6 +79,19 @@ h1 { font-size: min(9vw, 14rem); line-height: .92; white-space: nowrap; font-wei
 .role { font-weight: 660; font-size: 1.25rem; }
 .offer { font-size: 1.25rem; line-height: 1.4; }
 
+/* Real screenshots */
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.shots a { display: grid; align-content: start; gap: .4rem; font-weight: 560; font-size: 1rem; line-height: 1.3; }
+.shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: .4rem; transition: scale .2s; }
+.shots a:hover img { scale: 1.03; }
+.shots a:only-child { grid-column: 1 / -1; max-width: 16rem; }
+.viewer { width: fit-content; max-width: 94vw; max-height: 94dvh; margin: auto; padding: 0; border: 0; background: none; color: var(--white); }
+.viewer::backdrop { background: rgb(18 2 10 / .92); }
+.viewer form { display: flex; justify-content: flex-end; padding: 4px 4px .7rem; }
+.viewer figure { margin: 0; display: grid; justify-items: center; gap: .8rem; }
+.viewer img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(94dvh - 9.5rem); border-radius: .4rem; background: #fff; }
+.viewer figcaption { max-width: 44rem; text-align: center; }
+
 /* Longer copy, in the same world */
 .stop[data-wide] .copy { width: min(43rem, 47vw); gap: 1.4rem; }
 .stop[data-side="left"][data-wide] .stop-copy::before { background: linear-gradient(90deg, rgb(18 2 10 / .93), rgb(18 2 10 / .86) 46%, transparent 72%); }
@@ -103,6 +116,11 @@ h1 { font-size: min(9vw, 14rem); line-height: .92; white-space: nowrap; font-wei
 @media (max-height: 740px) and (min-width: 761px) {
   :root { --head: 4.1rem; }
   .stop-copy { padding-top: calc(var(--head) + 1.25rem); padding-bottom: 3.75rem; }
+  .stop[data-side] .copy { gap: .8rem; font-size: 1rem; line-height: 1.45; }
+  .stop:not([data-wide]) .copy h2 { font-size: 2.5rem; }
+  .copy .purpose { font-size: 1.15rem; }
+  .copy .actions { margin-top: .1rem; }
+  .shots img { aspect-ratio: 16 / 8; }
   .stop[data-wide] .copy { gap: .95rem; font-size: 1rem; line-height: 1.45; }
   .stop[data-wide] .copy h2 { font-size: 2.4rem; }
   .stop[data-wide] .copy .second { font-size: 1.7rem; margin-top: .3rem; }
