@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romit Addagatla, Python AI Engineer in Mumbai</title>
+<meta name="description" content="Romit Addagatla builds LLM agents and the tests that decide if they ship. Projects, experience and contact.">
+<meta name="theme-color" content="#12020a">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Romit Addagatla, Python AI Engineer in Mumbai">
+<meta property="og:description" content="LLM agents and the tests that decide if they ship.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romit-23.github.io/MyPortfolio/">
+<meta property="og:image" content="https://romit-23.github.io/MyPortfolio/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://romit-23.github.io/MyPortfolio/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<a class="skip-link" href="#flight">Skip to content</a>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="name" href="#hero">Romit Addagatla</a>
+  <button class="menu-button pill" type="button" popovertarget="menu">Menu</button>
+  <nav id="menu" class="menu" popover aria-label="Main">
+    <a class="pill" href="#agentgate">Projects</a>
+    <a class="pill" href="#experience">Experience</a>
+    <a class="pill" href="#contact">Contact</a>
+    <a class="pill" href="https://github.com/romit-23">GitHub</a>
+    <a class="pill" href="./Romit-Addagatla-Resume.pdf">Resume</a>
+  </nav>
+</header>
+
+<nav class="stops" aria-label="Sections">
+  <a href="#hero"><span>Start</span></a>
+  <a href="#agentgate"><span>AgentGate</span></a>
+  <a href="#decides"><span>How AgentGate decides</span></a>
+  <a href="#prooffit"><span>ProofFit</span></a>
+  <a href="#reader"><span>Research Reader</span></a>
+  <a href="#guardnet"><span>GuardNet</span></a>
+  <a href="#paper"><span>Published paper</span></a>
+  <a href="#fraud"><span>Fraud detection</span></a>
+  <a href="#experience"><span>Experience</span></a>
+  <a href="#skills"><span>Skills</span></a>
+  <a href="#contact"><span>Contact</span></a>
+</nav>
+<a class="skip-flight" href="#experience">Skip to experience</a>
+
+<main id="flight" tabindex="-1">
+  <section class="stop" id="hero" data-stop="hero">
+    <div class="stop-copy">
+      <h1>Romit <span>Addagatla</span></h1>
+      <div class="hero-row">
+        <p class="role">Python AI Engineer in Mumbai</p>
+        <p class="offer">I build LLM agents and the tests that decide if they ship.</p>
+        <p class="actions"><a class="button" href="#agentgate">See the projects</a><a class="pill" href="mailto:addromit2307@gmail.com">Email me</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop" id="agentgate" data-stop="agentgate" data-side="right">
+    <div class="stop-copy"><div class="copy">
+      <h2>AgentGate</h2>
+      <p class="purpose">Stops a pull request when it makes an LLM agent worse.</p>
+      <p>It checks quality, safety, cost and speed. In testing, the statistics and the security suite together blocked all 5 versions I broke on purpose. An unchanged agent was never blocked in 10 trials.</p>
+      <p>Open source, on PyPI and GitHub Marketplace.</p>
+      <p class="actions"><a class="pill" href="https://agentgate-ci.pages.dev">Open the live dashboard</a><a class="pill" href="https://github.com/romit-23/AgentGate">AgentGate on GitHub</a></p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="decides" data-stop="decides" data-side="left" data-wide tabindex="-1">
+    <div class="stop-copy"><div class="copy">
+<h2>How AgentGate decides</h2>
+<ol class="flow">
+      <li><h3>Run both versions</h3><p>The old and new agent answer the same 50 test cases, 3 times each. The 25 security cases run too.</p></li>
+      <li><h3>Score the answers</h3><p>Code checks and an LLM judge give the scores. Repeat runs are averaged for each case.</p></li>
+      <li><h3>Compare them</h3><p>A paired bootstrap gives a 95% confidence interval for the change.</p></li>
+      <li><h3>Block or pass</h3><p>It blocks a drop above 0.05 when the interval excludes zero. A critical security failure always blocks.</p></li>
+    </ol>
+    <div class="limits">
+      <h3>What I would not claim yet</h3>
+      <ul>
+        <li>I have tested it on one agent and one model provider.</li>
+        <li>The samples are small. No false blocks in 10 trials does not prove the rate is zero.</li>
+        <li>The judge agreed well with 35 blind human labels on correct answers (Cohen’s kappa 0.81). On groundedness it scored 0.42 against a target of 0.6, so that check only warns.</li>
+      </ul>
+    </div>
+    </div></div>
+  </section>
+
+  <section class="stop" id="prooffit" data-stop="prooffit" data-side="right">
+    <div class="stop-copy"><div class="copy">
+      <h2>ProofFit</h2>
+      <p class="purpose">Tailors a resume, then checks each line against real evidence.</p>
+      <p>I tested the checker on 120 lines it had not seen. It caught all 20 invented numbers, tools, names and solo claims. It caught only 18 of 40 lines that inflated scope or results, and wrongly flagged 4 of 60 honest ones.</p>
+      <p>The test lines were labelled by an AI, not by a person.</p>
+      <p class="actions"><a class="pill" href="https://github.com/romit-23/prooffit">ProofFit on GitHub</a></p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="reader" data-stop="reader" data-side="left">
+    <div class="stop-copy"><div class="copy">
+      <h2>Research Reader</h2>
+      <p class="purpose">Read a paper, mark it up and ask questions about it.</p>
+      <p>A full-stack app for PDF highlights, comments and notes you can export as Markdown. AI can explain a passage, answer a question or write a summary.</p>
+      <p>Built with React, TypeScript, PDF.js and FastAPI.</p>
+      <p class="actions"><a class="pill" href="https://github.com/romit-23/research-reader">Research Reader on GitHub</a></p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="guardnet" data-stop="guardnet" data-side="right">
+    <div class="stop-copy"><div class="copy">
+      <h2>GuardNet</h2>
+      <p class="purpose">Labels a surveillance clip as violent or not.</p>
+      <p>ConvNeXt-Tiny reads each video frame. An LSTM and attention then follow what changes over time. This was team research, and I am second of five authors on the IEEE paper.</p>
+      <p class="actions"><a class="pill" href="https://ieeexplore.ieee.org/document/11284226">Read the IEEE paper</a><a class="pill" href="https://github.com/romit-23/GuardNet">GuardNet on GitHub</a></p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="paper" data-stop="paper" data-side="left" tabindex="-1">
+    <div class="stop-copy"><div class="copy">
+<h2>Published paper</h2>
+<blockquote cite="https://ieeexplore.ieee.org/document/11284226"><p>GuardNet: An Efficient Deep Learning Approach for Real-Time Public Safety via Violence Recognition</p></blockquote>
+    <p>Raj Veer, <strong>Romit Addagatla</strong>, Harsh Mogal, Suyash Ayachit and Arundhati Das. ICCUBEA 2025, IEEE.</p>
+    <p class="actions"><a class="pill" href="https://ieeexplore.ieee.org/document/11284226">View it on IEEE Xplore</a></p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="fraud" data-stop="fraud" data-side="right">
+    <div class="stop-copy"><div class="copy">
+      <h2>Fraud detection</h2>
+      <p class="purpose">Looks for rare fraud in a very large set of payments.</p>
+      <p>The dataset has 6.36 million transactions, and only 0.13% are fraud. I built new features, used SMOTE for the imbalance, and trained Random Forest and XGBoost models.</p>
+      <p class="actions"><a class="pill" href="https://github.com/romit-23/Fraud-Detection-Model">Fraud detection on GitHub</a></p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="experience" data-stop="career" data-side="left" data-wide tabindex="-1">
+    <div class="stop-copy"><div class="copy">
+<h2>Experience</h2>
+<article class="job job-now">
+      <header><h3>Python AI Engineer</h3><p>Arcitech.ai, Navi Mumbai</p><p>February 2026 to present</p></header>
+      <ul>
+        <li>Develop and maintain production LLM agent workflows with LangChain, LangGraph, LangSmith and FastAPI. This covers conversation context, tool routing, model fallbacks and streaming.</li>
+        <li>Fixed lost context in long conversations, and tool state that clashed between requests, by isolating tool runs.</li>
+        <li>Drove a GPT model upgrade using benchmark comparisons.</li>
+        <li>Rebuilt an image upscaling pipeline to fix hallucination defects and deliver native 2K and 4K output.</li>
+        <li>Built web scraping pipelines that replaced unreliable PDFs as a source for RAG.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <header><h3>Python AI Intern</h3><p>Arcitech.ai, Navi Mumbai</p><p>December 2025 to February 2026</p></header>
+      <ul>
+        <li>Built multi-agent content workflows with retrieval, compliance checks and PDF output.</li>
+        <li>Traced agents in LangSmith and cut latency by replacing slow reasoning models with ones suited to the task.</li>
+        <li>Developed REST APIs with FastAPI, PostgreSQL and pgvector for RAG applications.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <header><h3>AI/ML Intern</h3><p>Annam.ai, IIT Ropar</p><p>August to October 2025</p></header>
+      <ul><li>Used MLflow, deployed models with FastAPI and Docker, and explored computer vision for farm images with PyTorch and Transformers.</li></ul>
+    </article>
+    </div></div>
+  </section>
+
+  <section class="stop" id="skills" data-stop="skills" data-side="right" data-wide tabindex="-1">
+    <div class="stop-copy"><div class="copy">
+<h2>Skills</h2>
+<dl>
+      <div><dt>Agents</dt><dd>LangChain, LangGraph, LangSmith, MCP, multi-agent systems, RAG, prompt engineering, LLM evals</dd></div>
+      <div><dt>Models</dt><dd>OpenAI GPT-5.x, Gemini, Claude, Ollama</dd></div>
+      <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, SQL, Bash</dd></div>
+      <div><dt>Backend</dt><dd>FastAPI, WebSockets, Docker, CI/CD</dd></div>
+      <div><dt>Data stores</dt><dd>PostgreSQL, pgvector, MongoDB, Redis, FAISS</dd></div>
+      <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, Scikit-learn, Transformers, MLflow, Pandas, NumPy</dd></div>
+    </dl>
+      <h2 class="second">Education</h2>
+      <p><strong>B.Tech in AI and Machine Learning</strong><br>SIES Graduate School of Technology, 2021 to 2025</p>
+    </div></div>
+  </section>
+
+  <section class="stop" id="contact" data-stop="contact" tabindex="-1">
+    <div class="stop-copy">
+      <h2>Hire me to build AI agents</h2>
+      <div class="hero-row">
+        <p class="role">Romit Addagatla, Mumbai</p>
+        <p class="offer"><a href="mailto:addromit2307@gmail.com">addromit2307<wbr>@gmail.com</a></p>
+        <p class="actions"><a class="button" href="mailto:addromit2307@gmail.com">Email me</a><a class="pill" href="https://linkedin.com/in/romit-addagatla">LinkedIn</a><a class="pill" href="https://github.com/romit-23">GitHub</a><a class="pill" href="./Romit-Addagatla-Resume.pdf">Resume</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+document.getElementById("menu").addEventListener("click", function (e) {
+  if (e.target.closest("a") && this.matches(":popover-open")) this.hidePopover();
+});
+</script>
+</body>
+</html>

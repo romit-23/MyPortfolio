@@ -1,0 +1,1 @@
+import{create as e}from"./hero-BIe5mhb8.js";var t=t=>{let n=e(t);return{group:n.group,update:(e,t)=>n.update(1-Math.min(.4,e*1.1),t)}};export{t as create};
