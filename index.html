@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Romit Addagatla, Python AI Engineer in Mumbai</title>
-<meta name="description" content="Romit Addagatla builds LLM agents and the tests that decide if they ship. Projects, experience and contact.">
-<meta name="theme-color" content="#12020a">
+<meta name="description" content="Romit Addagatla is a Python AI Engineer in Mumbai who builds LLM agents, and the tests that decide if they ship. See the projects, results and resume.">
+<meta name="theme-color" content="#050a1a">
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Romit Addagatla, Python AI Engineer in Mumbai">
-<meta property="og:description" content="LLM agents and the tests that decide if they ship.">
+<meta property="og:description" content="I build LLM agents, and the tests that decide if they ship.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://romit-23.github.io/MyPortfolio/">
 <meta property="og:image" content="https://romit-23.github.io/MyPortfolio/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://romit-23.github.io/MyPortfolio/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index--ECBVKfu.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dt_3JzVJ.css">
+  <script type="module" crossorigin src="./assets/index-DHrExTg7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DXKI8Uc2.css">
 </head>
 <body>
 <a class="skip-link" href="#flight">Skip to content</a>
@@ -24,13 +24,13 @@
 
 <header class="top">
   <a class="name" href="#hero">Romit Addagatla</a>
-  <button class="menu-button pill" type="button" popovertarget="menu">Menu</button>
+  <button class="menu-button button" type="button" popovertarget="menu">Menu</button>
   <nav id="menu" class="menu" popover aria-label="Main">
-    <a class="pill" href="#agentgate">Projects</a>
-    <a class="pill" href="#experience">Experience</a>
-    <a class="pill" href="#contact">Contact</a>
-    <a class="pill" href="https://github.com/romit-23">GitHub</a>
-    <a class="pill" href="./Romit-Addagatla-Resume.pdf">Resume</a>
+    <a href="#agentgate">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+    <a href="https://github.com/romit-23">GitHub</a>
+    <a class="button" href="./Romit-Addagatla-Resume.pdf">Resume</a>
   </nav>
 </header>
 
@@ -47,180 +47,193 @@
   <a href="#skills"><span>Skills</span></a>
   <a href="#contact"><span>Contact</span></a>
 </nav>
-<a class="skip-flight" href="#experience">Skip to experience</a>
 
 <main id="flight" tabindex="-1">
-  <section class="stop" id="hero" data-stop="hero">
+  <section class="stop" id="hero" data-stop="hero" data-subject="right">
     <div class="stop-copy">
       <h1>Romit <span>Addagatla</span></h1>
       <div class="hero-row">
-        <p class="role">Python AI Engineer in Mumbai</p>
-        <p class="offer">I build LLM agents and the tests that decide if they ship.</p>
-        <p class="actions"><a class="button" href="#agentgate">See the projects</a><a class="pill" href="mailto:addromit2307@gmail.com">Email me</a></p>
+        <p class="offer"><strong>Python AI Engineer in Mumbai.</strong> I build LLM agents, and <span class="lit">the tests that decide if they ship.</span></p>
+        <p class="actions"><a class="button" href="#agentgate">See the projects</a><a class="link" href="mailto:addromit2307@gmail.com">Email me</a></p>
       </div>
     </div>
+  </section>
+
+  <!-- Between two stops the camera is flying. These sections use that time. -->
+  <section class="between say" aria-label="Why I build tests">
+    <p>An AI agent can look fine in a demo and still get worse with the next change. <b>I build the checks that catch it before it ships.</b></p>
   </section>
 
   <section class="stop" id="agentgate" data-stop="agentgate" data-side="right">
     <div class="stop-copy"><div class="copy">
       <h2>AgentGate</h2>
-      <p class="purpose">Stops a pull request when it makes an LLM agent worse.</p>
-      <p>It checks quality, safety, cost and speed. In testing, the statistics and the security suite together blocked all 5 versions I broke on purpose. An unchanged agent was never blocked in 10 trials. It is open source, on PyPI and GitHub Marketplace.</p>
-      <div class="shots">
-        <a href="./shots/blocked.webp" data-note="A real run that AgentGate blocked. This version was broken on purpose for the test." data-w="1680" data-h="890"><img src="./shots/blocked-small.webp" width="640" height="400" loading="lazy" alt="Table from the AgentGate dashboard: answer correctness fell from 0.93 to 0.85 and the change was blocked."><span>A real blocked run</span></a>
-        <a href="./shots/dashboard.webp" data-note="The public dashboard. It is a saved copy of real test runs, including the versions broken on purpose." data-w="1680" data-h="1050"><img src="./shots/dashboard-small.webp" width="640" height="400" loading="lazy" alt="AgentGate dashboard with trend lines for answer correctness, tool selection, recall, groundedness, latency and cost."><span>The dashboard</span></a>
+      <p class="purpose">An open-source release gate for LLM agents, on PyPI and GitHub Marketplace. When a change makes the agent worse, its pull request is blocked.</p>
+      <p class="result">Its statistics and security suite together blocked <b>5 of 5</b> broken versions, with <b>0 false blocks</b> in 10 trials of an unchanged agent.</p>
+      <p class="actions"><a class="button" href="https://github.com/romit-23/AgentGate">AgentGate on GitHub</a><a class="link" href="https://agentgate-dashboard.pages.dev/">Open the dashboard</a></p>
+    </div></div>
+  </section>
+
+  <section class="between closer" aria-labelledby="closer-title">
+    <div class="closer-view">
+      <div class="closer-text">
+        <h2 id="closer-title">Why it said no</h2>
+        <ol>
+          <li data-spot="0 0 1680 890">I broke this agent on purpose. AgentGate compared it with the working version and blocked it.</li>
+          <li data-spot="575 273 1030 68" data-spot-phone="955 273 650 68">Correct answers dropped by more than the 0.05 limit. The whole 95% interval is below zero, so chance is an unlikely cause.</li>
+          <li data-spot="575 756 1030 70" data-spot-phone="955 756 650 70">5 of the 20 critical security cases failed. One is enough to block.</li>
+        </ol>
       </div>
-      <p class="actions"><a class="pill" href="https://agentgate-dashboard.pages.dev/">Open the dashboard</a><a class="pill" href="https://github.com/romit-23/AgentGate">AgentGate on GitHub</a></p>
-    </div></div>
-  </section>
-
-  <section class="stop" id="decides" data-stop="decides" data-side="left" data-wide tabindex="-1">
-    <div class="stop-copy"><div class="copy">
-<h2>How AgentGate decides</h2>
-<ol class="flow">
-      <li><h3>Run both versions</h3><p>The old and new agent answer the same 50 test cases, 3 times each. The 25 security cases run too.</p></li>
-      <li><h3>Score the answers</h3><p>Code checks and an LLM judge give the scores. Repeat runs are averaged for each case.</p></li>
-      <li><h3>Compare them</h3><p>A paired bootstrap gives a 95% confidence interval for the change.</p></li>
-      <li><h3>Block or pass</h3><p>It blocks a drop above 0.05 when the interval excludes zero. A critical security failure always blocks.</p></li>
-    </ol>
-    <div class="limits">
-      <h3>What I would not claim yet</h3>
-      <ul>
-        <li>I have tested it on one agent and one model provider.</li>
-        <li>The samples are small. No false blocks in 10 trials does not prove the rate is zero.</li>
-        <li>The judge agreed well with 35 blind human labels on correct answers (Cohen’s kappa 0.81). On groundedness it scored 0.42 against a target of 0.6, so that check only warns.</li>
-      </ul>
+      <a class="frame" href="./shots/blocked.webp" data-note="A real run that AgentGate blocked. This version was broken on purpose for the test." data-w="1680" data-h="890"><span class="sheet"><img src="./shots/blocked.webp" width="1680" height="890" alt="AgentGate dashboard, gate decision: blocked. Answer correctness fell from 0.93 to 0.85, security pass rate from 1.00 to 0.84, and 5 of 20 critical security cases failed. The other checks passed."><i class="spot"></i></span></a>
     </div>
+  </section>
+
+  <section class="stop" id="decides" data-stop="decides" data-side="right" data-wide tabindex="-1">
+    <div class="stop-copy"><div class="copy">
+      <h2>How AgentGate decides</h2>
+      <ol class="flow">
+        <li><h3>Run both versions</h3><p>The old and new agent answer the same 50 test cases, 3 times each. The 25 security cases run too.</p></li>
+        <li><h3>Score every answer</h3><p>Code checks and an LLM judge give the scores. Repeat runs are averaged for each case.</p></li>
+        <li><h3>Separate signal from noise</h3><p>A paired bootstrap puts a 95% confidence interval around the change.</p></li>
+        <li><h3>Block or pass</h3><p>It blocks a drop above 0.05 when the interval excludes zero. A critical security failure always blocks.</p></li>
+      </ol>
+      <div class="limits">
+        <h3>What I would not claim yet</h3>
+        <ul>
+          <li>It has been tested on one agent and one model provider.</li>
+          <li>No false blocks in 10 trials does not prove the rate is zero.</li>
+          <li>The judge matched 35 blind human labels well on correctness (Cohen’s kappa 0.81). On groundedness it reached 0.42 against a target of 0.6, so that check only warns.</li>
+        </ul>
+      </div>
     </div></div>
   </section>
 
-  <section class="stop" id="prooffit" data-stop="prooffit" data-side="right">
+  <section class="stop" id="prooffit" data-stop="prooffit" data-side="left">
     <div class="stop-copy"><div class="copy">
       <h2>ProofFit</h2>
-      <p class="purpose">Tailors a resume, then checks each line against real evidence.</p>
-      <p>I tested the checker on 120 lines it had not seen. It caught all 20 invented numbers, tools, names and solo claims. It caught only 18 of 40 lines that inflated scope or results, and wrongly flagged 4 of 60 honest ones. The test lines were labelled by an AI, not by a person.</p>
-      <div class="shots">
-        <a href="./shots/check.webp" data-note="Real output of the check command, on the sample profile in the repo." data-w="1600" data-h="704"><img src="./shots/check-small.webp" width="640" height="400" loading="lazy" alt="ProofFit command line output: 65%, Kubernetes and the word led are flagged as not in the evidence, and the line is not supported."><span>Stopping a false line</span></a>
-        <a href="./shots/resume.webp" data-note="A resume ProofFit wrote from the sample profile. The person is made up." data-w="1311" data-h="1051"><img src="./shots/resume-small.webp" width="640" height="400" loading="lazy" alt="One-page sample resume for a made-up person, written by ProofFit."><span>A resume it wrote</span></a>
-      </div>
-      <p class="actions"><a class="pill" href="https://github.com/romit-23/prooffit">ProofFit on GitHub</a></p>
+      <p class="purpose">Tailors a resume to a job, then checks every line against the evidence behind it.</p>
+      <figure class="claim">
+        <blockquote><p>“<mark>Led</mark> a team that cut response time by <mark>65%</mark> with <mark>Kubernetes</mark>”</p></blockquote>
+        <figcaption>Not supported. The marked words are not in the evidence. This is a real check on a sample profile. <a href="./shots/check.webp" data-note="Real output of the check command, on the sample profile in the repo." data-w="1600" data-h="704" data-alt="ProofFit command line output: 65%, Kubernetes and the word led are flagged as not in the evidence, and the line is not supported.">See the output</a></figcaption>
+      </figure>
+      <dl class="tally">
+        <div><dt>Invented numbers, tools, names and solo claims caught</dt><dd>20 of 20</dd></div>
+        <div><dt>Inflated scopes and results caught, its weak spot</dt><dd>18 of 40</dd></div>
+        <div><dt>Honest lines wrongly flagged</dt><dd>4 of 60</dd></div>
+      </dl>
+      <p class="fine">Tested on 120 lines the checker had not seen. An AI labelled them, not a person.</p>
+      <p class="actions"><a class="button" href="https://github.com/romit-23/prooffit">ProofFit on GitHub</a><a class="link" href="./shots/resume.webp" data-note="A resume ProofFit wrote from the sample profile. The person is made up." data-w="1311" data-h="1051" data-alt="One-page sample resume for a made-up person, written by ProofFit.">See a resume it wrote</a></p>
     </div></div>
   </section>
 
-  <section class="stop" id="reader" data-stop="reader" data-side="left">
+  <section class="stop" id="reader" data-stop="reader" data-side="right" data-wide>
     <div class="stop-copy"><div class="copy">
       <h2>Research Reader</h2>
-      <p class="purpose">Read a paper, mark it up and ask questions about it.</p>
-      <p>A full-stack app for PDF highlights, comments and notes you can export as Markdown. AI can explain a passage, answer a question or write a summary. Built with React, TypeScript, PDF.js and FastAPI.</p>
-      <div class="shots">
-        <a href="./shots/reader.webp" data-note="Reading view, with highlights on the page and comments beside it. The paper is a sample." data-w="1600" data-h="1000"><img src="./shots/reader-small.webp" width="640" height="400" loading="lazy" alt="Research Reader showing a paper with coloured highlights and a list of comments beside it."><span>Highlights and comments</span></a>
-        <a href="./shots/library.webp" data-note="The library, with reading progress for each paper." data-w="1600" data-h="1000"><img src="./shots/library-small.webp" width="640" height="400" loading="lazy" alt="Research Reader document library with three papers and reading progress."><span>The paper library</span></a>
-      </div>
-      <p class="actions"><a class="pill" href="https://github.com/romit-23/research-reader">Research Reader on GitHub</a></p>
+      <p class="purpose">Highlight a paper, comment in the margin, and ask AI about the passage you are stuck on.</p>
+      <a class="shot" href="./shots/reader.webp" data-note="Reading view, with highlights on the page and comments beside it. The paper is a sample." data-w="1600" data-h="1000"><img src="./shots/reader.webp" width="1600" height="1000" loading="lazy" alt="Research Reader showing a paper with coloured highlights and a list of comments beside it."></a>
+      <p>A full-stack app: React, TypeScript and PDF.js in front, FastAPI behind. Notes export as Markdown.</p>
+      <p class="actions"><a class="button" href="https://github.com/romit-23/research-reader">Research Reader on GitHub</a><a class="link" href="./shots/library.webp" data-note="The library, with reading progress for each paper." data-w="1600" data-h="1000" data-alt="Research Reader document library with three papers and reading progress.">See the library</a></p>
     </div></div>
   </section>
 
-  <section class="stop" id="guardnet" data-stop="guardnet" data-side="right">
+  <section class="stop" id="guardnet" data-stop="guardnet" data-side="left">
     <div class="stop-copy"><div class="copy">
       <h2>GuardNet</h2>
-      <p class="purpose">Labels a surveillance clip as violent or not.</p>
-      <p>ConvNeXt-Tiny reads each video frame. An LSTM and attention then follow what changes over time. This was team research, and I am second of five authors on the IEEE paper.</p>
-      <p class="actions"><a class="pill" href="https://ieeexplore.ieee.org/document/11284226">Read the IEEE paper</a><a class="pill" href="https://github.com/romit-23/GuardNet">GuardNet on GitHub</a></p>
+      <p class="purpose">Watches a surveillance clip and labels it violent or not violent.</p>
+      <p>A single frame can mislead. ConvNeXt-Tiny reads each frame, then an LSTM with attention follows how the scene changes over time.</p>
+      <p>This was team research. I am second of five authors on the IEEE paper.</p>
+      <p class="actions"><a class="button" href="https://github.com/romit-23/GuardNet">GuardNet on GitHub</a></p>
     </div></div>
   </section>
 
   <section class="stop" id="paper" data-stop="paper" data-side="left" tabindex="-1">
     <div class="stop-copy"><div class="copy">
-<h2>Published paper</h2>
-<blockquote cite="https://ieeexplore.ieee.org/document/11284226"><p>GuardNet: An Efficient Deep Learning Approach for Real-Time Public Safety via Violence Recognition</p></blockquote>
-    <p>Raj Veer, <strong>Romit Addagatla</strong>, Harsh Mogal, Suyash Ayachit and Arundhati Das. ICCUBEA 2025, IEEE.</p>
-    <p class="actions"><a class="pill" href="https://ieeexplore.ieee.org/document/11284226">View it on IEEE Xplore</a></p>
+      <h2>Published with IEEE</h2>
+      <blockquote cite="https://ieeexplore.ieee.org/document/11284226"><p>GuardNet: An Efficient Deep Learning Approach for Real-Time Public Safety via Violence Recognition</p></blockquote>
+      <p>Raj Veer, <strong>Romit Addagatla</strong>, Harsh Mogal, Suyash Ayachit and Arundhati Das. ICCUBEA 2025.</p>
+      <p class="actions"><a class="button" href="https://ieeexplore.ieee.org/document/11284226">Read the paper</a></p>
     </div></div>
   </section>
 
-  <section class="stop" id="fraud" data-stop="fraud" data-side="right">
+  <section class="stop" id="fraud" data-stop="fraud" data-side="left">
     <div class="stop-copy"><div class="copy">
       <h2>Fraud detection</h2>
-      <p class="purpose">Looks for rare fraud in a very large set of payments.</p>
-      <p>The dataset has 6.36 million transactions, and only 0.13% are fraud. I built new features, used SMOTE for the imbalance, and trained Random Forest and XGBoost models.</p>
-      <div class="shots">
-        <a href="./shots/fraud.webp" data-note="Chart from the notebook. In this dataset, fraud appears only in cash-outs and transfers. The legitimate chart is a random sample." data-w="1237" data-h="538"><img src="./shots/fraud-small.webp" width="640" height="400" loading="lazy" alt="Two bar charts. Fraud appears only in cash-out and transfer transactions; a legitimate sample is spread over five types."><span>From the notebook</span></a>
-      </div>
-      <p class="actions"><a class="pill" href="https://github.com/romit-23/Fraud-Detection-Model">Fraud detection on GitHub</a></p>
+      <p class="rare"><b>0.13%</b> of 6.36 million payments are fraud. This project looks for them.</p>
+      <p>In this data, fraud appears only in cash-outs and transfers. I built new features, used SMOTE for the imbalance, and trained Random Forest and XGBoost models.</p>
+      <p class="actions"><a class="button" href="https://github.com/romit-23/Fraud-Detection-Model">Fraud detection on GitHub</a><a class="link" href="./shots/fraud.webp" data-note="Chart from the notebook. In this dataset, fraud appears only in cash-outs and transfers. The legitimate chart is a random sample." data-w="1237" data-h="538" data-alt="Two bar charts. Fraud appears only in cash-out and transfer transactions; a legitimate sample is spread over five types.">See the chart</a></p>
     </div></div>
   </section>
 
-  <section class="stop" id="experience" data-stop="career" data-side="left" data-wide tabindex="-1">
+  <section class="stop" id="experience" data-stop="career" data-side="right" data-wide tabindex="-1">
     <div class="stop-copy"><div class="copy">
-<h2>Experience</h2>
-<article class="job job-now">
-      <header><h3>Python AI Engineer</h3><p>Arcitech.ai, Navi Mumbai</p><p>February 2026 to present</p></header>
-      <ul>
-        <li>Develop and maintain production LLM agent workflows with LangChain, LangGraph, LangSmith and FastAPI. This covers conversation context, tool routing, model fallbacks and streaming.</li>
-        <li>Fixed lost context in long conversations, and tool state that clashed between requests, by isolating tool runs.</li>
-        <li>Drove a GPT model upgrade using benchmark comparisons.</li>
-        <li>Rebuilt an image upscaling pipeline to fix hallucination defects and deliver native 2K and 4K output.</li>
-        <li>Built web scraping pipelines that replaced unreliable PDFs as a source for RAG.</li>
-      </ul>
-    </article>
-    <article class="job">
-      <header><h3>Python AI Intern</h3><p>Arcitech.ai, Navi Mumbai</p><p>December 2025 to February 2026</p></header>
-      <ul>
-        <li>Built multi-agent content workflows with retrieval, compliance checks and PDF output.</li>
-        <li>Traced agents in LangSmith and cut latency by replacing slow reasoning models with ones suited to the task.</li>
-        <li>Developed REST APIs with FastAPI, PostgreSQL and pgvector for RAG applications.</li>
-      </ul>
-    </article>
-    <article class="job">
-      <header><h3>AI/ML Intern</h3><p>Annam.ai, IIT Ropar</p><p>August to October 2025</p></header>
-      <ul><li>Used MLflow, deployed models with FastAPI and Docker, and explored computer vision for farm images with PyTorch and Transformers.</li></ul>
-    </article>
+      <h2>Experience</h2>
+      <div class="jobs">
+      <article class="job">
+        <header><h3>Python AI Engineer</h3><p>Arcitech.ai, Navi Mumbai</p><p>Feb 2026 to present</p></header>
+        <ul>
+          <li><strong>Production agents.</strong> I develop and maintain LLM agent workflows in LangChain, LangGraph, LangSmith and FastAPI: conversation context, tool routing, model fallbacks and streaming.</li>
+          <li><strong>Reliability.</strong> Fixed context lost in long conversations, and tool state that clashed between requests, by isolating tool runs.</li>
+          <li><strong>Model upgrade.</strong> Drove a move to a newer GPT model, using benchmark comparisons.</li>
+          <li><strong>Image upscaling.</strong> Rebuilt the pipeline to fix hallucination defects and deliver native 2K and 4K output.</li>
+          <li><strong>RAG sources.</strong> Built web scraping pipelines to replace unreliable PDFs.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <header><h3>Python AI Intern</h3><p>Arcitech.ai, Navi Mumbai</p><p>Dec 2025 to Feb 2026</p></header>
+        <ul>
+          <li><strong>Multi-agent workflows.</strong> Built content generation with retrieval, compliance checks and PDF output.</li>
+          <li><strong>Latency.</strong> Traced agents in LangSmith, then cut latency by replacing slow reasoning models with ones suited to the task.</li>
+          <li><strong>APIs.</strong> Developed REST APIs for RAG with FastAPI, PostgreSQL and pgvector.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <header><h3>AI/ML Intern</h3><p>Annam.ai, IIT Ropar</p><p>Aug to Oct 2025</p></header>
+        <ul><li><strong>Farm images.</strong> Explored computer vision with PyTorch and Transformers, used MLflow, and deployed models with FastAPI and Docker.</li></ul>
+      </article>
+      </div>
     </div></div>
   </section>
 
-  <section class="stop" id="skills" data-stop="skills" data-side="right" data-wide tabindex="-1">
+  <section class="stop" id="skills" data-stop="skills" data-side="left" data-wide tabindex="-1">
     <div class="stop-copy"><div class="copy">
 <h2>Skills</h2>
 <dl>
-      <div><dt>Agents</dt><dd>LangChain, LangGraph, LangSmith, MCP, multi-agent systems, RAG, prompt engineering, LLM evals</dd></div>
+      <div><dt>Agents</dt><dd>LangChain, LangGraph, LangSmith, MCP, <span>multi-agent systems</span>, RAG, <span>prompt engineering</span>, <span>LLM evals</span></dd></div>
       <div><dt>Models</dt><dd>OpenAI GPT-5.x, Gemini, Claude, Ollama</dd></div>
       <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, SQL, Bash</dd></div>
       <div><dt>Backend</dt><dd>FastAPI, WebSockets, Docker, CI/CD</dd></div>
       <div><dt>Data stores</dt><dd>PostgreSQL, pgvector, MongoDB, Redis, FAISS</dd></div>
       <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, Scikit-learn, Transformers, MLflow, Pandas, NumPy</dd></div>
     </dl>
-      <h2 class="second">Education</h2>
-      <p><strong>B.Tech in AI and Machine Learning</strong><br>SIES Graduate School of Technology, 2021 to 2025</p>
+      <div class="degree"><h3>B.Tech in AI and Machine Learning</h3><p>SIES Graduate School of Technology, 2021 to 2025</p></div>
     </div></div>
   </section>
 
-  <section class="stop" id="contact" data-stop="contact" tabindex="-1">
+  <section class="stop" id="contact" data-stop="contact" data-subject="right" tabindex="-1">
     <div class="stop-copy">
-      <h2>Hire me to build AI agents</h2>
+      <h2>Put me on your agent team</h2>
       <div class="hero-row">
-        <p class="role">Romit Addagatla, Mumbai</p>
-        <p class="offer"><a href="mailto:addromit2307@gmail.com">addromit2307<wbr>@gmail.com</a></p>
-        <p class="actions"><a class="button" href="mailto:addromit2307@gmail.com">Email me</a><a class="pill" href="https://linkedin.com/in/romit-addagatla">LinkedIn</a><a class="pill" href="https://github.com/romit-23">GitHub</a><a class="pill" href="./Romit-Addagatla-Resume.pdf">Resume</a></p>
+        <p class="offer">Hiring for AI engineering or agent platforms? Write to me at <a href="mailto:addromit2307@gmail.com">addromit2307<wbr>@gmail.com</a></p>
+        <p class="actions"><a class="button" href="mailto:addromit2307@gmail.com">Email me</a><a class="link" href="./Romit-Addagatla-Resume.pdf">Resume</a><a class="link" href="https://linkedin.com/in/romit-addagatla">LinkedIn</a><a class="link" href="https://github.com/romit-23">GitHub</a></p>
       </div>
     </div>
   </section>
 </main>
 <dialog class="viewer" aria-label="Screenshot">
-  <form method="dialog"><button class="pill">Close</button></form>
-  <figure><img alt=""><figcaption></figcaption></figure>
+  <form method="dialog"><button class="button">Close</button></form>
+  <figure><figcaption></figcaption></figure>
 </dialog>
 <script>
 (function () {
-  const box = document.querySelector(".viewer"), img = box.querySelector("img"), note = box.querySelector("figcaption"), root = document.documentElement;
+  const box = document.querySelector(".viewer"), img = new Image(), note = box.querySelector("figcaption"), root = document.documentElement;
   document.addEventListener("click", function (e) {
-    const a = e.target.closest(".shots a");
+    const a = e.target.closest("a[data-note]");
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return;
     e.preventDefault();
-    img.width = a.dataset.w; img.height = a.dataset.h; img.src = a.href; img.alt = a.querySelector("img").alt; note.textContent = a.dataset.note;
-    root.style.overflow = "hidden"; box.showModal();
+    img.width = a.dataset.w; img.height = a.dataset.h; img.src = a.href; img.alt = a.dataset.alt || a.querySelector("img").alt; note.textContent = a.dataset.note;
+    note.before(img); root.style.overflow = "hidden"; box.showModal();
   });
   box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
-  box.addEventListener("close", function () { root.style.overflow = ""; img.removeAttribute("src"); });
+  box.addEventListener("close", function () { root.style.overflow = ""; img.remove(); });
 })();
 document.getElementById("menu").addEventListener("click", function (e) {
   if (e.target.closest("a") && this.matches(":popover-open")) this.hidePopover();

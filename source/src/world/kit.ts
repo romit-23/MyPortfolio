@@ -26,7 +26,7 @@ export const light = (hex: number, boost = 1.6) => new THREE.MeshBasicMaterial({
 
 /** Small in-world text label on a transparent plane. height is in world units. */
 export function label(text: string, height = 0.7, hex = "#fff3ea"): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
-  const c = document.createElement("canvas"), x = c.getContext("2d")!, font = '600 128px "Archivo Variable", sans-serif';
+  const c = document.createElement("canvas"), x = c.getContext("2d")!, font = '660 122px "Hanken Grotesk Variable", sans-serif';
   x.font = font; c.width = Math.ceil(x.measureText(text).width) + 72; c.height = 176;
   x.fillStyle = "rgba(18,2,10,.82)"; x.fillRect(0, 0, c.width, c.height); // a dark plate keeps it readable over the city
   x.font = font; x.fillStyle = hex; x.textBaseline = "middle"; x.fillText(text, 36, 92);

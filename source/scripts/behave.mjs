@@ -16,8 +16,8 @@ await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitF
 console.log("back at top", await p.evaluate(() => [getComputedStyle(document.querySelector("#hero")).getPropertyValue("--show"), document.querySelector("nav.stops [aria-current]")?.textContent.trim()]));
 await p.click('.hero-row a.button'); await p.waitForTimeout(1500);
 console.log("projects button ->", await p.evaluate(() => [document.querySelector("nav.stops [aria-current]")?.textContent.trim(), document.querySelector("#agentgate").style.getPropertyValue("--show")]));
-await p.click(".skip-flight"); await p.waitForTimeout(500);
-console.log("skip ->", await p.evaluate(() => [Math.round(document.querySelector("#experience").getBoundingClientRect().top), "flying" in document.documentElement.dataset]));
+await p.click('#menu a[href="#experience"]'); await p.waitForTimeout(500);
+console.log("experience link ->", await p.evaluate(() => Math.round(document.querySelector("#experience").getBoundingClientRect().top)));
 await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.reload(); await p.waitForSelector("html[data-ready]");
 const seen = []; for (let i = 0; i < 36; i++) { await p.keyboard.press("Tab"); await p.waitForTimeout(120); seen.push(await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return (e.textContent.trim() || e.tagName).slice(0, 26) + (r.bottom < 0 || r.top > innerHeight ? " OFFSCREEN" : ""); })); }
 console.log("tab order", seen.join(" | "));

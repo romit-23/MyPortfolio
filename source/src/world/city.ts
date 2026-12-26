@@ -7,7 +7,7 @@ export function createCity(quality: Quality, length: number, clear: (x: number, 
   const group = new THREE.Group(), rand = rng(7), max = quality === "high" ? 800 : 340;
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color() }, fogDensity: { value: 0.012 } },
+    uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color() }, fogDensity: { value: 0.012 }, calm: { value: 0 } },
     vertexShader: /* glsl */ `
       varying vec3 vN, vS, vSize; varying float vD, vSeed;
       void main(){
@@ -16,7 +16,7 @@ export function createCity(quality: Quality, length: number, clear: (x: number, 
         vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.); vD=-m.z; gl_Position=projectionMatrix*m;
       }`,
     fragmentShader: /* glsl */ `
-      varying vec3 vN, vS, vSize; varying float vD, vSeed; uniform float t, fogDensity; uniform vec3 fogColor;
+      varying vec3 vN, vS, vSize; varying float vD, vSeed; uniform float t, fogDensity, calm; uniform vec3 fogColor;
       float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
       void main(){
         float fog=1.-exp(-pow(vD*fogDensity,2.));
@@ -40,7 +40,8 @@ export function createCity(quality: Quality, length: number, clear: (x: number, 
         base*=1.+fine*(.3*(h(floor(fg)+id)-.5)-.38*groove*step(.35,h(id+5.)));
         vec2 e=(abs(vN.x)>.5?vS.zy/vSize.zy:abs(vN.y)>.5?vS.xz/vSize.xz:vS.xy/vSize.xy); vec2 es=abs(vN.x)>.5?vSize.zy:abs(vN.y)>.5?vSize.xz:vSize.xy;
         vec2 ed=(.5-abs(e))*es; base+=vec3(.75,.07,.035)*(1.-smoothstep(.03,.09+fwidth(ed.x),min(ed.x,ed.y)))*.55;
-        vec3 c=base+vec3(1.7,.2,.07)*max(line,cross_)*pulse;
+        // calm: the city dims while a visitor reads, and lights up in flight
+        vec3 c=base*mix(1.,.34,calm)+vec3(1.7,.2,.07)*max(line,cross_)*pulse*mix(1.,.16,calm);
         gl_FragColor=vec4(mix(c,fogColor,fog),1.);
       }`,
   });
@@ -62,9 +63,9 @@ export function createCity(quality: Quality, length: number, clear: (x: number, 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, length + 700), new THREE.ShaderMaterial({
     uniforms: mat.uniforms,
     vertexShader: "varying vec2 w; varying float vD; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; vec4 m=viewMatrix*p; vD=-m.z; gl_Position=projectionMatrix*m; }",
-    fragmentShader: /* glsl */ `varying vec2 w; varying float vD; uniform float t, fogDensity; uniform vec3 fogColor;
+    fragmentShader: /* glsl */ `varying vec2 w; varying float vD; uniform float t, fogDensity, calm; uniform vec3 fogColor;
       void main(){ vec2 g=abs(fract(w/9.)-.5); vec2 a=fwidth(w/9.); float l=max(smoothstep(.5-a.x*1.5,.5,g.x),smoothstep(.5-a.y*1.5,.5,g.y))*clamp(1.-a.y*3.,0.,1.);
-      vec3 c=vec3(.03,.002,.012)+vec3(.55,.03,.02)*l*.5; gl_FragColor=vec4(mix(c,fogColor,1.-exp(-pow(vD*fogDensity,2.))),1.); }`,
+      vec3 c=vec3(.03,.002,.012)+vec3(.55,.03,.02)*l*mix(.5,.2,calm); gl_FragColor=vec4(mix(c,fogColor,1.-exp(-pow(vD*fogDensity,2.))),1.); }`,
   }));
   ground.renderOrder = 2; ground.rotation.x = -Math.PI / 2; ground.position.set(0, -12, -length / 2); group.add(ground);
 
@@ -75,5 +76,5 @@ export function createCity(quality: Quality, length: number, clear: (x: number, 
     o.scale.set(240, 0.16, 0.16); o.updateMatrix(); rail.setMatrixAt(i, o.matrix);
   }
   rail.frustumCulled = false; group.add(rail);
-  return { group, uniforms: mat.uniforms };
+  return { group, uniforms: mat.uniforms, rail: rail.material };
 }
