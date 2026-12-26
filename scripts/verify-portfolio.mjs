@@ -22,7 +22,8 @@ const watch = page => {
 const landed = (page, id) => expect.poll(() => page.evaluate(i => { const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header')); return Math.abs(document.getElementById(i).getBoundingClientRect().top - h); }, id), { timeout: 6000 }).toBeLessThan(6);
 
 const projects = [
-  ['JobApply', 'https://github.com/romit-23/jobapply'],
+  ['AgentGate', 'https://github.com/romit-23/AgentGate'],
+  ['ProofFit', 'https://github.com/romit-23/prooffit'],
   ['Research Reader', 'https://github.com/romit-23/research-reader'],
   ['Financial Fraud Detection System', 'https://github.com/romit-23/Fraud-Detection-Model'],
   ['GuardNet', 'https://github.com/romit-23/GuardNet'],
@@ -42,7 +43,7 @@ try {
   await page.getByRole('heading', { name: 'Romit Addagatla', level: 1, exact: true }).waitFor();
   await page.waitForTimeout(1500);
   assert.equal(await page.title(), 'Romit Addagatla | AI Engineer');
-  assert.equal(await page.locator('.project').count(), 4);
+  assert.equal(await page.locator('.project').count(), 5);
   assert.equal(await page.locator('.xp-row').count(), 3);
   await page.screenshot({ path: shot('desktop-hero.png') });
 
@@ -52,10 +53,10 @@ try {
     assert.equal(text.includes(removed), false, `Removed claim: ${removed}`);
   }
   assert.doesNotMatch(text, /\bNER\b/);
-  for (const must of ['Shipped production multi-agent AI systems', 'persistent memory for context-aware retrieval', 'agricultural imagery', 'Four projects', 'SIES Graduate School of Technology', 'Production AI, from retrieval to autonomous agents.']) {
+  for (const must of ['Shipped production multi-agent AI systems', 'persistent memory for context-aware retrieval', 'agricultural imagery', 'Five projects', 'SIES Graduate School of Technology', 'Production AI, from retrieval to autonomous agents.']) {
     assert.match(text, new RegExp(must.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Missing: ${must}`);
   }
-  checks.push('Resume content present, four projects, three roles, no removed claims');
+  checks.push('Resume content present, five projects, three roles, no removed claims');
 
   // Every external link is one of the original links.
   const hrefs = await page.locator('a[href^="http"], a[href^="mailto:"]').evaluateAll(els => [...new Set(els.map(a => a.getAttribute('href')))]);
@@ -63,7 +64,7 @@ try {
   checks.push('Every external link is one of the original portfolio links');
 
   // Work: each project is at least a screen tall, and the scene takes a different form for each.
-  for (const id of ['jobapply', 'research-reader', 'fraud', 'guardnet']) {
+  for (const id of ['agentgate', 'prooffit', 'research-reader', 'fraud', 'guardnet']) {
     await page.evaluate(i => { const e = document.getElementById(i); scrollTo(0, e.getBoundingClientRect().top + scrollY); }, `project-${id}`);
     assert(await page.locator(`#project-${id}`).evaluate(el => el.offsetHeight >= innerHeight), `${id} fills the screen`);
     await page.waitForTimeout(1500);
@@ -100,7 +101,8 @@ try {
     const dialog = page.getByRole('dialog', { name: title });
     await dialog.waitFor();
     assert.equal(await dialog.getByRole('link', { name: 'View source on GitHub' }).getAttribute('href'), link);
-    if (title === 'JobApply') { await expect(dialog).toContainText('five job boards'); await expect(dialog).toContainText('deduplication ledger'); }
+    if (title === 'AgentGate') { await expect(dialog).toContainText('PyPI and GitHub Marketplace'); await expect(dialog).toContainText('paired-bootstrap'); }
+    if (title === 'ProofFit') { await expect(dialog).toContainText("checks every line against the candidate's own evidence"); await expect(dialog).toContainText('only 18 of 40 inflated scopes'); await expect(dialog).toContainText('MCP server'); }
     if (title === 'Research Reader') { await expect(dialog).toContainText('Markdown notes with export'); await expect(dialog).toContainText('Groq, DeepSeek, and Ollama'); }
     if (title === 'GuardNet') {
       assert.equal(await dialog.getByRole('link', { name: 'IEEE publication' }).getAttribute('href'), 'https://ieeexplore.ieee.org/document/11284226');
@@ -219,11 +221,11 @@ try {
   assert.equal(await tp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   assert.equal(await tp.evaluate(() => document.documentElement.classList.contains('has-cursor')), false);
   // Let the page settle before tapping (a real visitor sees it first).
-  const tapTarget = tp.getByRole('button', { name: 'Explore JobApply', exact: true });
+  const tapTarget = tp.getByRole('button', { name: 'Explore AgentGate', exact: true });
   await tapTarget.scrollIntoViewIfNeeded();
   await tp.waitForTimeout(1500);
   await tapTarget.tap();
-  await tp.getByRole('dialog', { name: 'JobApply' }).waitFor();
+  await tp.getByRole('dialog', { name: 'AgentGate' }).waitFor();
   checks.push('Touch screens: native cursor, no overflow, sheets open on tap');
 
   assert.deepEqual(errors, [], 'No browser runtime errors');

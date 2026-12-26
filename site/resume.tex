@@ -1,13 +1,11 @@
-% Content mirror of the resume shared on October 6, 2026.
-% The portfolio publishes the original Google Drive PDF, not a recompilation.
 \documentclass[10pt, letterpaper]{article}
 
 \usepackage[
     ignoreheadfoot,
-    top=1.2 cm,
-    bottom=1.2 cm,
-    left=1.6 cm,
-    right=1.6 cm,
+    top=0.6 cm,
+    bottom=0.5 cm,
+    left=1.5 cm,
+    right=1.5 cm,
     footskip=0.6 cm,
 ]{geometry}
 \usepackage{titlesec}
@@ -55,13 +53,13 @@
 \pagenumbering{gobble}
 
 \titleformat{\section}{\needspace{3\baselineskip}\bfseries\large}{}{0pt}{}[\vspace{0.5pt}\titlerule]
-\titlespacing{\section}{-1pt}{0.15 cm}{0.1 cm}
+\titlespacing{\section}{-1pt}{0.1 cm}{0.06 cm}
 
 \renewcommand\labelitemi{$\vcenter{\hbox{\small$\bullet$}}$}
 \newenvironment{highlights}{
     \begin{itemize}[
-        topsep=0.03 cm,
-        parsep=0.03 cm,
+        topsep=0.02 cm,
+        parsep=0.01 cm,
         partopsep=0pt,
         itemsep=0pt,
         leftmargin=0 cm + 10pt
@@ -122,131 +120,130 @@
 }
     \end{header}
 
-    \vspace{2 pt}
+    \vspace{1 pt}
 
     \section{Summary}
-
     \begin{onecolentry}
-        AI Engineer with hands-on production experience designing and shipping multi-agent AI systems using \textbf{LangChain}, \textbf{LangGraph}, and \textbf{LangSmith}. Proven track record building RAG pipelines, autonomous agent workflows, and REST APIs deployed at scale with \textbf{FastAPI} and \textbf{Docker}.
+        AI backend engineer experienced in building production \textbf{LLM applications}, agent workflows, and \textbf{FastAPI} services. Work spans conversation memory, tool orchestration, model evaluation, multimodal features, and document processing. Creator of AgentGate, an open-source release gate for LLM agents. IEEE-published co-author with hands-on machine learning experience.
     \end{onecolentry}
 
     \section{Experience}
 
-    \begin{twocolentry}{\hfill Feb 2026 -- Present}
-        \textbf{Python AI Engineer} \textit{at \textbf{Arcitech.ai, Navi Mumbai}}
+    \begin{twocolentry}{Feb 2026 -- Present}
+        \textbf{Python AI Engineer}, Arcitech.ai -- Navi Mumbai
     \end{twocolentry}
-    \vspace{0.03 cm}
+    \vspace{0.04 cm}
     \begin{onecolentry}
         \begin{highlights}
-            \item Shipped production \textbf{multi-agent AI systems} with \textbf{LangChain}, \textbf{LangGraph}, and \textbf{LangSmith} for orchestration, monitoring, and latency optimization.
-            \item Designed \textbf{clickable AI suggestion cards} as a first-class response pattern, improving discoverability and engagement.
-            \item Built \textbf{LLM-ready web-scraping pipelines} replacing unreliable PDFs, a scalable foundation for RAG; audited APIs and fixed production data-quality issues.
-            \item Drove \textbf{GPT model upgrade} via benchmark analysis; re-engineered image upscaling pipeline, fixing hallucination defects and delivering native 2K/4K output.
+            \item Developed and maintained production \textbf{LLM agent workflows} using \textbf{LangChain, LangGraph, LangSmith, and FastAPI}, including conversation context, tool routing, model fallbacks, and streaming responses.
+            \item Resolved multi-turn context loss and cross-request tool-state conflicts, improving conversation continuity and isolating AI tool execution across concurrent requests.
+            \item Built and refined \textbf{multimodal AI features} for image workflows, document generation and conversion, and structured information extraction; addressed rendering and output-quality defects.
+            \item Evaluated model and prompt behavior through controlled testing; implemented reliability and security safeguards for AI-powered backend services.
         \end{highlights}
     \end{onecolentry}
 
-    \vspace{0.08 cm}
-
-    \begin{twocolentry}{\hfill Dec 2025 -- Feb 2026}
-        \textbf{Python AI Intern} \textit{at \textbf{Arcitech.ai, Navi Mumbai}}
+    \vspace{0.09 cm}
+    \begin{twocolentry}{Dec 2025 -- Feb 2026}
+        \textbf{Python AI Intern}, Arcitech.ai -- Navi Mumbai
     \end{twocolentry}
-    \vspace{0.03 cm}
+    \vspace{0.04 cm}
     \begin{onecolentry}
         \begin{highlights}
-            \item Built \textbf{ADFactors}, a multi-agent PR generation system with \textbf{LangChain} and \textbf{LangGraph}; integrated compliance agents, web search, and PDF generation.
-            \item Monitored agents with \textbf{LangSmith}; cut pipeline latency by replacing high-latency reasoning models with task-optimised alternatives.
-            \item Developed \textbf{REST APIs} with \textbf{FastAPI}, \textbf{PostgreSQL}, and \textbf{pgvector}; built \textbf{RAG systems} with persistent memory for context-aware retrieval.
+            \item Built \textbf{multi-agent content-generation workflows} with \textbf{LangChain and LangGraph}, integrating information retrieval, compliance checks, and PDF output; used \textbf{LangSmith} for tracing and model selection to reduce latency.
+            \item Developed \textbf{REST APIs} with \textbf{FastAPI, PostgreSQL, and pgvector} to support vector retrieval and context-aware \textbf{RAG} applications.
         \end{highlights}
     \end{onecolentry}
 
-    \vspace{0.08 cm}
-
-    \begin{twocolentry}{\hfill Aug 2025 -- Oct 2025}
-        \textbf{AI/ML Intern} \textit{at \textbf{Annam.ai, IIT Ropar}} -- Center of Excellence in Digital Agriculture
+    \vspace{0.09 cm}
+    \begin{twocolentry}{Aug 2025 -- Oct 2025}
+        \textbf{AI/ML Intern}, Annam.ai, IIT Ropar
     \end{twocolentry}
-    \vspace{0.03 cm}
+    \vspace{0.04 cm}
     \begin{onecolentry}
         \begin{highlights}
-            \item Applied \textbf{MLOps} with \textbf{MLflow}; deployed models via \textbf{FastAPI} and \textbf{Docker}; researched computer vision with \textbf{PyTorch} and \textbf{Transformers} for agricultural imagery; explored LLMs for automation.
+            \item Applied \textbf{MLflow} for MLOps, deployed models with \textbf{FastAPI and Docker}, and explored computer vision for agricultural imagery using \textbf{PyTorch and Transformers}.
         \end{highlights}
     \end{onecolentry}
 
     \section{Projects}
 
-        \begin{twocolentry}{\href{https://github.com/romit-23/jobapply}{GitHub}}
-            \textbf{JobApply: AI Job Search \& Resume Tailoring CLI}
+        \begin{twocolentry}{\href{https://github.com/romit-23/AgentGate}{GitHub} $|$ \href{https://agentgate-ci.pages.dev}{Live}}
+            \textbf{AgentGate: Release Gate for LLM Agents}
         \end{twocolentry}
-        \vspace{0.03 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
             \begin{highlights}
-                \item Worked on a multi-agent CLI that searches 5 job boards, scores fit, and tailors resumes and cover letters per role; checkpointed pipeline, dedupe ledger, pluggable LLM providers (Gemini, OpenAI, Anthropic, Ollama), and a web UI.
-                \item \textbf{Stack:} LangGraph, FastAPI, React, SQLite, Pydantic
+                \item Built and released an open-source CI gate that blocks a pull request when an LLM agent's \textbf{quality, safety, cost, or latency} regresses; published on \textbf{PyPI} and \textbf{GitHub Marketplace} with a live dashboard.
+                \item Combined \textbf{paired-bootstrap 95\% confidence intervals} (50 test cases, 3 runs each) with a 25-case security suite; together they blocked all 5 deliberately broken versions, with no false block in 10 trials of an unchanged agent.
+                \item Checked the \textbf{LLM judge} against 35 blind human labels: Cohen's $\kappa$ was 0.81 for answer correctness; made the groundedness check warn-only after it missed its 0.6 target. \textbf{Stack:} Python, LangGraph, FastAPI, PostgreSQL, DeepEval, Docker, GitHub Actions
             \end{highlights}
         \end{onecolentry}
 
-        \vspace{0.06 cm}
+        \vspace{0.03 cm}
+
+        \begin{twocolentry}{\href{https://github.com/romit-23/prooffit}{GitHub}}
+            \textbf{ProofFit: Evidence-Checked Resume Tailoring}
+        \end{twocolentry}
+        \vspace{0.02 cm}
+        \begin{onecolentry}
+            \begin{highlights}
+                \item Built an open-source \textbf{LangGraph} pipeline that scores job fit, drafts resume lines, and rewrites or replaces lines that fail a rule-based claim checker; includes an \textbf{MCP server} and optional Claude drafting.
+                \item Measured the checker on 120 blind test lines: caught 20 of 20 invented numbers, tools, names, and solo claims, but 18 of 40 inflated scopes and results, with 4 false alarms in 60. \textbf{Stack:} Python, LangGraph, MCP, Pydantic
+            \end{highlights}
+        \end{onecolentry}
+
+        \vspace{0.03 cm}
 
         \begin{twocolentry}{\href{https://github.com/romit-23/research-reader}{GitHub}}
             \textbf{Research Reader: PDF Annotation \& AI Paper Exploration}
         \end{twocolentry}
-        \vspace{0.03 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
             \begin{highlights}
-                \item Built a full-stack paper reader with PDF highlights and comments, Markdown notes with export, and AI explain, Q\&A and summaries via Gemini, OpenAI, Anthropic, Groq, DeepSeek or Ollama.
-                \item \textbf{Stack:} React, TypeScript, PDF.js, FastAPI, SQLAlchemy, JWT
+                \item Built a full-stack paper reader with PDF annotation, comments, exportable Markdown notes, and AI-assisted explanations, question answering, and summaries. \textbf{Stack:} React, TypeScript, PDF.js, FastAPI, SQLAlchemy, JWT
             \end{highlights}
         \end{onecolentry}
 
-        \vspace{0.06 cm}
+        \vspace{0.03 cm}
 
         \begin{twocolentry}{\href{https://github.com/romit-23/Fraud-Detection-Model}{GitHub}}
             \textbf{Financial Fraud Detection System}
         \end{twocolentry}
-        \vspace{0.03 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
             \begin{highlights}
-                \item Built an ML model on 6.3M transactions (0.13\% fraud rate) with domain-specific features and class-imbalance handling to improve precision and recall.
-                \item \textbf{Stack:} Random Forest, XGBoost, SMOTE, AUC-ROC, F1
+                \item Developed fraud-classification models on a transaction dataset with severe class imbalance, using feature engineering and SMOTE. \textbf{Stack:} Random Forest, XGBoost
             \end{highlights}
         \end{onecolentry}
 
-        \vspace{0.06 cm}
+        \vspace{0.03 cm}
 
         \begin{twocolentry}{\href{https://github.com/romit-23/GuardNet}{GitHub} $|$ \href{https://ieeexplore.ieee.org/document/11284226}{IEEE}}
             \textbf{GuardNet: Violence Detection in Public Surveillance}
         \end{twocolentry}
-        \vspace{0.03 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
             \begin{highlights}
-                \item Hybrid deep learning model (ConvNeXt-Tiny + LSTM + attention) for real-time CCTV violence detection; \href{https://ieeexplore.ieee.org/document/11284226}{published at IEEE}.
-                \item \textbf{Stack:} PyTorch, ConvNeXt, LSTM, OpenCV, CUDA
+                \item Co-developed a surveillance-video violence classifier combining \textbf{ConvNeXt-Tiny, LSTM, and temporal attention}. Second author of the \textbf{IEEE} paper. \textbf{Stack:} PyTorch, OpenCV, CUDA
             \end{highlights}
         \end{onecolentry}
 
     \section{Technologies}
 
         \begin{onecolentry}
-            \textbf{Languages:} Python, JavaScript, SQL, Bash, HTML
+            \textbf{Languages:} Python, TypeScript, JavaScript, SQL, Bash \quad \textbf{LLMs:} OpenAI GPT-5.x, Gemini, Claude, Ollama
         \end{onecolentry}
-        \vspace{0.06 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
-            \textbf{Agentic AI \& Orchestration:} LangChain, LangGraph, LangSmith, Multi-Agent Systems, RAG, Semantic Search
+            \textbf{Agentic AI:} LangChain, LangGraph, LangSmith, MCP, Multi-Agent Systems, RAG, Prompt Engineering, LLM Evals
         \end{onecolentry}
-        \vspace{0.06 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
-            \textbf{LLMs:} GPT-4, Llama-3, Claude 3, Mistral-7B $|$ Generative AI, Prompt Engineering, Retrieval-Augmented Generation
+            \textbf{Backend \& Cloud:} FastAPI, WebSockets, Docker, CI/CD, AWS $|$ \textbf{Databases:} PostgreSQL, pgvector, MongoDB, Redis, FAISS
         \end{onecolentry}
-        \vspace{0.06 cm}
+        \vspace{0.02 cm}
         \begin{onecolentry}
-            \textbf{Tools \& Platforms:} FastAPI, Docker, AWS, Git/GitHub, Django $|$ \textbf{Databases:} PostgreSQL, pgvector, MySQL, FAISS
-        \end{onecolentry}
-        \vspace{0.06 cm}
-        \begin{onecolentry}
-            \textbf{ML Frameworks:} PyTorch, TensorFlow, Keras, Scikit-learn, Transformers, SpaCy, NLTK
-        \end{onecolentry}
-        \vspace{0.06 cm}
-        \begin{onecolentry}
-            \textbf{Data \& MLOps:} NumPy, Pandas, MLflow, Matplotlib, Seaborn, Plotly, Tableau
+            \textbf{ML \& MLOps:} PyTorch, TensorFlow, Scikit-learn, Transformers, MLflow, Pandas, NumPy
         \end{onecolentry}
 
     \section{Education}

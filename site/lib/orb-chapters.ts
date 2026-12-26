@@ -52,10 +52,12 @@ export const chapters: Chapter[] = [
   // The Work heading stands over the agents; they then move aside for the first project.
   chapter("#work", SHAPE.agents, { bg: ["#f3f0e3", "#ebe6b8", "#d8d285"], core: "#f6f0b0", edge: "#b9ac3e", fleck: "#6d640f", signal: SIGNAL },
     (w, h) => tall(w, h) ? { x: w / 2, y: h * 0.62, r: w * 0.36, a: 1 } : { x: w / 2, y: h * 0.66, r: Math.min(w * 0.3, h * 0.42), a: 1 }),
-  chapter("#project-jobapply", SHAPE.agents, { bg: ["#f2f1e4", "#e2e6bd", "#c6d492"], core: "#eef2b4", edge: "#9cb44a", fleck: "#5c6d16", signal: SIGNAL }, beside(0.73, 0.23)),
-  chapter("#project-research-reader", SHAPE.retrieval, { bg: ["#eff1e6", "#d3e5c6", "#a9d09c"], core: "#d8f0b8", edge: "#66b266", fleck: "#2c6b34", signal: SIGNAL }, beside(0.3, 0.21)),
-  chapter("#project-fraud", SHAPE.transactions, { bg: ["#edf1ea", "#c6e4d6", "#93ceb8"], core: "#c4f0dc", edge: "#45b094", fleck: "#0c6654", signal: SIGNAL }, beside(0.755, 0.2)),
-  chapter("#project-guardnet", SHAPE.convolution, { bg: ["#ecf1f0", "#c3e2e2", "#8fc8d2"], core: "#bdeeee", edge: "#3fa6bb", fleck: "#0a5c70", signal: SIGNAL }, beside(0.29, 0.22)),
+  chapter("#project-agentgate", SHAPE.agents, { bg: ["#f2f1e4", "#e2e6bd", "#c6d492"], core: "#eef2b4", edge: "#9cb44a", fleck: "#5c6d16", signal: SIGNAL }, beside(0.73, 0.23)),
+  // ProofFit: a job on one side, the evidence on the other, and the links between them.
+  chapter("#project-prooffit", SHAPE.bridge, { bg: ["#f1f1e5", "#dbe6c4", "#b8d297"], core: "#e3f1b6", edge: "#82b356", fleck: "#436c26", signal: SIGNAL }, beside(0.28, 0.2)),
+  chapter("#project-research-reader", SHAPE.retrieval, { bg: ["#eff1e6", "#d3e5c6", "#a9d09c"], core: "#d8f0b8", edge: "#66b266", fleck: "#2c6b34", signal: SIGNAL }, beside(0.7, 0.21)),
+  chapter("#project-fraud", SHAPE.transactions, { bg: ["#edf1ea", "#c6e4d6", "#93ceb8"], core: "#c4f0dc", edge: "#45b094", fleck: "#0c6654", signal: SIGNAL }, beside(0.225, 0.2)),
+  chapter("#project-guardnet", SHAPE.convolution, { bg: ["#ecf1f0", "#c3e2e2", "#8fc8d2"], core: "#bdeeee", edge: "#3fa6bb", fleck: "#0a5c70", signal: SIGNAL }, beside(0.71, 0.22)),
   chapter("#publication", SHAPE.convolution, { bg: ["#ecf0f1", "#c4dfe9", "#92c2de"], core: "#b8e4f6", edge: "#4796d2", fleck: "#0f5488", signal: SIGNAL }, behind(0.8, 0.5, 0.23, 0.75)),
   chapter("#experience", SHAPE.landscape, { bg: ["#eceff1", "#c6daee", "#95b9e6"], core: "#c0dcff", edge: "#7c9ff2", fleck: "#2c4cb4", signal: SIGNAL }, behind(0.58, 0.3, 0.34, 0.7)),
   chapter("#toolkit", SHAPE.embeddings, { bg: ["#f5ecec", "#f6cdd0", "#eca3aa"], core: "#ffd2d0", edge: "#ec6b7c", fleck: "#ad2240" }, behind(0.78, 0.34, 0.24, 0.9)),

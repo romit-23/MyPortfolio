@@ -157,7 +157,7 @@ try {
   assert(Number(swarm.particles) > 70000, `particles: ${swarm.particles}`);
   assert.equal(swarm.fluid, 'on');
   // Each chapter takes its own form.
-  for (const [id, form] of [['about', 2], ['project-jobapply', 3], ['project-research-reader', 4], ['project-fraud', 5], ['project-guardnet', 6], ['experience', 7], ['toolkit', 8], ['contact', 9]]) {
+  for (const [id, form] of [['about', 2], ['project-agentgate', 3], ['project-prooffit', 9], ['project-research-reader', 4], ['project-fraud', 5], ['project-guardnet', 6], ['experience', 7], ['toolkit', 8], ['contact', 9]]) {
     await page.evaluate(i => { const e = document.getElementById(i); scrollTo(0, e.getBoundingClientRect().top + scrollY); }, id);
     await expect.poll(() => page.evaluate(() => document.querySelector('.orb-scene').dataset.form), { timeout: 60000, message: `form at ${id}` }).toBe(`${form}`);
   }

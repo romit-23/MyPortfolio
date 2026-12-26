@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
-import { Activity, BrainCircuit, Code2, Cpu, Database, FileText, Layers, ScanLine, Sparkles } from "lucide-react";
+import { Activity, BrainCircuit, Code2, Cpu, Database, FileText, GitPullRequest, Layers, ScanLine, Sparkles } from "lucide-react";
 import type { Project } from "@/app/content";
 
-// Model providers named in the resume for each project.
+// Small labels under the diagram: the metrics AgentGate checks, the claims ProofFit checks, the model providers Research Reader supports.
 const providers: Record<string, string[]> = {
-  jobapply: ["Gemini", "OpenAI", "Anthropic", "Ollama"],
+  agentgate: ["Quality", "Safety", "Cost", "Latency"],
+  prooffit: ["Number", "Tool", "Role", "Scope"],
   "research-reader": ["Gemini", "OpenAI", "Anthropic", "Groq", "DeepSeek", "Ollama"],
 };
 
@@ -19,18 +20,35 @@ export default function ProjectDiagram({ project }: { project: Project }) {
   return (
     <div className={`diagram diagram-${project.id}`} aria-hidden="true">
       <div className="diagram-grid" />
-      {project.id === "jobapply" && <>
-        <div className="diagram-top"><span>jobapply / checkpointed pipeline</span><Code2 size={14} /></div>
+      {project.id === "agentgate" && <>
+        <div className="diagram-top"><span>agentgate / pull request check</span><Code2 size={14} /></div>
         <div className="lanes">
           <svg className="lane-wires" viewBox="0 0 400 160" preserveAspectRatio="none">
             <Pulse d="M70 80 H160" />
             <Pulse d="M240 80 C 280 80, 290 45, 330 45" delay={0.5} />
             <Pulse d="M240 80 C 280 80, 290 115, 330 115" delay={1.1} />
           </svg>
-          <span className="node node-in"><Database size={15} />5 job boards</span>
-          <span className="node node-main"><BrainCircuit size={16} />Score fit</span>
+          <span className="node node-in"><GitPullRequest size={15} />Pull request</span>
+          <span className="node node-main"><BrainCircuit size={16} />Compare</span>
+          <span className="node node-lane l1">Merge</span>
+          <span className="node node-lane l2">Block</span>
+        </div>
+        <div className="chip-row">{chips.map(c => <span key={c}>{c}</span>)}</div>
+      </>}
+      {project.id === "prooffit" && <>
+        <div className="diagram-top"><span>prooffit / claim check</span><FileText size={14} /></div>
+        <div className="lanes">
+          <svg className="lane-wires" viewBox="0 0 400 160" preserveAspectRatio="none">
+            <Pulse d="M70 45 C 110 45, 120 80, 160 80" />
+            <Pulse d="M70 115 C 110 115, 120 80, 160 80" delay={0.4} />
+            <Pulse d="M240 80 C 280 80, 290 45, 330 45" delay={0.8} />
+            <Pulse d="M240 80 C 280 80, 290 115, 330 115" delay={1.2} />
+          </svg>
+          <span className="node node-lane node-from l1">Job</span>
+          <span className="node node-lane node-from l2">Evidence</span>
+          <span className="node node-main"><ScanLine size={16} />Check</span>
           <span className="node node-lane l1">Resume</span>
-          <span className="node node-lane l2">Cover letter</span>
+          <span className="node node-lane l2">Rewrite</span>
         </div>
         <div className="chip-row">{chips.map(c => <span key={c}>{c}</span>)}</div>
       </>}

@@ -248,7 +248,7 @@ function Work({ onOpen }: { onOpen: (p: Project, el: HTMLButtonElement) => void 
       <div className="wrap">
         <div className="work-head">
           <h2 className="title">Ideas, put to <em>work.</em></h2>
-          <p className="work-intro">Four projects across agentic AI, research tools, ML, and computer vision.</p>
+          <p className="work-intro">Five projects across agentic AI, research tools, ML, and computer vision.</p>
         </div>
         {projects.map(p => <ProjectScreen key={p.id} project={p} onOpen={el => onOpen(p, el)} />)}
         <a className="row-link github-row" href={links.github} target="_blank" rel="noopener noreferrer" data-cursor="GitHub"><Github size={18} /><span>Explore the code, architecture, and implementation on GitHub.</span><span className="row-link-meta">romit-23</span><ArrowUpRight size={18} /></a>
@@ -268,7 +268,7 @@ function Publication() {
     { k: "Spatial features", t: "ConvNeXt-Tiny" },
     { k: "Temporal modelling", t: "LSTM" },
     { k: "Focus", t: "Attention" },
-    { k: "Output", t: "Real-time violence detection" },
+    { k: "Output", t: "Violence detection" },
   ];
   return (
     <section id="publication" className="publication" data-tone="light">

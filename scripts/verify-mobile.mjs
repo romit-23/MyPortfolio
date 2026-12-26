@@ -106,7 +106,7 @@ try {
     }
 
     // Work: every project's copy fits the screen's width and its buttons are reachable.
-    for (const id of ['jobapply', 'research-reader', 'fraud', 'guardnet']) {
+    for (const id of ['agentgate', 'prooffit', 'research-reader', 'fraud', 'guardnet']) {
       await page.evaluate(i => document.querySelector(`#project-${i} .project-copy`).scrollIntoView({ block: 'center' }), id);
       await page.waitForTimeout(1200);
       add(`project ${id}`, await page.evaluate(layoutProblems));

@@ -4,29 +4,51 @@ export const email = "addromit2307@gmail.com";
 export const resumeUrl = "./Romit-Addagatla-Resume.pdf";
 export const projects = [
   {
-    "id": "jobapply",
+    "id": "agentgate",
     "number": "01",
     "category": "AGENTIC AI",
-    "title": "JobApply",
-    "subtitle": "AI job search and resume tailoring, from CLI to web UI.",
+    "title": "AgentGate",
+    "subtitle": "A release gate for LLM agents.",
     "color": "lime",
-    "description": "A multi-agent CLI that searches five job boards, scores job fit, and tailors resumes and cover letters for each role, with a web UI.",
+    "description": "An open-source CI gate that blocks a pull request when an LLM agent gets worse on quality, safety, cost, or latency. Published on PyPI and GitHub Marketplace.",
     "details": [
-      "Worked on a checkpointed pipeline with a deduplication ledger for job search, fit scoring, and application tailoring.",
-      "Supports pluggable LLM providers: Gemini, OpenAI, Anthropic, and Ollama. Built with LangGraph, FastAPI, React, SQLite, and Pydantic."
+      "Compares the current and proposed agent on the same test cases using paired-bootstrap 95% confidence intervals, and runs a 25-case security suite. Together they blocked all 5 deliberately broken versions, with no false block in 10 trials of an unchanged agent.",
+      "Checked the LLM judge against 35 blind human labels (Cohen's kappa 0.81 on answer correctness). Built with Python, LangGraph, FastAPI, PostgreSQL, DeepEval, Docker, and GitHub Actions."
     ],
     "tags": [
+      "Python",
       "LangGraph",
       "FastAPI",
-      "React",
-      "SQLite",
+      "PostgreSQL",
+      "DeepEval",
+      "GitHub Actions"
+    ],
+    "link": "https://github.com/romit-23/AgentGate"
+  },
+  {
+    "id": "prooffit",
+    "number": "02",
+    "category": "AGENTIC AI",
+    "title": "ProofFit",
+    "subtitle": "Resume tailoring that has to show its proof.",
+    "color": "green",
+    "description": "An open-source tool that tailors a resume to a job and checks every line against the candidate's own evidence. Works without a model, or with Claude for wording.",
+    "details": [
+      "A LangGraph pipeline reads the job, gives an honest verdict on fit, drafts lines, and rewrites or replaces any line that fails the claim checker. In a blind test the checker caught all 20 invented numbers, tools, names and solo claims, but only 18 of 40 inflated scopes and results.",
+      "Includes an MCP server so assistants can check a line before suggesting it. Built with Python, LangGraph, Pydantic, the Claude API, MCP, and GitHub Actions."
+    ],
+    "tags": [
+      "Python",
+      "LangGraph",
+      "Claude API",
+      "MCP",
       "Pydantic"
     ],
-    "link": "https://github.com/romit-23/jobapply"
+    "link": "https://github.com/romit-23/prooffit"
   },
   {
     "id": "research-reader",
-    "number": "02",
+    "number": "03",
     "category": "AI RESEARCH TOOLS",
     "title": "Research Reader",
     "subtitle": "PDF annotation and AI-powered paper exploration.",
@@ -48,7 +70,7 @@ export const projects = [
   },
   {
     "id": "fraud",
-    "number": "03",
+    "number": "04",
     "category": "MACHINE LEARNING",
     "title": "Financial Fraud Detection System",
     "subtitle": "Finding the signal in 6.3M transactions.",
@@ -69,12 +91,12 @@ export const projects = [
   },
   {
     "id": "guardnet",
-    "number": "04",
+    "number": "05",
     "category": "COMPUTER VISION",
     "title": "GuardNet",
-    "subtitle": "Real-time violence detection in public surveillance.",
+    "subtitle": "Violence detection in public surveillance.",
     "color": "violet",
-    "description": "A hybrid deep learning model combining ConvNeXt-Tiny, LSTM, and attention for real-time CCTV violence detection. Published at IEEE.",
+    "description": "A hybrid deep learning model combining ConvNeXt-Tiny, LSTM, and attention for CCTV violence detection. Published at IEEE.",
     "details": [
       "Combines spatial feature extraction, temporal modeling, and attention for violence detection in CCTV footage.",
       "Built using PyTorch, ConvNeXt, LSTM, OpenCV, and CUDA."
@@ -100,8 +122,8 @@ export const experience = [
     "current": true,
     "bullets": [
       "Shipped production multi-agent AI systems with LangChain, LangGraph, and LangSmith for orchestration, monitoring, and latency optimization.",
-      "Designed clickable AI suggestion cards as a first-class response pattern, improving discoverability and engagement.",
-      "Built LLM-ready web-scraping pipelines replacing unreliable PDFs, a scalable foundation for RAG; audited APIs and fixed production data-quality issues.",
+      "Designed clickable AI suggestion cards as a first-class response pattern.",
+      "Built LLM-ready web-scraping pipelines replacing unreliable PDFs, a foundation for RAG; audited APIs and fixed production data-quality issues.",
       "Drove a GPT model upgrade through benchmark analysis and re-engineered an image upscaling pipeline, fixing hallucination defects and delivering native 2K/4K output."
     ],
     "tags": [
@@ -282,7 +304,7 @@ export const profile = {
   current: "Arcitech.ai",
   heroLines: ["Production AI, from retrieval to autonomous agents.", "I build multi-agent workflows, RAG pipelines, and REST APIs."],
   aboutLead: "An AI engineer in Mumbai with hands-on production experience building multi-agent systems, autonomous workflows, and RAG pipelines.",
-  aboutBody: "I design and ship AI systems with LangChain, LangGraph, and LangSmith, and build REST APIs deployed at scale with FastAPI and Docker. My work focuses on orchestration, real-time monitoring, context-aware retrieval, and reliable data pipelines.",
+  aboutBody: "I design and ship AI systems with LangChain, LangGraph, and LangSmith, and build REST APIs with FastAPI and Docker. My work focuses on orchestration, monitoring, context-aware retrieval, and reliable data pipelines.",
   specialties: ["Agentic AI", "Multi-agent systems", "RAG", "Semantic search", "Production APIs"],
 };
 

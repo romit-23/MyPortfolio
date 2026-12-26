@@ -254,7 +254,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .node-in { left: 16%; top: 50%; }
 .lanes .node-main { left: 50%; top: 50%; }
 .node-lane { left: 84%; padding: 8px 11px; font-size: 0.6875rem; }
-.node-lane.l1 { top: 28%; } .node-lane.l2 { top: 72%; }
+.node-lane.node-from { left: 16%; } .node-lane.l1 { top: 28%; } .node-lane.l2 { top: 72%; }
 .paper { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 60px 1.1fr; align-items: center; margin-block: 8px; }
 .paper-page { justify-self: end; width: min(150px, 100%); height: 160px; padding: 16px 14px; border-radius: 6px; background: var(--white); box-shadow: 0 18px 40px #000c; display: flex; flex-direction: column; gap: 9px; transform: rotate(-4deg); }
 .paper-page i { height: 6px; border-radius: 3px; background: #0e0e0d2a; }
@@ -505,8 +505,9 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 @container (max-width: 380px) {
   .node-in { left: 20%; }
-  .node-in svg { display: none; }
+  .node-in svg, .lanes .node-main svg { display: none; }
   .lanes .node-main { left: 55%; }
+  .diagram-prooffit .lanes .node-main { left: 50%; }
   .node-lane { left: 85%; }
 }
 
