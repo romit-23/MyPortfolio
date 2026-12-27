@@ -1,0 +1,68 @@
+/* Shared tokens and elements. Owned by the lead: section files build on these, never override them globally. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #e9eaec; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #131417; }
+@property --mute { syntax: "<color>"; inherits: true; initial-value: #5b5e66; }
+:root {
+  --heavy: 600;                 /* everything set large */
+  --signal: #e8401c;            /* only ever means: blocked, false, fraud */
+  --signal-text: #c22d0d;       /* the same red, dark enough for small text on light */
+  --edge: clamp(1.25rem, 4.6vw, 5.5rem);
+  --gap: clamp(1rem, 1.7vw, 2rem);
+  --bar: 4.5rem;
+  --air: clamp(4.5rem, 10vh + 1.5vw, 8rem);
+  /* The six sizes. Nothing on the page uses another. */
+  --giant: clamp(4rem, min(10vw, 19.6vh), 14rem);
+  --display: clamp(2.6rem, min(6.2vw, 13.4vh), 9rem);
+  --title: clamp(1.9rem, 3.1vw, 4rem);
+  --lead: clamp(1.25rem, 1.7vw, 1.75rem);
+  --body: 1.125rem;
+  --small: .9375rem;
+  --sans: "Rethink Sans Variable", "Helvetica Neue", Arial, sans-serif;  /* says: headings, names, numbers, controls */
+  --serif: "Newsreader Variable", Georgia, serif;                        /* tells: sentences */
+  --ball-plain: radial-gradient(circle at 32% 26%, #fff 0, #efebe3 40%, #c2bbae 74%, #a49b8c 100%);
+  --ball-red: radial-gradient(circle at 32% 26%, #ff9a7d 0, var(--signal) 42%, #a92a0f 82%, #7d1c08 100%);
+  --ease: cubic-bezier(.22,.8,.2,1);
+}
+@media (max-aspect-ratio: 95/100) { :root { --giant: 17.8vw; --display: 11.4vw; } }
+/* Two themes. The room (light), black (ink), warm paper, and red. Paper and ink are the same in both. data-theme is set in the head of index.html before the first paint. */
+:root { --g-light: #e9eaec; --g-light-fg: #131417; --g-light-mute: #5b5e66; --g-ink: #060607; --g-ink-fg: #f4f1eb; --g-ink-mute: #a3a099; --g-paper: #f2eadd; --g-paper-fg: #15120d; --g-paper-mute: #655d50; color-scheme: light; }
+:root[data-theme="dark"] { --g-light: #17181b; --g-light-fg: #f4f1eb; --g-light-mute: #a5a29b; --signal-text: #ff6f4d; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --g-light: #17181b; --g-light-fg: #f4f1eb; --g-light-mute: #a5a29b; --signal-text: #ff6f4d; color-scheme: dark; } }
+body, [data-ground="light"] { --bg: var(--g-light); --fg: var(--g-light-fg); --mute: var(--g-light-mute); }
+body[data-ground="signal"], html:not(.js) [data-ground="signal"] { --bg: #e8401c; --fg: #160501; --mute: #160501; }
+body[data-ground="ink"], html:not(.js) [data-ground="ink"] { --bg: var(--g-ink); --fg: var(--g-ink-fg); --mute: var(--g-ink-mute); }
+body[data-ground="paper"], html:not(.js) [data-ground="paper"] { --bg: var(--g-paper); --fg: var(--g-paper-fg); --mute: var(--g-paper-mute); }
+/* With script, one ground belongs to the whole page and every section inherits it. */
+html.js main [data-ground] { --bg: inherit; --fg: inherit; --mute: inherit; }
+html:not(.js) section { background: var(--bg); color: var(--fg); }
+
+*, *::before, *::after { box-sizing: border-box; }
+/* Past a laptop screen, or zoomed out, everything grows with the window, so no gaps open between small words. */
+html { font-size: max(100%, min(1.08vw, 2.3vh)); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--body)/1.45 var(--serif); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; transition: --bg .7s var(--ease), --fg .7s var(--ease), --mute .7s var(--ease); }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, dt, dd, nav, .button, .link { font-family: var(--sans); }
+h1, h2 { font-weight: var(--heavy); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+h1 { font-size: var(--display); }
+h2 { font-size: var(--title); }
+h3 { font-size: var(--lead); font-weight: 400; letter-spacing: -.015em; line-height: 1.25; }
+p { text-wrap: pretty; }
+.lead { font-size: var(--lead); font-weight: 400; line-height: 1.34; letter-spacing: -.008em; max-width: 34ch; }
+.fine { font-size: var(--small); color: var(--mute); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+section { position: relative; padding: var(--air) var(--edge); }
+main:focus { outline: none; }
+
+.button { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border: 1px solid currentColor; border-radius: 99px; background: none; color: var(--fg); font: 500 var(--body)/1.2 var(--sans); letter-spacing: -.015em; text-decoration: none; cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease); }
+.button:hover { background: var(--fg); color: var(--bg); }
+.link { font-size: var(--body); font-weight: 500; letter-spacing: -.015em; display: inline-flex; align-items: center; min-height: 3rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color .3s; }
+.link:hover { text-decoration-color: currentColor; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main { position: relative; z-index: 1; }
+.skip-link { position: fixed; z-index: 20; top: .75rem; left: .75rem; padding: .75rem 1.25rem; background: var(--fg); color: var(--bg); border-radius: 99px; transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } body, .button, .link { transition: none; } }

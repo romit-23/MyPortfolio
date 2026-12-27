@@ -1,0 +1,21 @@
+[data-wipe="wait"] { clip-path: inset(0 100% 0 0); }
+[data-wipe="on"] { position: relative; }
+.wipe-bar { position: absolute; background: var(--fg); transform-origin: left; pointer-events: none; }
+@media print { [data-wipe] { clip-path: none !important; } .wipe-bar { display: none; } }
+.slide-word { display: inline-block; }
+.guardnet, .contact, .decides { overflow-x: clip; }
+
+/* A key phrase, marked by a bar that wipes in behind it. Plain marks are ink on paper reversed; .bad is the signal red, for blocked, worse and fraud only. */
+.hl { --ink: var(--fg); padding: 0 .12em; color: var(--bg); background: linear-gradient(var(--ink), var(--ink)) 0 58% / 100% 1.08em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .7s .1s var(--ease), color .25s .2s var(--ease); }
+.hl.bad { --ink: var(--signal); color: #160501; }
+.hl.wait { background-size: 0 1.08em; color: inherit; }
+:is(h1, h2, .statement) .hl { background-position-y: 62%; background-size: 100% .94em; }
+:is(h1, h2, .statement) .hl.wait { background-size: 0 .94em; }
+:is(h1, h2, .statement) .hl { padding: 0 .07em; white-space: nowrap; }
+/* These two have a g: the bar reaches under its tail. */
+:is(h2, .statement) .hl { padding-bottom: .1em; margin-bottom: -.1em; background-position-y: 100%; background-size: 100% 1.02em; }
+:is(h2, .statement) .hl.wait { background-size: 0 1.02em; }
+.statement .hl { padding-bottom: 0; margin-bottom: 0; background-position-y: 85%; background-size: 100% 1.06em; }
+.statement .hl.wait { background-size: 0 1.06em; }
+@media (prefers-reduced-motion: reduce) { .hl { transition: none; } }
+@media print { .hl { background: none; color: inherit; } }

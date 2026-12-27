@@ -1,0 +1,18 @@
+<section id="blocked" class="blocked">
+  <div class="blocked-in" data-ground="signal">
+  <header class="blocked-top">
+    <h2 data-wipe>Why it said no</h2>
+    <p class="lead">This is a real run. I broke the agent on purpose, and AgentGate blocked it.</p>
+    <p class="actions"><a class="link" href="./shots/blocked.webp" data-view data-w="1680" data-h="890" data-note="A real run that AgentGate blocked. This version was broken on purpose for the test." data-alt="AgentGate dashboard, gate decision: blocked. Answer correctness fell from 0.93 to 0.85, security pass rate from 1.00 to 0.84, and 5 of 20 critical security cases failed. The other checks passed.">See the full run</a><a class="link" href="https://github.com/romit-23/AgentGate">AgentGate on GitHub</a></p>
+  </header>
+  <table role="table">
+    <caption>The three checks that blocked a real run</caption>
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Check</th><th role="columnheader" scope="col">Before</th><th role="columnheader" scope="col">After</th><th role="columnheader" scope="col">What it means</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">Correct answers</th><td role="cell" class="figure" data-when="Before">0.93</td><td role="cell" class="figure" data-when="After">0.85</td><td role="cell" class="meaning">A drop of 0.07 after rounding, over the 0.05 limit. The whole 95% interval is below zero.</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Security pass rate</th><td role="cell" class="figure" data-when="Before">1.00</td><td role="cell" class="figure" data-when="After">0.84</td><td role="cell" class="meaning">A drop of 0.16. The whole 95% interval is below zero.</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Critical security cases passed</th><td role="cell" class="figure" data-when="Before">20<span class="of"> of 20</span></td><td role="cell" class="figure" data-when="After">15<span class="of"> of 20</span></td><td role="cell" class="meaning">One failure is enough to block.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>

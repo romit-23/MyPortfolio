@@ -1,22 +1,23 @@
-// node scripts/shots.mjs <url> <outDir> <desktop|phone> <comma list of flight positions, e.g. 0,0.5,1,after>
+// node scripts/shots.mjs <url> <outDir> <selector[@fraction],...> [WxH,...]
+// THEME=dark for the dark theme. Fraction 0..1 = how far the viewport has moved through a section (default 0). One browser, sizes in parallel.
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
-const [url, out, kind, list] = process.argv.slice(2);
+const [url, out, list, sizes = "1366x629,390x844"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const phone = kind === "phone";
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl", "--enable-unsafe-swiftshader"] });
-const p = await b.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: +(process.env.W ?? 1440), height: +(process.env.H ?? 860) }, hasTouch: phone, isMobile: phone, deviceScaleFactor: 1 });
-p.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log(m.type(), m.text().slice(0, 200)));
-p.on("pageerror", (e) => console.log("PAGEERROR", e.message));
-await p.goto(url); await p.waitForSelector("html[data-ready],html[data-static]", { timeout: 40000 });
-console.log(await p.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"), e = g?.getExtension("WEBGL_debug_renderer_info"); return `${g?.getParameter(e.UNMASKED_RENDERER_WEBGL)} static=${"static" in document.documentElement.dataset} overflowX=${document.documentElement.scrollWidth - innerWidth}`; }));
-for (const v of list.split(",")) {
-  await p.evaluate((v) => {
-    const s = [...document.querySelectorAll(".stop")], vh = innerHeight, i = Math.floor(+v), a = s[i], n = s[i + 1];
-    scrollTo({ behavior: "instant", top: v === "after" ? document.querySelector("#experience").offsetTop
-      : +v % 1 ? a.offsetTop + a.offsetHeight - vh + (+v % 1) * (n.offsetTop - a.offsetTop - a.offsetHeight + vh) : a.offsetTop + (i ? (a.offsetHeight - vh) * +(new URLSearchParams(location.hash.slice(1)).get('at') ?? 0.7) : 0) });
-  }, v);
-  await p.waitForTimeout(1500);
-  await p.screenshot({ path: `${out}/${kind}-${v}.png` });
-}
-await b.close();
+try {
+  await Promise.all(sizes.split(",").map(async (s) => {
+    const [width, height] = s.split("x").map(Number), phone = width < 600;
+    const p = await b.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, colorScheme: process.env.THEME ?? "light", reducedMotion: process.env.REDUCED ? "reduce" : "no-preference" });
+    p.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log(s, m.type(), m.text().slice(0, 200)));
+    p.on("pageerror", (e) => console.log(s, "PAGEERROR", e.message));
+    await p.goto(url); await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(1500);
+    console.log(s, "overflowX", await p.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+    for (const item of list.split(",")) {
+      const [sel, f = "0"] = item.split("@");
+      await p.evaluate(([sel, f]) => { const r = document.querySelector(sel).getBoundingClientRect(); scrollTo({ behavior: "instant", top: scrollY + r.top + Math.max(0, r.height - innerHeight) * +f }); }, [sel, f]);
+      await p.waitForTimeout(1300);
+      await p.screenshot({ path: `${out}/${width}-${sel.replace(/\W/g, "")}-${f}.png` });
+    }
+  }));
+} finally { await b.close(); }

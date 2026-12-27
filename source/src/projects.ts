@@ -1,0 +1,216 @@
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+export function initProjects() {
+  initVerdicts();
+  initClaim();
+  initLook();
+  initPayments();
+  initViewer();
+}
+
+// Position, not IntersectionObserver: main is clipped under the header, so an observer misses words that are part hidden.
+function onScroll(update: () => void) {
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+}
+
+/** The versions the gate blocked turn red, one after another, as the dashboard arrives. */
+function initVerdicts() {
+  const verdicts = document.querySelector<HTMLElement>(".verdicts");
+  if (!verdicts || still.matches) return;
+  onScroll(() => verdicts.classList.toggle("unread", verdicts.getBoundingClientRect().top > innerHeight * .78));
+}
+
+/** The false words are marked one after another as the card arrives, and cleared on the way back. */
+function initClaim() {
+  const claim = document.querySelector<HTMLElement>(".prooffit .claim"), stop = document.querySelector<HTMLElement>("#prooffit");
+  if (!claim || !stop || still.matches) return;
+  claim.classList.add("unread");
+  // One dot for each tested line, taken from the result itself.
+  const tally = document.querySelector<HTMLElement>(".tally")!;
+  for (const dd of tally.querySelectorAll("dd")) {
+    const [hit, all] = dd.textContent!.match(/\d+/g)!.map(Number), dots = document.createElement("span");
+    dots.className = "dots";
+    dots.setAttribute("aria-hidden", "true");
+    dots.append(...Array.from({ length: all }, (_, i) => { const d = document.createElement("i"); if (i < hit) d.className = "hit"; d.style.setProperty("--i", `${i}`); return d; }));
+    dd.previousElementSibling!.append(dots);
+  }
+  const marks = claim.querySelectorAll("mark");
+  onScroll(() => {
+    const top = stop.getBoundingClientRect().top / innerHeight;
+    marks.forEach((m, i) => m.classList.toggle("false", top < .46 - i * .13));
+    tally.classList.toggle("counted", top < .34);
+  });
+}
+
+// Centres of the three places worth a closer look, in the 1600 x 1000 screen: a highlight, its comment, the AI tab.
+const LOOK = [[398, 435], [1338, 182], [1450, 100]], ZOOM = 2.1;
+
+/** While the screen is held, a magnifier rolls over the real screen and stops at three places. */
+function initLook() {
+  const section = document.querySelector<HTMLElement>("#reader"), shot = section?.querySelector<HTMLElement>(".shot"), lens = shot?.querySelector<HTMLElement>(".lens");
+  const roomy = matchMedia("(min-width: 1000px) and (min-height: 520px)");
+  if (!section || !shot || !lens || still.matches) return;
+  const glass = lens.querySelector<HTMLElement>(".glass")!, img = glass.querySelector("img")!, says = lens.querySelectorAll("b");
+  const place = (at: number) => {
+    const plate = shot.querySelector(".plate")!.getBoundingClientRect(), box = shot.getBoundingClientRect();
+    const k = plate.width / 1600, w = glass.offsetWidth, h = glass.offsetHeight;
+    const [x, y] = LOOK[at], edge = 14;
+    const cx = plate.left - box.left + x * k, cy = plate.top - box.top + y * k;
+    const left = Math.min(shot.offsetWidth - w - edge, Math.max(edge, cx - w / 2)), top = Math.min(shot.offsetHeight - lens.offsetHeight - edge, Math.max(edge, cy - h / 2));
+    lens.style.transform = `translate(${left}px, ${top}px)`;
+    lens.style.setProperty("--turn", `${left / (w / 24)}rad`);
+    img.style.width = `${1600 * k * ZOOM}px`;
+    img.style.transform = `translate(${glass.clientWidth / 2 - x * k * ZOOM}px, ${glass.clientHeight / 2 - y * k * ZOOM}px)`;
+    says.forEach((b, i) => b.classList.toggle("on", i === at));
+  };
+  onScroll(() => {
+    section.classList.toggle("tour", roomy.matches);
+    const p = -section.getBoundingClientRect().top / (section.offsetHeight - innerHeight);
+    // Firefox may never load a lazy picture that starts outside its frame.
+    if (section.getBoundingClientRect().top < innerHeight * 2) img.loading = "eager";
+    lens.classList.toggle("on", roomy.matches && p > -.2);
+    if (roomy.matches) place(p < .36 ? 0 : p < .72 ? 1 : 2);
+  });
+}
+
+const TOTAL = 7692;
+// Ten fixed places, as fractions of the field.
+const FRAUD = [[.09, .55], [.21, .88], [.34, .3], [.43, .7], [.575, .16], [.62, .93], [.71, .47], [.83, .74], [.885, .12], [.965, .39]];
+
+type Grid = { pitch: number; dot: number; cols: number; rows: number; w: number; h: number };
+
+/**
+ * 7,692 has no useful rectangle (it is 12 x 641), so the field is a full rectangle with a smaller
+ * full rectangle cut from its corner, and the words sit in the cut. All sizes are device pixels.
+ */
+export function fitGrid(width: number, dpr: number, wordsW: number, wordsH: number): Grid {
+  const css = width / dpr;
+  const target = Math.max(4.3, css / 190) * dpr;
+  let best: Grid | undefined, bestCost = Infinity;
+  for (let pitch = Math.max(3, Math.floor(target * .86)); pitch <= Math.ceil(target * 1.14); pitch++) {
+    const dot = Math.max(1, Math.round(pitch * .64));
+    const cols = Math.floor((width + pitch - dot) / pitch);
+    const minW = Math.ceil(wordsW / pitch), minH = Math.ceil(wordsH / pitch);
+    for (let h = minH; h < minH * 1.8; h++) for (let w = minW; w < cols * .92; w++) {
+      const rows = (TOTAL + w * h) / cols;
+      if (!Number.isInteger(rows) || rows < h * 1.15) continue;
+      const spare = width - (cols * pitch - pitch + dot);
+      const cost = (w - minW) * pitch + (h - minH) * pitch * 1.5 + spare * 8 + rows * pitch * 4;
+      if (cost < bestCost) { bestCost = cost; best = { pitch, dot, cols, rows, w, h }; }
+    }
+  }
+  return best!;
+}
+
+function initPayments() {
+  const canvas = document.querySelector<HTMLCanvasElement>("#payments");
+  const field = canvas?.parentElement, words = field?.querySelector<HTMLElement>(".rare");
+  const ctx = canvas?.getContext("2d");
+  if (!canvas || !field || !words || !ctx) return;
+  let grid: Grid, key = "", goal = still.matches ? 1 : 0, found = goal, last = 0, frame = 0;
+
+  // Each dot is a small lit sphere.
+  const sprite = (light: string, colour: string, size: number) => {
+    const s = document.createElement("canvas");
+    s.width = s.height = size;
+    const c = s.getContext("2d")!;
+    const lit = c.createRadialGradient(size * .34, size * .28, 0, size / 2, size / 2, size * .62);
+    lit.addColorStop(0, light); lit.addColorStop(1, colour);
+    c.fillStyle = lit;
+    c.beginPath(); c.arc(size / 2, size / 2, size / 2, 0, 7); c.fill();
+    return s;
+  };
+
+  const draw = () => {
+    const { pitch, dot, cols, rows, w, h } = grid;
+        const fade = 1 - .64 * Math.min(1, found / .4);
+    // Found one after another, in the order they are listed.
+    const red = new Set(FRAUD.slice(0, Math.floor(Math.max(0, found - .2) / .08 + .001)).map(([x, y]) => {
+      const cx = Math.round(x * (cols - 1));
+      const top = cx < w ? h : 0;
+      return (top + Math.round(y * (rows - 1 - top))) * cols + cx;
+    }));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const plain = sprite("#fff", "#6d6a64", dot);
+    // Red dots are a little larger, by whole pixels on each side, so they can be found.
+    const grow = Math.max(1, Math.round(dot * .5)), fraud = sprite("#ff8a68", "#d9330f", dot + 2 * grow);
+    for (let r = 0; r < rows; r++) for (let c = r < h ? w : 0; c < cols; c++) {
+      const isRed = red.has(r * cols + c);
+      ctx.globalAlpha = isRed ? 1 : fade;
+      if (isRed) ctx.drawImage(fraud, c * pitch - grow, r * pitch - grow);
+      else ctx.drawImage(plain, c * pitch, r * pitch);
+    }
+  };
+
+  const layout = () => {
+    const dpr = devicePixelRatio || 1, box = field.getBoundingClientRect(), text = words.getBoundingClientRect();
+    const next = [box.width, text.width, text.height, dpr].join();
+    if (next === key) return;
+    key = next;
+    const gap = Math.max(14, box.width * .026);
+    grid = fitGrid(Math.floor(box.width * dpr), dpr, (text.width + gap) * dpr, (text.height + gap) * dpr);
+    const { pitch, dot, cols, rows } = grid;
+    canvas.width = cols * pitch - pitch + dot;
+    canvas.height = rows * pitch - pitch + dot;
+    canvas.style.width = `${canvas.width / dpr}px`;
+    canvas.style.height = `${canvas.height / dpr}px`;
+    // Start on a whole device pixel, or every dot is smeared over two.
+    canvas.style.marginLeft = `${Math.round(box.left * dpr) / dpr - box.left}px`;
+    draw();
+  };
+
+  const tick = (now: number) => {
+    const step = (now - last) / 1700;
+    last = now;
+    found = goal > found ? Math.min(goal, found + step) : Math.max(goal, found - step * 2);
+    draw();
+    frame = found !== goal ? requestAnimationFrame(tick) : 0;
+  };
+  const settle = () => {
+    if (!grid) return;
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  };
+
+  document.fonts.ready.then(() => new ResizeObserver(() => requestAnimationFrame(layout)).observe(document.body));
+  if (!still.matches) onScroll(() => {
+    const r = field.getBoundingClientRect(), next = r.top < innerHeight * .56 || r.bottom < innerHeight ? 1 : 0;
+    if (next !== goal) { goal = next; settle(); }
+  });
+}
+
+function initViewer() {
+  const dialog = document.querySelector<HTMLDialogElement>("dialog.viewer");
+  const pan = dialog?.querySelector<HTMLElement>(".pan"), caption = dialog?.querySelector("figcaption");
+  if (!dialog || !pan || !caption) return;
+  let opener: HTMLAnchorElement | null = null;
+
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[data-view]");
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    opener = a;
+    const img = new Image(+a.dataset.w!, +a.dataset.h!);
+    img.src = a.href;
+    img.alt = a.dataset.alt ?? a.querySelector("img")?.alt ?? "";
+    dialog.style.setProperty("--w", a.dataset.w!);
+    dialog.style.setProperty("--h", a.dataset.h!);
+    dialog.classList.toggle("large", innerWidth < 700);
+    pan.replaceChildren(img);
+    caption.textContent = a.dataset.note ?? "";
+    dialog.showModal();
+    pan.scrollTo(0, 0);
+  });
+
+  dialog.addEventListener("click", (e) => {
+    const t = e.target as Element;
+    if (t instanceof HTMLImageElement) {
+      const r = t.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      dialog.classList.toggle("large");
+      pan.scrollTo(x * pan.scrollWidth - pan.clientWidth / 2, y * pan.scrollHeight - pan.clientHeight / 2);
+    } else if (!t.closest("button, figcaption")) dialog.close();
+  });
+  dialog.addEventListener("close", () => { pan.replaceChildren(); opener?.focus({ preventScroll: true }); });
+}

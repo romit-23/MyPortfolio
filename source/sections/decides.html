@@ -1,0 +1,25 @@
+<section id="decides" class="decides" data-ground="light">
+  <h2 data-wipe>How it decides</h2>
+  <div class="interval" role="img" aria-label="Correct answers in the blocked run: a change of −0.07, with a 95% interval from −0.14 to −0.02. The interval is below zero, and the change is past the −0.05 limit.">
+    <p class="change"><span>Correct answers</span>−0.07</p>
+    <div class="scale">
+      <i class="range"></i><i class="mark limit"></i><i class="mark zero"></i><i class="dot"></i>
+      <span class="low">−0.14</span><span class="high">−0.02</span>
+      <span class="name">95% interval</span><span class="limit">Limit −0.05</span><span class="zero">0</span>
+    </div>
+  </div>
+  <ol class="method">
+    <li><h3>Run both versions</h3> <p>The old and new agent answer the same 50 cases, 3 times each, plus 25 security cases.</p></li>
+    <li><h3>Score every answer</h3> <p>Code checks and an LLM judge. Repeat runs are averaged.</p></li>
+    <li><h3>Separate signal from noise</h3> <p>A paired bootstrap gives the change a 95% confidence interval.</p></li>
+    <li><h3>Block or pass</h3> <p>A drop above 0.05 blocks when the interval excludes zero. A critical security failure always blocks.</p></li>
+  </ol>
+  <div class="limits">
+    <h3>What I would not claim yet</h3>
+    <ul>
+      <li>Tested on one agent and one model provider.</li>
+      <li>No false blocks in 10 trials does not prove the rate is zero.</li>
+      <li>The judge matched 35 blind human labels well on correctness (Cohen’s kappa 0.81). On groundedness it missed: 0.42 against 0.6, so that check only warns.</li>
+    </ul>
+  </div>
+</section>

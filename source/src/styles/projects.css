@@ -1,0 +1,119 @@
+/* owner: projects */
+
+/* Three levels: AgentGate has the first half of the page, ProofFit and Research Reader a full scene each, GuardNet and Fraud a row. */
+:is(.prooffit, .guardnet, .fraud, .reader .hold) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+:is(.prooffit, .guardnet, .fraud) > * { grid-column: 1 / -1; }
+:is(.prooffit, .fraud) .actions { grid-row: 1; grid-column: 7 / -1; justify-self: end; align-self: start; }
+
+/* ProofFit, on paper: the false resume line as wide as the page, then every tested line as a sphere. */
+.prooffit { min-height: 100vh; min-height: 100svh; align-content: space-between; row-gap: 1rem; padding-block: calc(var(--bar) + .4rem) clamp(1rem, 3vh, 3.5rem); }
+.prooffit h2 { grid-row: 1; grid-column: 1 / 7; font-size: var(--display); margin-left: -.045em; }
+.prooffit .lead { max-width: none; margin-top: -.5rem; }
+.claim blockquote p { font-family: var(--sans); font-size: var(--display); font-weight: var(--heavy); line-height: 1; letter-spacing: -.055em; margin-left: -.05em; text-wrap: balance; isolation: isolate; }
+.claim mark { position: relative; display: inline-block; background: none; color: #160501; transition: color .25s .1s var(--ease); }
+.claim mark::before { content: ""; position: absolute; z-index: -1; inset: .06em -.06em -.02em -.05em; background: var(--signal); transform-origin: 0 50%; transition: transform .7s var(--ease); }
+.claim.unread mark:not(.false) { color: inherit; }
+.claim.unread mark:not(.false)::before { transform: scaleX(0); }
+.claim figcaption { position: relative; z-index: 1; margin-top: .9rem; }
+.claim .link { min-height: 0; padding-block: .75rem; margin-block: -.75rem; }
+.tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem calc(var(--gap) * 2); }
+.tally > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.tally dt { display: flex; flex-direction: column-reverse; justify-content: flex-end; font-size: var(--small); font-weight: 500; line-height: 1.35; }
+.tally dd { font-size: var(--title); font-weight: var(--heavy); line-height: 1.1; letter-spacing: -.035em; white-space: nowrap; }
+.dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: .2rem; margin-block: .5rem .6rem; }
+.dots i { position: relative; aspect-ratio: 1; border-radius: 50%; background: var(--ball-plain); }
+.dots .hit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ball-red); scale: 0; transition: scale .5s calc(var(--i) * 35ms) cubic-bezier(.3,1.6,.5,1); }
+.tally > div:last-child .hit::after { background: radial-gradient(circle at 32% 26%, #77726a 0, #2c2924 45%, #0c0b09 100%); }  /* honest lines: never red */
+.counted .hit::after { scale: 1; }
+.tested .fine { margin-top: .9rem; }
+
+/* Research Reader, on the same paper: the real screen runs off the right edge while the words stay put. */
+.reader { padding-block: 0; }
+.reader .hold { position: relative; min-height: 100vh; min-height: 100svh; grid-template-rows: auto auto 1fr auto; padding-block: calc(var(--bar) + 2.2rem) clamp(1.5rem, 5vh, 4rem); }
+.reader.tour { height: 155vh; height: 155svh; }
+.reader.tour .hold { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.reader .hold > * { grid-column: 1 / 5; }
+.reader h2 { font-size: var(--display); line-height: .95; }
+.reader .lead { margin-top: 1.4rem; text-wrap: balance; }
+.reader .stack { max-width: 24em; margin-top: .8rem; font-size: var(--small); color: var(--mute); }
+.reader .hold > .shot { position: absolute; grid-column: 5 / -1; left: 0; right: calc(var(--edge) * -1); top: calc(var(--bar) + .5rem); bottom: 0; border-radius: 1rem 0 0 0; overflow: hidden; cursor: zoom-in; box-shadow: 0 0 0 1px #15120d1f, 0 2rem 5rem #5a462533; }
+.reader .shot:focus-visible { outline-offset: -4px; outline-color: #131417; }
+.crop { --x: 190; --y: 60; --sw: 1410; position: absolute; inset: 0; overflow: hidden; background: #f6efe2; }
+.crop.margin { display: none; }
+.plate { position: absolute; top: 0; left: 0; display: block; width: calc(1600 / var(--sw) * 100%); transform: translate(calc(var(--x) / -1600 * 100%), calc(var(--y) / -1000 * 100%)); }
+.plate img { display: block; width: 100%; height: auto; }
+/* The magnifier: a porcelain ring over the sharp screen, with a label the small sphere rolls along with. */
+.lens { --porcelain: radial-gradient(circle at 32% 26%, #fff 0, #e4e2dd 34%, #96938e 68%, #55534f 100%); display: none; position: absolute; top: 0; left: 0; width: 34vw; opacity: 0; transition: transform 1s cubic-bezier(.6,0,.15,1), opacity .3s; pointer-events: none; }
+.lens.on { opacity: 1; }
+.lens .glass { position: relative; display: block; height: 8.25rem; border: .55rem solid #dedcd7; border-radius: 99rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #0003, 0 .8rem 2rem #0005; scale: .5; transition: scale .6s var(--ease); }
+.lens.on .glass { scale: 1; }
+.lens img { position: absolute; top: 0; left: 0; max-width: none; height: auto; transition: transform 1s cubic-bezier(.6,0,.15,1); }
+.lens .says { position: relative; display: grid; align-items: center; width: fit-content; min-height: 2.6rem; margin: .5rem auto 0; padding: 0 1.2rem 0 2.5rem; border-radius: 99px; background: #131417; color: #eff0f2; font-weight: var(--heavy); letter-spacing: -.02em; }
+.lens b { grid-area: 1 / 1; font-weight: inherit; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.lens b.on { opacity: 1; transition-delay: .55s; }
+.lens .ball { position: absolute; left: .8rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; overflow: hidden; background: var(--porcelain); }
+.lens .ball span { position: absolute; inset: 0; rotate: var(--turn, 0rad); transition: rotate 1s cubic-bezier(.6,0,.15,1); }
+.lens .ball span::before { content: ""; position: absolute; left: 55%; top: -30%; width: 160%; height: 160%; border: 1.5px solid #2a2b2f; border-radius: 50%; }
+.reader.tour .lens { display: block; }
+
+/* GuardNet, a row on black: one sphere rolls through seven frames, as the model reads a clip. */
+.guardnet { row-gap: 0; padding-block: var(--air) calc(var(--air) * .6); }
+.frames { display: block; height: clamp(7rem, 24vh, 15rem); margin-bottom: clamp(1.25rem, 4vh, 3rem); }
+html:not([data-scene]) .frames, [data-static] .frames { display: none; }
+.guardnet h2 { grid-column: 1 / 4; }
+.guardnet .paper { grid-column: 4 / 9; }
+.guardnet h3 { margin-bottom: .3rem; font-size: var(--small); font-weight: 500; color: var(--mute); }
+.guardnet blockquote { font-family: var(--sans); font-size: var(--lead); font-weight: var(--heavy); line-height: 1.22; letter-spacing: -.025em; }
+.guardnet blockquote span { white-space: nowrap; }
+.guardnet .authors { margin-top: .8rem; color: var(--mute); }
+.authors strong { font-weight: 600; color: var(--fg); }
+.authors span { display: block; }
+.guardnet .how { grid-column: 9 / -1; }
+.how .lead + p { margin-top: .6rem; color: var(--mute); }
+.guardnet .actions { grid-column: 4 / -1; margin-top: 1.4rem; }
+
+/* Fraud, a row on black: 7,692 small spheres, ten of them red. */
+.fraud { padding-block: calc(var(--air) * .6) var(--air); }
+.fraud h2 { position: relative; z-index: 1; grid-row: 1; grid-column: 1 / 7; }
+.fraud .field { position: relative; margin: 1.5rem 0 1rem; }
+.rare { position: absolute; left: 0; top: 0; width: min-content; }
+.rare b { display: block; margin: 0 0 0 -.045em; font-family: var(--sans); font-size: var(--giant); font-weight: var(--heavy); line-height: .74; letter-spacing: -.065em; }
+.rare span { display: block; text-wrap: balance; margin-top: 1.1em; font-size: var(--lead); line-height: 1.3; }
+#payments { display: block; color: var(--fg); }
+html:not(.js) :is(#payments, .fraud .fine) { display: none; }
+html:not(.js) .rare { position: static; }
+.fraud .fine { grid-column: 1 / 5; }
+.fraud .method { display: block; grid-column: 5 / -1; margin: 0; max-width: 40em; }
+
+/* Screenshot viewer */
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 1.25rem var(--edge); border: 0; background: var(--bg); color: var(--fg); overscroll-behavior: contain; cursor: zoom-out; }
+.viewer[open] { display: grid; grid-template: "note close" auto "picture picture" minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.5rem; }
+.viewer form { grid-area: close; }
+.viewer figure { display: contents; }
+.viewer .pan { grid-area: picture; display: grid; align-self: stretch; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; place-items: safe center; }
+.viewer img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; cursor: zoom-in; }
+.viewer.large img { width: calc(var(--w) * 1px); max-width: none; max-height: none; cursor: zoom-out; }
+.viewer figcaption { grid-area: note; font-size: var(--small); color: var(--mute); cursor: auto; }
+html:has(.viewer[open]) { overflow: hidden; }
+
+@media (max-width: 999px) {
+  :is(.prooffit, .fraud) > :nth-child(n), .guardnet > :nth-child(n) { grid-column: 1 / -1; grid-row: auto; }
+  :is(.prooffit, .fraud) .actions { justify-self: start; margin-top: 1rem; }
+  .prooffit { min-height: 0; padding-bottom: 2.5rem; }
+  .tally { grid-template-columns: 1fr; }
+  .reader .hold { min-height: 0; padding-block: 2.5rem 4rem; }
+  .reader .hold > *, .reader .hold > .shot { grid-column: 1 / -1; }
+  .reader .hold > .shot { position: relative; inset: auto; display: grid; grid-template-rows: 17rem auto; gap: .6rem; margin-top: 1.4rem; border-radius: .6rem; box-shadow: none; }
+  .crop { --x: 262; --y: 398; --sw: 330; position: relative; inset: auto; border-radius: .6rem; }
+  .crop.margin { --x: 1154; --y: 110; --sw: 350; display: block; aspect-ratio: 350 / 116; }
+  .reader .actions { margin-top: 1.2rem; }
+  .guardnet .paper { margin-top: 1.1rem; }
+  .guardnet .how { margin-top: 1.5rem; }
+  .fraud .method { margin-top: .75rem; }
+}
+@media (min-width: 600px) and (max-width: 999px) {
+  .reader .hold > .shot { grid-template: 24rem / 330fr 455fr; }
+  .crop.margin { aspect-ratio: auto; }
+}
+@media (max-width: 760px) { .viewer.large img { width: calc(var(--w) * .72px); } }
+@media (prefers-reduced-motion: reduce) { .claim mark, .claim mark::before, .dots .hit::after { transition: none; } }

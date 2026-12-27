@@ -1,9 +1,9 @@
-# Romit Addagatla: 3D portfolio
+# Porcelain portfolio
 
-A scroll-driven flight through a city, from midnight to sunrise, with one real project at each stop. The city dims while a visitor reads and lights up in flight. Two sections (`.between`) are read during the flight: a statement and a closer look at a blocked AgentGate run. Three.js, TypeScript, Vite.
+Light and dark themes: the system setting first, then the visitor's choice.
 
-- `npm run dev`, `npm run build` (output in `dist/`)
-- Text: `index.html`. Style: `src/style.css`. Camera and city: `src/world/`. One file per scene: `src/world/stations/`.
-- Reduced motion or no WebGL shows a still version with images from `public/stills/`. After changing a scene, run `node scripts/stills.mjs <dev url>`.
-- Checks: `scripts/shots.mjs`, `scripts/page.mjs`, `scripts/behave.mjs` (need Google Chrome).
-- Fonts: Newsreader and Hanken Grotesk (SIL Open Font License).
+Fifteen identical spheres; five are broken. Scrolling rolls them through a gate that finds the five. That is AgentGate's published result.
+
+- `npm install`, `npm run dev`, `npm run build` (output in `dist/`).
+- One file per section in `sections/`, styles in `src/styles/`, 3D in `src/scene/`.
+- Checks need Google Chrome: `scripts/walk.mjs` (whole page), `scripts/shots.mjs` (chosen sections), `scripts/seen.mjs` (nothing on a card stays covered), `scripts/behave.mjs` (links, keyboard, viewer, loader, no script, reduced motion), `scripts/devices.mjs` (phones, tablets and desktops in Chrome, Firefox and WebKit).

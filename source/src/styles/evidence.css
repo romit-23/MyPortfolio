@@ -1,0 +1,112 @@
+/* owner: evidence */
+/* One screen, one table: each check is a column, so Before and After read across as two lines of huge numbers. */
+.blocked { --figure: var(--giant); padding: 24vh 0 0; scroll-margin-top: calc(1.5rem - 24vh); }
+.blocked-in { min-height: 78vh; min-height: 78svh; padding: 0 var(--edge) 2rem; }
+.blocked-top, .blocked table { display: grid; grid-template-columns: 4.5rem repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
+.blocked-top h2 { grid-column: 1 / 4; font-size: var(--display); margin-left: -.045em; }
+.blocked-top .lead { grid-column: 1 / 4; max-width: none; }
+.blocked-top .actions { grid-column: 4; grid-row: 1 / 3; }
+.blocked .lead { margin-top: .2em; }
+.blocked .actions { align-items: start; }
+.blocked .actions a { min-height: 2.75rem; margin-top: -.55rem; }
+.blocked thead, .blocked tbody, .blocked tr { display: contents; }
+.blocked table { margin-top: clamp(1.25rem, 4.5vh, 4rem); }
+.blocked caption, .blocked thead th:first-child, .blocked thead th:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.blocked th, .blocked td { padding: 0; text-align: left; font-weight: 400; }
+.blocked thead th { font-family: var(--sans); grid-column: 1; align-self: end; line-height: 1; }
+.blocked thead th:nth-child(2) { grid-row: 2; }
+.blocked thead th:nth-child(3) { grid-row: 3; }
+.blocked tbody tr:nth-child(1) > * { grid-column: 2; }
+.blocked tbody tr:nth-child(2) > * { grid-column: 3; }
+.blocked tbody tr:nth-child(3) > * { grid-column: 4; }
+.blocked tbody th { grid-row: 1; font-family: var(--sans); font-size: var(--lead); letter-spacing: -.015em; line-height: 1.25; }
+.blocked .figure { grid-row: 2; margin: .16em 0 0 -.031em; font-family: var(--sans); font-size: var(--figure); font-weight: var(--heavy); line-height: .72; letter-spacing: -.045em; white-space: nowrap; }
+.blocked .figure + .figure { grid-row: 3; margin-top: .26em; }
+.blocked .of { font-size: var(--title); letter-spacing: -.03em; }
+.blocked .meaning { grid-row: 4; margin-top: clamp(1rem, 3vh, 2.25rem); max-width: 32ch; }
+
+/* The real dashboard, as wide as the page. One sphere stands beside each version: red if the gate blocked it. */
+.shipped { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-content: center; min-height: 100vh; min-height: 100svh; padding-block: calc(var(--bar) + .5rem) clamp(1.5rem, 4vh, 3.5rem); }
+.shipped h2 { grid-column: 1 / -1; grid-row: 1; max-width: calc(100% - 31rem); }
+.shipped .lead { grid-column: 1 / -1; grid-row: 2; max-width: none; margin-top: .6rem; }
+.shipped .actions { grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start; }
+.versions { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--gap); margin-top: clamp(1rem, 3vh, 2rem); }
+.verdicts { position: relative; }
+.verdicts i { position: absolute; width: 100%; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: var(--ball-plain); }
+.verdicts .hit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ball-red); transition: scale .5s calc(var(--i) * 90ms) cubic-bezier(.3,1.6,.5,1); }
+.verdicts.unread .hit::after { scale: 0; }
+.screen { display: block; overflow: hidden; border-radius: .8rem; cursor: zoom-in; }
+.screen img { display: block; width: 100%; height: auto; }
+
+/* How it decides: the change on its real scale, then the four steps, then the limits. */
+.decides { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-block: clamp(2rem, 6vh, 5rem) 2.5rem; }
+.decides h2 { grid-column: 1 / 5; }
+.interval { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.interval .change { grid-column: 5 / -1; margin-top: -.32em; font-family: var(--sans); font-size: var(--giant); font-weight: var(--heavy); letter-spacing: -.055em; line-height: .9; }
+.interval .change span { display: block; margin-bottom: .3em; font-family: var(--serif); font-size: var(--lead); font-weight: 400; letter-spacing: 0; line-height: 1.3; color: var(--mute); }
+.interval .scale { grid-column: 1 / -1; position: relative; height: 8.5rem; margin-top: .5rem; font-family: var(--sans); }
+.interval .scale > * { position: absolute; }
+.interval .range { top: calc(50% - 1.5px); left: 0; width: 85.714%; height: 3px; background: linear-gradient(90deg, var(--fg) calc(58.333% - 2.1rem), transparent 0 calc(58.333% + 2.1rem), var(--fg) 0); }
+.interval .mark { top: 2rem; bottom: 2rem; width: 1px; background: var(--fg); }
+.interval i.limit { left: 64.286%; }
+.interval i.zero { right: 0; }
+.interval .dot { top: 50%; left: 50%; width: 4.2rem; aspect-ratio: 1; border-radius: 50%; background: var(--signal); translate: -50% -50%; }
+html[data-scene]:not([data-static]) .interval .dot { opacity: 0; }  /* the real sphere stands here */
+.interval .scale span { font-size: var(--body); line-height: 1.25rem; white-space: nowrap; }
+.interval .low, .interval .high { top: 1.25rem; }
+.interval .high { left: 85.714%; translate: -100%; }
+.interval .name, .interval span.limit, .interval span.zero { bottom: .25rem; color: var(--mute); }
+.interval span.limit { left: 64.286%; translate: -50%; }
+.interval span.zero { right: 0; }
+.method { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem calc(var(--gap) * 1.5); margin-top: clamp(1rem, 3vh, 2.5rem); }
+.method li { color: var(--mute); text-wrap: pretty; }
+.method h3 { margin-bottom: .3rem; font-size: var(--body); font-weight: var(--heavy); color: var(--fg); }
+.limits { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: calc(var(--air) * .75); }
+.limits h3 { grid-column: 1 / 5; max-width: 8em; font-size: var(--title); font-weight: var(--heavy); letter-spacing: -.04em; line-height: 1.05; }
+.limits ul { grid-column: 5 / -1; display: grid; gap: 1.1rem; }
+.limits li { max-width: 36em; font-size: var(--lead); line-height: 1.36; text-wrap: pretty; }
+
+/* The change rolls from zero to where it was measured, then the interval opens around it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .interval .scale { container-type: inline-size; view-timeline: --interval; }
+    .interval .dot { animation: roll both cubic-bezier(.2,.7,.3,1); animation-timeline: --interval; animation-range: entry 20% cover 28%; }
+    .interval .range { transform-origin: 58.333% 50%; animation: open both cubic-bezier(.4,0,.2,1); animation-timeline: --interval; animation-range: cover 20% cover 36%; }
+  }
+}
+@keyframes roll { from { transform: translateX(50cqw); } }
+@keyframes open { from { transform: scaleX(0); } }
+
+@media (min-width: 641px) and (max-aspect-ratio: 95/100) { .blocked { --figure: 10vw; } .blocked-top .actions { align-content: start; } }
+@media (max-width: 960px) {
+  .shipped { min-height: 0; padding-block: var(--air); }
+  .shipped > :nth-child(n) { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+  .shipped h2 { max-width: none; }
+  .shipped .actions { margin-top: .75rem; }
+  .shipped .versions { justify-self: stretch; }
+  .decides h2, .interval .change, .limits h3, .limits ul { grid-column: 1 / -1; }
+  .interval .change { margin-top: .25em; }
+  .method { grid-template-columns: 1fr 1fr; }
+  .limits h3 { max-width: none; margin-bottom: 1.25rem; }
+}
+@media (max-width: 640px) {
+  .shipped .actions { display: grid; grid-template-columns: auto auto; }
+  .shipped .button { grid-column: 1 / -1; justify-self: start; }
+  .versions { column-gap: .8rem; margin-right: calc(var(--edge) * -1); }
+  .screen { border-radius: .8rem 0 0 .8rem; }
+  .screen img { width: 236%; max-width: none; }  /* version, model and verdict; a tap opens the rest */
+  .blocked-top { display: block; }
+  .blocked .lead { margin-top: .75rem; }
+  .blocked .actions a { margin: .1rem 0 0; }
+  .blocked table { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.1rem; }
+  .blocked thead th:nth-child(n) { grid-row: 1; }
+  .blocked thead th:nth-child(3) { grid-column: 2; }
+  .blocked tbody tr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .blocked tbody tr + tr { margin-top: 1.75rem; }
+  .blocked tbody tr > :is(th, .meaning):nth-child(n) { grid-column: 1 / -1; }
+  .blocked tbody tr:first-child { margin-top: 1rem; }
+  .blocked tbody tr > .figure:nth-child(n) { grid-row: 2; grid-column: 1; margin-top: .75rem; }
+  .blocked tbody tr > .figure + .figure:nth-child(n) { grid-column: 2; }
+  .blocked .meaning { grid-row: 3; margin-top: .75rem; max-width: none; }
+  .method { grid-template-columns: 1fr; }
+}
