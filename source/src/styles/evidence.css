@@ -68,11 +68,9 @@ html[data-scene]:not([data-static]) .interval .dot { opacity: 0; }  /* the real 
 
 /* The change rolls from zero to where it was measured, then the interval opens around it. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .interval .scale { container-type: inline-size; view-timeline: --interval; }
-    .interval .dot { animation: roll both cubic-bezier(.2,.7,.3,1); animation-timeline: --interval; animation-range: entry 20% cover 28%; }
-    .interval .range { transform-origin: 58.333% 50%; animation: open both cubic-bezier(.4,0,.2,1); animation-timeline: --interval; animation-range: cover 20% cover 36%; }
-  }
+  html:not([data-calm]) .interval .scale { container-type: inline-size; view-timeline: --interval; }
+  html:not([data-calm]) .interval .dot { animation: roll both cubic-bezier(.2,.7,.3,1); animation-timeline: --interval; animation-range: entry 20% cover 28%; }
+  html:not([data-calm]) .interval .range { transform-origin: 58.333% 50%; animation: open both cubic-bezier(.4,0,.2,1); animation-timeline: --interval; animation-range: cover 20% cover 36%; }
 }
 @keyframes roll { from { transform: translateX(50cqw); } }
 @keyframes open { from { transform: scaleX(0); } }

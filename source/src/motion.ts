@@ -1,4 +1,5 @@
 import "./styles/motion.css";
+import { calm, onCalm } from "./calm";
 import { opened } from "./loader";
 
 const LINE = 700, OVERLAP = 0.8;
@@ -24,6 +25,9 @@ function lines(el: HTMLElement) {
   return found.sort((a, b) => a.middle - b.middle).map((l) => ({ left: l.left - pad, width: l.right - l.left + pad * 2, top: l.middle - height / 2 + pad, height: height + pad }));
 }
 
+/** Ends the wipe that is running, if there is one. */
+let finish: (() => void) | undefined;
+
 /** Runs one wipe. The text itself is never touched: the heading is clipped to what the bars have reached. */
 function wipe(el: HTMLElement, done: () => void) {
   const rows = lines(el);
@@ -39,6 +43,7 @@ function wipe(el: HTMLElement, done: () => void) {
   const start = performance.now();
   let frame = 0;
   const end = () => {
+    finish = undefined;
     cancelAnimationFrame(frame);
     removeEventListener("resize", end);
     bars.forEach((b) => b.remove());
@@ -63,16 +68,18 @@ function wipe(el: HTMLElement, done: () => void) {
     frame = requestAnimationFrame(step);
   };
   addEventListener("resize", end);
+  finish = end;
   step(start);
 }
 
 /** A key phrase is marked as it arrives and cleared on the way back. The statement marks its own, word by word. */
 function highlight() {
   const marks = [...document.querySelectorAll<HTMLElement>(".hl")].filter((m) => !m.closest(".statement"));
-  marks.forEach((m) => m.classList.add("wait"));
-  const update = () => marks.map((m) => m.getBoundingClientRect().top < innerHeight * 0.94).forEach((on, i) => marks[i].classList.toggle("wait", !on));
+  marks.forEach((m) => m.classList.toggle("wait", !calm.matches));
+  const update = () => marks.map((m) => calm.matches || m.getBoundingClientRect().top < innerHeight * 0.94).forEach((on, i) => marks[i].classList.toggle("wait", !on));
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", update);
+  onCalm(update);
   // The opening headline is read first, then marked.
   Promise.all([document.fonts.ready, opened]).then(() => setTimeout(update, 900));
 }
@@ -85,7 +92,7 @@ function slide(el: HTMLElement) {
   }
   const words = [...el.querySelectorAll<HTMLElement>(".slide-word")];
   const update = () => {
-    const top = el.getBoundingClientRect().top / innerHeight, rest = (1 - Math.min(1, Math.max(0, (0.98 - top) / 0.28))) ** 2;
+    const top = el.getBoundingClientRect().top / innerHeight, rest = calm.matches ? 0 : (1 - Math.min(1, Math.max(0, (0.98 - top) / 0.28))) ** 2;
     let line = -1, last = -Infinity;
     for (const w of words) {
       if (w.offsetTop > last + 4) { line++; last = w.offsetTop; }
@@ -94,11 +101,11 @@ function slide(el: HTMLElement) {
   };
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", update);
+  onCalm(update);
   document.fonts.ready.then(update);
 }
 
 export function initMotion() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.querySelectorAll<HTMLElement>("[data-slide]").forEach(slide);
   highlight();
   let waiting = [...document.querySelectorAll<HTMLElement>("[data-wipe]")].filter((el) => el.getBoundingClientRect().top >= innerHeight);
@@ -106,6 +113,7 @@ export function initMotion() {
   let playing = false, ready = false, queued = 0;
   const check = () => {
     queued = 0;
+    if (calm.matches) return; // motion.css shows every heading
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     waiting = waiting.filter((el) => {
       const r = el.getBoundingClientRect();
@@ -121,6 +129,11 @@ export function initMotion() {
   addEventListener("scroll", ask, { passive: true });
   addEventListener("resize", ask);
   addEventListener("pageshow", ask);
+  onCalm(() => {
+    finish?.();
+    // Words that are already on screen stay: only the ones further down are wiped in.
+    waiting = waiting.filter((el) => { const seen = el.getBoundingClientRect().top < innerHeight; if (seen) el.dataset.wipe = "done"; return !seen; });
+  });
   const go = () => { ready = true; ask(); };
   document.fonts.ready.then(go, go);
 }

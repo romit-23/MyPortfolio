@@ -94,19 +94,16 @@ html.js:not([data-static]) .gate-note { position: absolute; left: var(--col8); r
 [data-static] .gate-result [data-result="passed"]::before, html:not(.js) .gate-result [data-result="passed"]::before { width: 10em; background: var(--steel); background-size: 1em 1em; }
 [data-static] .gate-note, html:not(.js) .gate-note { margin-top: 2rem; }
 /* The red arrives behind words that are already in place, so the screen is never empty. */
-@media (prefers-reduced-motion: no-preference) {
-  html.js:not([data-static]) .blocked { margin-top: -50vh; margin-top: -50svh; }
-  html.js:not([data-static]) .blocked:not(.shown) .blocked-in { opacity: 0; }
-  html.js:not([data-static]) .blocked:not(.shown) { pointer-events: none; }  /* it lies over AgentGate's links until the red arrives */
-  .blocked-in { transition: opacity .25s; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html.js:not([data-static]) .statement { height: auto; margin-top: 0; }
-  html.js:not([data-static]) .why-stage { position: static; height: auto; min-height: 60vh; }
-  html.js:not([data-static]) .gate { height: auto; margin-top: 0; }
-  html.js:not([data-static]) .gate-copy { position: static; padding: clamp(5.25rem, 13vh, 9rem) var(--edge) 0; }
-  html.js:not([data-static]) .gate-stage .actions { position: static; margin: clamp(1.25rem, 3.4vh, 2.25rem) var(--edge) 0; }
-  html.js:not([data-static]) .gate-stage { position: static; height: auto; }
-  html.js:not([data-static]) .gate-end { position: relative; height: 100vh; height: 100svh; }
-  html.js:not([data-static]) .gate-result > div, html.js:not([data-static]) .gate-note { opacity: 1; }
-}
+html.js:not([data-static], [data-calm]) .blocked { margin-top: -50vh; margin-top: -50svh; }
+html.js:not([data-static], [data-calm]) .blocked:not(.shown) .blocked-in { opacity: 0; }
+html.js:not([data-static], [data-calm]) .blocked:not(.shown) { pointer-events: none; }  /* it lies over AgentGate's links until the red arrives */
+.blocked-in { transition: opacity .25s; }
+/* Without motion each scene is a still page. */
+html.js[data-calm]:not([data-static]) .statement { height: auto; margin-top: 0; }
+html.js[data-calm]:not([data-static]) .why-stage { position: static; height: auto; min-height: 60vh; }
+html.js[data-calm]:not([data-static]) .gate { height: auto; margin-top: 0; }
+html.js[data-calm]:not([data-static]) .gate-copy { position: static; padding: clamp(5.25rem, 13vh, 9rem) var(--edge) 0; }
+html.js[data-calm]:not([data-static]) .gate-stage .actions { position: static; margin: clamp(1.25rem, 3.4vh, 2.25rem) var(--edge) 0; }
+html.js[data-calm]:not([data-static]) .gate-stage { position: static; height: auto; }
+html.js[data-calm]:not([data-static]) .gate-end { position: relative; height: 100vh; height: 100svh; }
+html.js[data-calm]:not([data-static]) .gate-result > div, html.js[data-calm]:not([data-static]) .gate-note { opacity: 1; }

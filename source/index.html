@@ -17,9 +17,11 @@
 <script>
 { const h = document.documentElement; let t; h.classList.add("js"); try { t = localStorage.theme } catch {}
   h.dataset.theme = t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  let m; try { m = localStorage.motion } catch {}
+  if (m === "on" || m === "off" ? m === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches) h.dataset.calm = "";
   // The loader plays once a visit, only at the top of the page and only if motion is welcome.
   let seen; try { seen = sessionStorage.opened } catch {}
-  if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) h.dataset.loading = "wait"; }
+  if (!seen && !location.hash && !("calm" in h.dataset)) h.dataset.loading = "wait"; }
 </script>
 <script type="module" src="/src/main.ts"></script>
 </head>

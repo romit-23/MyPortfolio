@@ -18,4 +18,4 @@
   body:has(.sideways) .spine b { display: inline; }
   .spine a:is(:hover, :focus-visible) span { opacity: 1; translate: none; }
 }
-@media (prefers-reduced-motion: reduce) { .spine a::before, .spine span { transition: none !important; } }
+[data-calm] .spine a::before, [data-calm] .spine span { transition: none !important; }

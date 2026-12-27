@@ -116,4 +116,4 @@ html:has(.viewer[open]) { overflow: hidden; }
   .crop.margin { aspect-ratio: auto; }
 }
 @media (max-width: 760px) { .viewer.large img { width: calc(var(--w) * .72px); } }
-@media (prefers-reduced-motion: reduce) { .claim mark, .claim mark::before, .dots .hit::after { transition: none; } }
+[data-calm] .claim mark, [data-calm] .claim mark::before, [data-calm] .dots .hit::after { transition: none; }

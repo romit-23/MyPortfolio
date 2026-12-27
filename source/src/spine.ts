@@ -1,9 +1,10 @@
 import "./styles/spine.css";
+import { calm, onCalm } from "./calm";
 
 /** Rolls the ball down the marks as the page scrolls. Places are looked up each time, because the sideways run moves the ids of the projects. */
 export function initSpine() {
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".spine a")], ball = document.querySelector<HTMLElement>(".spine-ball")!, seam = ball.querySelector<HTMLElement>("i")!;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
+  const root = document.documentElement;
   let shown: HTMLAnchorElement | undefined;
   const update = () => {
     const seen = links.filter((a) => a.offsetParent);
@@ -24,6 +25,7 @@ export function initSpine() {
   };
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", update);
+  onCalm(update);
   document.fonts.ready.then(update);
   update();
 }

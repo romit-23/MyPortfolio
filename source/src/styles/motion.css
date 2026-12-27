@@ -1,4 +1,4 @@
-[data-wipe="wait"] { clip-path: inset(0 100% 0 0); }
+html:not([data-calm]) [data-wipe="wait"] { clip-path: inset(0 100% 0 0); }
 [data-wipe="on"] { position: relative; }
 .wipe-bar { position: absolute; background: var(--fg); transform-origin: left; pointer-events: none; }
 @media print { [data-wipe] { clip-path: none !important; } .wipe-bar { display: none; } }
@@ -17,5 +17,5 @@
 :is(h2, .statement) .hl.wait { background-size: 0 1.02em; }
 .statement .hl { padding-bottom: 0; margin-bottom: 0; background-position-y: 85%; background-size: 100% 1.06em; }
 .statement .hl.wait { background-size: 0 1.06em; }
-@media (prefers-reduced-motion: reduce) { .hl { transition: none; } }
+[data-calm] .hl { transition: none; }
 @media print { .hl { background: none; color: inherit; } }

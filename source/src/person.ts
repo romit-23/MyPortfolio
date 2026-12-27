@@ -1,7 +1,7 @@
+import { calm, initCalm, onCalm } from "./calm";
 import { onTheme, setTheme, theme } from "./theme";
 
 const wide = matchMedia("(min-width: 760px)");
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const find = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
 export function initPerson() {
@@ -9,7 +9,8 @@ export function initPerson() {
   initBar(top, main);
   const closeWork = initWork();
   initJobs();
-  initSwitch(find(".switch"));
+  initSwitch(find(".switch.theme"));
+  initCalm(find(".switch.motion"));
 
   menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) { menu.hidePopover(); closeWork(); } });
   menu.addEventListener("beforetoggle", (e) => { main.inert = (e as ToggleEvent).newState === "open"; });
@@ -52,11 +53,9 @@ function initBar(top: HTMLElement, main: HTMLElement) {
 
 /** One job is open at a time. Where the card fits the screen it is pinned and scrolling moves through the jobs. */
 function initJobs() {
-  if (calm.matches) return;
   const section = find(".experience"), card = find(".jobs"), roller = find(".roller");
   const jobs = [...card.querySelectorAll<HTMLElement>(".job")], buttons = jobs.map((j) => j.querySelector("button")!);
   let now = -1, pinned = false, start = 0, travel = 0;
-  card.classList.add("live");
   const place = () => {
     const c = card.getBoundingClientRect(), b = buttons[now].getBoundingClientRect();
     roller.style.setProperty("--y", `${Math.round(b.top - c.top + b.height / 2 - roller.offsetHeight / 2)}`);
@@ -70,6 +69,15 @@ function initJobs() {
   };
   const update = () => { if (pinned) open(Math.min(2, Math.max(0, Math.floor((scrollY - start) / travel * 3)))); };
   const measure = () => {
+    card.classList.toggle("live", !calm.matches);
+    if (calm.matches) {
+      // Without motion all jobs are listed, as they are without a script.
+      now = -1; pinned = false;
+      section.classList.remove("pinned");
+      jobs.forEach((j) => j.classList.remove("now"));
+      buttons.forEach((b) => b.removeAttribute("aria-current"));
+      return;
+    }
     const room = innerHeight - parseFloat(getComputedStyle(document.querySelector(".top")!).height), spare = room - card.offsetHeight;
     pinned = spare >= 16;
     section.classList.toggle("pinned", pinned);
@@ -83,6 +91,7 @@ function initJobs() {
     place();
   };
   buttons.forEach((b, i) => b.addEventListener("click", () => {
+    if (calm.matches) return;
     if (!pinned) return open(i);
     const held = scrollY >= start && scrollY <= start + travel;
     scrollTo({ top: start + travel * (i + .5) / 3, behavior: held ? "instant" : "smooth" });
@@ -90,6 +99,7 @@ function initJobs() {
   addEventListener("scroll", update, { passive: true });
   new ResizeObserver(() => requestAnimationFrame(measure)).observe(document.body);
   addEventListener("resize", measure);
+  onCalm(measure, true);
   measure();
 }
 

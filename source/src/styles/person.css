@@ -18,13 +18,22 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
 /* A sun in the light theme, a moon in the dark one. Drawn as lines, so it is sharp on every screen. */
 .top .switch { justify-content: center; width: 2.75rem; }
 .switch svg { width: 1.5rem; height: 1.5rem; overflow: visible; fill: currentColor; transition: scale .3s var(--ease); }
-.switch :is(.disc, .bite, .rays) { transform-origin: 12px 12px; transition: transform .6s var(--ease), opacity .3s; }
-.switch .disc { transform: scale(.56); }
-.switch .bite { fill: #000; transform: translate(14px, -14px); }
-.switch .rays { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.switch[aria-checked="true"] .disc, .switch[aria-checked="true"] .bite { transform: none; }
-.switch[aria-checked="true"] .rays { transform: rotate(-60deg) scale(.4); opacity: 0; }
+.theme :is(.disc, .bite, .rays) { transform-origin: 12px 12px; transition: transform .6s var(--ease), opacity .3s; }
+.theme .disc { transform: scale(.56); }
+.theme .bite { fill: #000; transform: translate(14px, -14px); }
+.theme .rays { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.theme[aria-checked="true"] .disc, .theme[aria-checked="true"] .bite { transform: none; }
+.theme[aria-checked="true"] .rays { transform: rotate(-60deg) scale(.4); opacity: 0; }
 .switch:hover svg { scale: 1.12; }
+/* Motion on: a ball with its speed behind it. Off: the ball lies still on the floor. */
+.motion :is(.ball, .speed, .floor) { transition: transform .5s var(--ease), opacity .3s; }
+.motion :is(.speed, .floor) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.motion .speed { transform-origin: 10px 12px; }
+.motion .floor { transform-origin: 12px 20px; }
+.motion .ball { transform: translate(-3.5px, 1px); }
+.motion .speed { transform: scaleX(0); opacity: 0; }
+.motion[aria-checked="true"] :is(.ball, .speed) { transform: none; opacity: 1; }
+.motion[aria-checked="true"] .floor { transform: scaleX(0); opacity: 0; }
 
 /* The rolling sphere: the light stays still while the seam turns with the distance covered. */
 .marker, .roller { position: absolute; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; background: var(--steel); }
@@ -37,6 +46,7 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
   .work, .menu .place { grid-column: span 2; }
   .menu .place[href="#contact"] { grid-column: span 1; }
   .top .switch { grid-column: 6 / -1; grid-row: 1; justify-self: end; margin-right: 7rem; }
+  .top .motion { margin-right: 9.9rem; }
   .top .resume { grid-column: 6 / -1; grid-row: 1; justify-self: end; width: 6rem; padding: 0; }
 
   .marker { display: block; bottom: .1rem; left: 0; translate: calc(var(--x) * 1px) 0; transition: --x .8s var(--ease); }
@@ -51,6 +61,9 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
 .panel a[aria-current]::after, .place[aria-current]::after { content: ""; width: .28em; height: .28em; margin-left: .28em; border-radius: 50%; background: var(--steel); }
 @media (min-width: 760px) { .place[aria-current]::after { display: none; } }
 
+/* Room for the two switches beside Contact. */
+@media (min-width: 760px) and (max-width: 999px) { .top .name { grid-column: 1 / 4; } .menu { grid-column: 4 / -1; } }
+
 @media (max-width: 759px) {
   .top .name { grid-column: 1 / 9; }
   .top .menu-button { grid-column: 9 / -1; justify-self: end; justify-content: end; font-size: 1.2rem; font-weight: var(--heavy); letter-spacing: -.035em; }
@@ -64,7 +77,8 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
   html.js .top :is(.panel a, .place) { min-height: 2.75rem; font-size: clamp(2.1rem, min(12.2vw, 6.4vh), 3.8rem); font-weight: var(--heavy); letter-spacing: -.045em; line-height: 1.12; }
   .top .menu-close { position: absolute; top: .875rem; right: var(--edge); justify-content: end; font-size: 1.2rem; font-weight: var(--heavy); letter-spacing: -.035em; }
   html:has(.menu:popover-open) { overflow: hidden; }
-  html.js .menu .switch { grid-column: 1; margin-left: -.625rem; }
+  html.js .menu .switch { grid-area: 4 / 1; margin-left: -.625rem; }
+  html.js .menu .motion { margin-left: 2.625rem; }
   html:not(.js) .top { height: auto; padding-top: .875rem; }
   html:not(.js) .menu { position: static; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.25rem; width: auto; margin: 0; padding: 0; background: none; }
   html:not(.js) .top :is(.menu-button, .menu-close, .work-label, .panel) { display: none; }
@@ -176,10 +190,8 @@ html:not([data-scene]) .orb, [data-static] .orb { visibility: hidden; }
   .contact .lead { max-width: 28ch; }
   .contact .email a { font-size: 7.3vw; }  /* the address must fit one line */
 }
-@media (prefers-reduced-motion: reduce) {
-  .marker, .panel, .top a, .switch :is(svg, .disc, .bite, .rays) { transition: none !important; }
-  .contact .reach a:hover { animation: none; }
-}
+[data-calm] :is(.marker, .panel, .top a, .switch svg, .switch svg *) { transition: none !important; }
+[data-calm] .contact .reach a:hover { animation: none; }
 
 /* The menu link lands on the true end of the page, where the spheres are at rest. */
 #contact { scroll-margin-top: -5rem; }

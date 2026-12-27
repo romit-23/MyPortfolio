@@ -1,9 +1,11 @@
+import { calm } from "./calm";
+
 /**
  * A mouse wheel moves the page in steps; here each step becomes a short glide. Trackpads, touch, keys, links and the scroll bar
  * keep the browser's own scrolling. It also puts the page and everything drawn from its position in the same frame.
  */
 export function initGlide() {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), root = document.documentElement;
+  const root = document.documentElement;
   let to = 0, at = 0, frame = 0, last = 0, heard = 0, wheel = false;
   const stop = () => { cancelAnimationFrame(frame); frame = 0; };
   const end = () => root.scrollHeight - innerHeight;

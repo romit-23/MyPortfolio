@@ -1,4 +1,5 @@
 import "./styles/sideways.css";
+import { calm, onCalm } from "./calm";
 
 // The run, in screens of scroll: hold on ProofFit, travel, hold on Research Reader for the magnifier, travel, hold at the end.
 const HOLD = .3, FIRST = 1, LOOK = .6, SECOND = .95, END = .35;
@@ -14,7 +15,7 @@ const part = (from: number, length: number) => Math.min(1, Math.max(0, (run.t - 
 export function initSideways() {
   const box = document.querySelector<HTMLElement>(".run"), rail = box?.querySelector<HTMLElement>(".rail");
   if (!box || !rail) return;
-  const roomy = matchMedia("(min-width: 1000px) and (min-height: 540px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference)");
+  const roomy = matchMedia("(min-width: 1000px) and (min-height: 540px) and (min-aspect-ratio: 5/4)");
   const reader = rail.querySelector<HTMLElement>(".reader")!;
   // Links need a real place on the page, so in the run each id moves from its section to a mark at the right scroll height.
   const places = Object.entries(STOPS).map(([id, stop]) => {
@@ -28,10 +29,11 @@ export function initSideways() {
   box.style.setProperty("--length", `${LENGTH}`);
 
   // The project on screen, kept from the last scroll: by the time a resize is heard, the page has already moved.
+  // GuardNet and Fraud share a screen: it counts as GuardNet until the page has moved on a little.
   let here: (typeof places)[number] | undefined;
   const update = () => {
     const r = box.getBoundingClientRect();
-    here = r.top < innerHeight / 2 && r.bottom > innerHeight / 2 ? places.filter((p) => (run.on ? p.mark : p.section).getBoundingClientRect().top < innerHeight / 2).at(-1) : undefined;
+    here = r.top < innerHeight / 2 && r.bottom > innerHeight / 2 ? places.filter((p) => (run.on ? p.mark : p.section).getBoundingClientRect().top < innerHeight * (run.on && p.id === "fraud" ? .1 : .5)).at(-1) : undefined;
     if (!run.on) return;
     run.t = -r.top / innerHeight;
     run.first = part(HOLD, FIRST); run.look = part(READER, LOOK); run.second = part(READER + LOOK, SECOND);
@@ -48,7 +50,7 @@ export function initSideways() {
 
   const measure = () => {
     const was = run.on, place = here;
-    set(roomy.matches);
+    set(roomy.matches && !calm.matches);
     // Never cut anything off: if a project is taller than the screen, all of them stay stacked.
     // The fraud dots are left out: they are drawn to fit whatever room there is.
     box.classList.add("fitting");
@@ -60,6 +62,7 @@ export function initSideways() {
 
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", measure);
+  onCalm(measure);
   measure();
   document.fonts.ready.then(() => {
     if (!here) measure();

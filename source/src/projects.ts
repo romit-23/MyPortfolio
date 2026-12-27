@@ -1,6 +1,5 @@
+import { calm, onCalm } from "./calm";
 import { run } from "./sideways";
-
-const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 export function initProjects() {
   initVerdicts();
@@ -14,20 +13,21 @@ export function initProjects() {
 function onScroll(update: () => void) {
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", update);
+  onCalm(update);
   update();
 }
 
 /** The versions the gate blocked turn red, one after another, as the dashboard arrives. */
 function initVerdicts() {
   const verdicts = document.querySelector<HTMLElement>(".verdicts");
-  if (!verdicts || still.matches) return;
-  onScroll(() => verdicts.classList.toggle("unread", verdicts.getBoundingClientRect().top > innerHeight * .78));
+  if (!verdicts) return;
+  onScroll(() => verdicts.classList.toggle("unread", !calm.matches && verdicts.getBoundingClientRect().top > innerHeight * .78));
 }
 
 /** The false words are marked one after another as the card arrives, and cleared on the way back. */
 function initClaim() {
   const claim = document.querySelector<HTMLElement>(".prooffit .claim"), stop = document.querySelector<HTMLElement>(".prooffit");
-  if (!claim || !stop || still.matches) return;
+  if (!claim || !stop) return;
   claim.classList.add("unread");
   // One dot for each tested line, taken from the result itself.
   const tally = document.querySelector<HTMLElement>(".tally")!;
@@ -40,7 +40,7 @@ function initClaim() {
   }
   const marks = claim.querySelectorAll("mark");
   onScroll(() => {
-    const top = stop.getBoundingClientRect().top / innerHeight;
+    const top = calm.matches ? 0 : stop.getBoundingClientRect().top / innerHeight;
     marks.forEach((m, i) => m.classList.toggle("false", top < .46 - i * .13));
     tally.classList.toggle("counted", top < .34);
   });
@@ -53,7 +53,7 @@ const LOOK = [[398, 435], [1338, 182], [1450, 100]], ZOOM = 2.1;
 function initLook() {
   const section = document.querySelector<HTMLElement>(".reader"), shot = section?.querySelector<HTMLElement>(".shot"), lens = shot?.querySelector<HTMLElement>(".lens");
   const roomy = matchMedia("(min-width: 1000px) and (min-height: 520px)");
-  if (!section || !shot || !lens || still.matches) return;
+  if (!section || !shot || !lens) return;
   const glass = lens.querySelector<HTMLElement>(".glass")!, img = glass.querySelector("img")!, says = lens.querySelectorAll("b");
   const place = (at: number) => {
     const plate = shot.querySelector(".plate")!.getBoundingClientRect(), box = shot.getBoundingClientRect();
@@ -68,7 +68,8 @@ function initLook() {
     says.forEach((b, i) => b.classList.toggle("on", i === at));
   };
   onScroll(() => {
-    section.classList.toggle("tour", roomy.matches);
+    section.classList.toggle("tour", roomy.matches && !calm.matches);
+    if (calm.matches) return;
     const p = run.on ? (run.first < 1 ? run.first - 1 : run.look) : -section.getBoundingClientRect().top / (section.offsetHeight - innerHeight);
     // Firefox may never load a lazy picture that starts outside its frame.
     if (section.getBoundingClientRect().top < innerHeight * 2) img.loading = "eager";
@@ -112,7 +113,7 @@ function initPayments() {
   const ctx = canvas?.getContext("2d");
   if (!canvas || !field || !words || !ctx) return;
   const field0 = document.createElement("canvas");
-  let grid: Grid, key = "", goal = still.matches ? 1 : 0, found = goal, last = 0, frame = 0;
+  let grid: Grid, key = "", goal = calm.matches ? 1 : 0, found = goal, last = 0, frame = 0;
 
   // Each dot is a small lit sphere.
   const sprite = (light: string, colour: string, size: number) => {
@@ -192,7 +193,8 @@ function initPayments() {
   };
 
   document.fonts.ready.then(() => new ResizeObserver(() => requestAnimationFrame(layout)).observe(document.body));
-  if (!still.matches) onScroll(() => {
+  onScroll(() => {
+    if (calm.matches) { goal = 1; if (found !== 1) { found = 1; if (grid) draw(); } return; }
     const r = field.getBoundingClientRect(), next = (r.top < innerHeight * .56 || r.bottom < innerHeight) && r.left < innerWidth * .8 ? 1 : 0;
     if (next !== goal) { goal = next; settle(); }
   });

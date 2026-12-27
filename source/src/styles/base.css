@@ -71,4 +71,7 @@ main:focus { outline: none; }
 main { position: relative; z-index: 1; }
 .skip-link { position: fixed; z-index: 20; top: .75rem; left: .75rem; padding: .75rem 1.25rem; background: var(--fg); color: var(--bg); border-radius: 99px; transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } body, .button, .link { transition: none; } }
+/* data-calm: the visitor or the device asked for no motion (src/calm.ts). Without a script the device decides. */
+html[data-calm] { scroll-behavior: auto; }
+[data-calm] :is(body, .button, .link) { transition: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.js), html:not(.js) :is(*, ::before, ::after) { scroll-behavior: auto; transition: none !important; animation: none !important; } }

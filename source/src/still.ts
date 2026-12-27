@@ -1,10 +1,11 @@
+import { calm } from "./calm";
 import { onTap } from "./tap";
 import places from "./still.json";
 
 /** Without WebGL the spheres are pictures: the one that is tapped swells a little and settles. Places come from scripts/still.mjs. */
 export function initStill() {
   onTap((x, y, touch) => {
-    if (!("static" in document.documentElement.dataset) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("static" in document.documentElement.dataset) || calm.matches) return;
     for (const still of document.querySelectorAll<HTMLElement>(".still")) {
       const box = still.getBoundingClientRect();
       if (y < box.top || y > box.bottom) continue;

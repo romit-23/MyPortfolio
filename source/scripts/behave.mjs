@@ -38,14 +38,14 @@ const checks = [
     if (o.isMobile) { await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(500); await p.tap(".menu-button"); await p.waitForTimeout(500); ok("phone menu opens", await p.isVisible(".menu a[href='#contact']")); await p.tap(".menu a[href='#contact']"); await still(p); const m = await p.evaluate(() => ({ open: document.querySelector("#menu").matches(":popover-open"), top: Math.round(document.querySelector("#contact").getBoundingClientRect().top) })); ok("phone menu closes and scrolls", !m.open && Math.abs(m.top) <= 1, JSON.stringify(m)); }
   }),
   async () => {
-    const p = await open({ colorScheme: "light" }), dark = () => p.evaluate(() => document.documentElement.dataset.theme === "dark" && document.querySelector(".switch").ariaChecked === "true");
+    const p = await open({ colorScheme: "light" }), dark = () => p.evaluate(() => document.documentElement.dataset.theme === "dark" && document.querySelector(".switch.theme").ariaChecked === "true");
     const first = await dark(); await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(200);
     ok("theme follows the system until chosen", !first && await dark());
-    await p.click(".switch"); await p.waitForTimeout(1200); const chosen = !(await dark());
+    await p.click(".switch.theme"); await p.waitForTimeout(1200); const chosen = !(await dark());
     await p.reload(); await p.waitForTimeout(800); const kept = !(await dark());
     await p.emulateMedia({ colorScheme: "light" }); await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(200);
     ok("a chosen theme stays after reload", chosen && kept && !(await dark()));
-    await p.focus(".switch"); await p.keyboard.press("Space"); await p.waitForTimeout(1200); ok("switch works by keyboard", await dark());
+    await p.focus(".switch.theme"); await p.keyboard.press("Space"); await p.waitForTimeout(1200); ok("switch works by keyboard", await dark());
   },
   async () => {
     const p = await open(), seen = () => p.evaluate(() => document.querySelector(".work-button").ariaExpanded === "true" && getComputedStyle(document.querySelector(".panel")).visibility === "visible");
@@ -88,6 +88,43 @@ const checks = [
     const shown = await p.$$eval(".still", (s) => s.every((e) => e.offsetHeight > 300 && getComputedStyle(e).backgroundImage.includes("still/")));
     ok(`spheres are there without WebGL, ${theme}`, shown && got.includes(`200hero-${theme}-${o.isMobile ? "tall" : "wide"}.webp`), got.join());
   }),
+  // The motion button works at once, keeps the place, and leaves the page exactly as a fresh load would.
+  ...[{}, phone].flatMap((o) => [0, 1].map((half) => async () => {
+    const p = await open(o), n = o.isMobile ? "phone" : "desktop", shape = () => p.evaluate(() => JSON.stringify({ h: document.documentElement.scrollHeight, run: !!document.querySelector(".sideways"), jobs: document.querySelectorAll(".jobs.live, .experience.pinned").length, now: document.querySelectorAll(".job.now").length, over: document.documentElement.scrollWidth - innerWidth }));
+    const press = async () => { await p.evaluate(() => document.querySelector(".switch.motion").click()); await p.waitForTimeout(700); }, full = await shape(), lost = [];
+    const here = () => p.evaluate(() => { const l = [...document.querySelectorAll("main section")].filter((e) => { const r = e.getBoundingClientRect(); return r.top <= innerHeight / 2 + 1 && r.bottom > innerHeight / 2 && r.left <= innerWidth / 2 && r.right > innerWidth / 2; }); const n = l.at(-1)?.className.split(" ")[0]; return n === "fraud" && document.querySelector(".sideways") ? "guardnet" : n; }); // these two share a screen
+    if (half) {
+      for (const s of [".hero", ".blocked", ".shipped", ".experience", ".prooffit", ".reader", ".fraud", ".skills", ".contact"]) {
+        const id = await p.$eval(s, (e) => e.id); await p.evaluate(([s, id]) => { const own = document.querySelector(s), e = (id && document.getElementById(id)) || own, el = own.closest(".sideways") ? { ".prooffit": "prooffit", ".reader": "reader", ".fraud": "guardnet" }[s] : 0; (el ? document.getElementById(el) : e).scrollIntoView({ behavior: "instant" }); }, [s, id]); await p.waitForTimeout(500);
+        const a = await here(); await press(); const b2 = await here(); await press(); const c = await here(); if (a !== b2 || a !== c) lost.push([a, b2, c].join(">"));
+      }
+      return ok(`${n} motion button keeps the place on the page`, !lost.length && !p.errors.length, [...lost, ...p.errors].join(" "));
+    }
+    await press(); const off = await shape(), checked = await p.getAttribute(".switch.motion", "aria-checked");
+    // Nothing may stay hidden: headings, jobs and results are all readable.
+    const hidden = await p.evaluate(() => [...document.querySelectorAll("main h2, .job li, .gate-result dd, .blocked-in, .statement p span")].filter((e) => { if (e.closest("[popover]")) return false; const r = e.getBoundingClientRect(); let k = 1; for (let q = e; q && q.tagName !== "MAIN"; q = q.parentElement) { const c = getComputedStyle(q); k *= +c.opacity; if (c.clipPath !== "none" && c.clipPath !== "inset(0px)" || c.visibility === "hidden") k = 0; } return !r.height || k < .9; }).map((e) => e.className + e.textContent.slice(0, 20)));
+    await p.reload(); await p.waitForTimeout(900); const fresh = await shape(); await press(); const on = await shape(); await p.reload(); await p.waitForTimeout(900); const again = await shape();
+    ok(`${n} motion button: off and on match a fresh page`, off !== full && off === fresh && on === full && again === full && checked === "false" && !hidden.length && !p.errors.length, [full, off, fresh, on, again, ...hidden, ...p.errors].join(" "));
+  })),
+  async () => {
+    const p = await open({ reducedMotion: "reduce" }), bad = [];
+    for (let w = 280; w <= 2000; w += 40) {
+      await p.setViewportSize({ width: w, height: 700 });
+      bad.push(...await p.evaluate(() => {
+        const menu = document.querySelector("#menu"), phone = innerWidth < 760; if (phone !== menu.matches(":popover-open")) phone ? menu.showPopover() : menu.hidePopover();
+        const all = [...document.querySelectorAll(".top :is(.work-button, .place, .switch, .resume, .panel a)" + (phone ? "" : ", .top .name"))].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e.className || e.textContent, e.getBoundingClientRect()]), r = [];
+        all.forEach(([n, a], i) => { if (!phone && (a.top < 0 || a.bottom > 73)) r.push(`${innerWidth} ${n} off the bar`); for (const [m, c] of all.slice(i + 1)) if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) r.push(`${innerWidth} ${n} over ${m}`); });
+        return r;
+      }));
+    }
+    ok("nothing in the bar or the menu overlaps, from 280 to 2000 px", !bad.length, bad.slice(0, 4).join(", "));
+  },
+  async () => {
+    const p = await open({ reducedMotion: "reduce" }), state = () => p.evaluate(() => [document.querySelector(".switch.motion").ariaChecked, "calm" in document.documentElement.dataset].join()), first = await state();
+    await p.click(".switch.motion"); const chosen = await state(); await p.reload(); await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(500); const kept = await state();
+    await p.focus(".switch.motion"); await p.keyboard.press("Space"); const key = await state(), q = await p.context().newPage(); await q.goto(url); const loader = await q.evaluate(() => document.documentElement.dataset.loading ?? "none");
+    ok("motion follows the device until chosen, stays chosen, works by key, off has no loader", first === "false,true" && chosen === "true,false" && kept === chosen && key === first && loader === "none", [first, chosen, kept, key, loader].join(" "));
+  },
   // A tapped ball hops and lies still again; a broken one also turns red. A finger that scrolls taps nothing.
   ...[["hero", {}], ["hero", phone], ["contact", {}], ["contact", phone], ["why", {}], ["hero", { reducedMotion: "reduce" }]].map(([place, o]) => async () => {
     const p = await open(o), quiet = !!o.reducedMotion;

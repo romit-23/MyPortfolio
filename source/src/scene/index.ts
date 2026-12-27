@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { createView, type Ball } from "./render";
 import { BROKEN, RUN, TOTAL, clamp, clock, layout, onLane, ramp, roll, type Layout } from "./poses";
+import { calm, onCalm } from "../calm";
 import { onTheme, theme } from "../theme";
 import { opened, waiting } from "../loader";
 import { run } from "../sideways";
@@ -16,7 +17,6 @@ export function initScene() {
   const dot = $(".interval .dot"), frames = $(".frames"), roller = $(".roller"), orb = $(".orb"), reader = $(".reader"), stackText = document.createRange();
   stackText.selectNodeContents(reader.querySelector(".stack")!);
   document.documentElement.dataset.scene = "";
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const words = splitWords(why.querySelector("p")!);
   const view = createView(canvas);
 
@@ -35,7 +35,7 @@ export function initScene() {
   const hop = ALL.map(() => ({ y: 0, v: 0 }));
   const tested = ALL.map(() => 0), shown = ALL.map(() => 0);
   let act = "", p = 0, ink = 0, dusk = theme() === "dark" ? 1 : 0, lamp = 0, shift = 0, radius = 1, flooded = false, blank = false;
-  let intro = still.matches || scrollY > innerHeight * 0.3 ? 1 : 0;
+  let intro = calm.matches || scrollY > innerHeight * 0.3 ? 1 : 0;
   let live: { id: number; ball: Ball }[] = [], titleTop = 0, busy = 0;
 
   function settle(dt: number, rest: Vector3[]) {
@@ -87,7 +87,7 @@ export function initScene() {
   /** Draw the current scroll position. Returns true while something is still settling. */
   function paint(dt: number) {
     const top = (el: HTMLElement) => el.getBoundingClientRect().top;
-    const quiet = still.matches, heroTop = top(hero), gateTop = top(gate), blockedTop = top(blocked), gateEnd = gateTop + gate.offsetHeight, end = contact.getBoundingClientRect();
+    const quiet = calm.matches, heroTop = top(hero), gateTop = top(gate), blockedTop = top(blocked), gateEnd = gateTop + gate.offsetHeight, end = contact.getBoundingClientRect();
     const whyTop = top(why), hold = why.offsetHeight - H;
     // The statement's sphere follows the hero's and stays until the arch is about to appear.
     const leave = 0.6 * H, arrive = 0.64 * H, whyFrom = whyTop - heroTop - leave, whyTo = arrive - (gateTop - whyTop);
@@ -197,7 +197,7 @@ export function initScene() {
   /** After the gate a sphere stands wherever the page leaves a place for it. Returns true while that place is moving. */
   let stood = 0, inked = 0;
   function stand(endTop: number) {
-    const quiet = still.matches;
+    const quiet = calm.matches;
     shift = 0; ink = 0; lamp = 0.26;
     let at = middle(dot);
     const put = (id: number, x: number, y: number, red = 0, turn = 0) => live.push({ id, ball: { p: view.ground(x, y), red, q: roll(id, turn, 0) } });
@@ -287,9 +287,9 @@ export function initScene() {
   let hand: { p: Vector3; t: number } | null = null;
   addEventListener("pointermove", (e) => {
     if (!act || e.pointerType !== "mouse") { if (canvas.dataset.over) document.body.style.cursor = canvas.dataset.over = ""; hand = null; return; }
-    const over = (!still.matches || act === "hero") && !onControl(e) && pick(e.clientX, e.clientY) ? "pointer" : "";
+    const over = (!calm.matches || act === "hero") && !onControl(e) && pick(e.clientX, e.clientY) ? "pointer" : "";
     if (over !== (canvas.dataset.over ?? "")) document.body.style.cursor = canvas.dataset.over = over;
-    if (still.matches || !playable()) { hand = null; return; }
+    if (calm.matches || !playable()) { hand = null; return; }
     const at = view.ground(e.clientX, e.clientY), t = e.timeStamp;
     if (hand && t > hand.t && t - hand.t < 100) {
       const mx = at.x - hand.p.x, mz = at.z - hand.p.z;
@@ -307,7 +307,7 @@ export function initScene() {
     const hit = pick(x, y, touch ? 22 : 0);
     if (!hit) return;
     if (act === "hero" && BROKEN.includes(hit.id)) tested[hit.id] = 1;
-    if (!still.matches) {
+    if (!calm.matches) {
       // Half a radius high, less for the very large ones. A second tap in the air does nothing.
       const a = hop[hit.id];
       if (a.y < 0.12) a.v = Math.sqrt(2 * 26 * Math.min(0.5, 44 / radius));
@@ -336,8 +336,8 @@ export function initScene() {
   new ResizeObserver(refit).observe(document.body);
   addEventListener("resize", refit);
   document.addEventListener("visibilitychange", wake);
-  still.addEventListener("change", () => { light(words, 1); refit(); });
-  if (still.matches) light(words, 1);
+  onCalm(() => { light(words, 1); for (const a of push) a.x = a.z = a.vx = a.vz = 0; for (const a of hop) a.y = a.v = 0; refit(); });
+  if (calm.matches) light(words, 1);
   measure();
   // One hidden picture with everything in it, so the graphics card has built what it needs before the page opens.
   view.frame(1, 0);
