@@ -1,20 +1,28 @@
 /* The loader: a steel ring turns to face you on black. When the page is ready its dark blades open, and the opening screen is inside. */
 .loader { display: none; }
-/* The animation called give-up hides it even if no script ever runs. */
+/* The animation called give-up hides it if no script ever takes it over. */
 [data-loading] .loader { position: fixed; z-index: 50; inset: 0; display: block; overflow: hidden; color: #f4f1eb; pointer-events: none; animation: give-up 0s 7s forwards; }
-[data-loading="wait"] .loader, .loader.plain { background: #060607; }
-/* The size of the ring matches src/iris.ts, which takes over from this picture. */
-/* The picture is on pure black; "lighten" leaves only the ring. */
-.loader img { position: absolute; top: 50%; left: 50%; width: 82.9vmin; height: 82.9vmin; translate: -50% -50%; }
-.loader img:not(.early) { mix-blend-mode: lighten; }
+[data-loading] .loader.held { animation: none; }
+[data-loading="wait"] .loader, .loader.plain { background: #000; }
+/* The size of the film matches the ring in src/iris.ts, which takes over from it. */
+/* The live drawing is in place under the film from its first frame, so when the film fades nothing new has to be put on screen. */
+/* The film, the live drawing and the loader are all on pure black, so no edge shows. */
+/* Centred by margins, not by a transform: that would leave it between pixels, and blurred. */
+.film { position: absolute; inset: 0; margin: auto; width: 82.9vmin; height: 82.9vmin; background: #000; will-change: opacity; }
+.film img { display: block; width: 100%; height: 100%; visibility: hidden; }
+/* Shown once all of it is here (src/loader.ts). */
+.loader.turn .film img { visibility: visible; }
+.loader.live .film { opacity: 0; transition: opacity .12s linear; }
+.loader.still .film { transition-duration: .5s; }
+/* The page is already behind the closed blades a moment before they open. */
+.loader.clear { background: none; }
 /* Pictures of the page, painted early and unseen (src/loader.ts). */
-.loader .early { top: 0; left: 0; width: auto; height: auto; translate: none; opacity: .001; }
+.loader .early { position: absolute; top: 0; left: 0; opacity: .001; }
 [data-loading="open"] .loader .early { display: none; }
-.loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-[data-loading="open"] .loader:not(.plain) canvas, .loader.still canvas { visibility: visible; }
-[data-loading="open"] .loader:not(.plain) img { visibility: hidden; }
-.loader-name { position: absolute; top: calc(50% + 39.5vmin); left: 0; right: 0; text-align: center; font: var(--heavy) var(--lead)/1.2 var(--sans); letter-spacing: -.035em; animation: loader-name .6s .45s both; transition: opacity .2s; }
-[data-loading="open"] .loader-name { opacity: 0; animation: none; }
+.loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loader-name { position: absolute; top: calc(50% + 39.5vmin); left: 0; right: 0; text-align: center; font: var(--heavy) var(--lead)/1.2 var(--sans); letter-spacing: -.035em; animation: loader-name .6s .45s both; }
+:is(.live, [data-loading="open"] .plain) .loader-name { animation: loader-name-out .35s both; }
 @keyframes loader-name { from { opacity: 0; } }
+@keyframes loader-name-out { to { opacity: 0; } }
 @keyframes give-up { to { visibility: hidden; } }
 @media print { .loader { display: none !important; } }

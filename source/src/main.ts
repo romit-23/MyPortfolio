@@ -12,6 +12,7 @@ import { groundColour, initTheme, onTheme } from "./theme";
 import { initProjects } from "./projects";
 import { initPerson } from "./person";
 import { initSideways } from "./sideways";
+import { initSpine } from "./spine";
 
 // First: everything below reads where the sideways run is.
 initSideways();
@@ -43,5 +44,6 @@ paint();
 initMotion();
 initProjects();
 initPerson();
+initSpine();
 // The 3D loads after the words, and the page is complete without it.
 import("./scene/index").then((m) => m.initScene()).catch(() => { document.documentElement.dataset.static = ""; document.dispatchEvent(new Event("sceneready")); });

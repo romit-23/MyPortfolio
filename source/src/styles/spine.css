@@ -1,0 +1,21 @@
+/* One mark per section down the left margin, and a steel ball that rolls along them with the page. It takes the size the margin and the window leave. Phones use the menu. */
+.spine { display: none; }
+@media screen and (min-width: 600px) and (min-height: 420px) {
+  html.js .spine { position: fixed; z-index: 5; left: 0; top: calc(50% + var(--bar) / 2); translate: 0 -50%; display: grid; --step: min(2.75rem, (100vh - var(--bar) - 1rem) / 10); width: calc(var(--edge) - .25rem); color: var(--fg); pointer-events: none; }
+  .spine a { position: relative; display: grid; place-items: center; height: var(--step); color: inherit; text-decoration: none; pointer-events: auto; }
+  .spine a::before { content: ""; width: .4375rem; height: .4375rem; border-radius: 50%; background: currentColor; opacity: .55; transition: opacity .35s var(--ease); }
+  .spine a:hover::before { opacity: 1; }
+  .spine::before { content: ""; position: absolute; left: calc(50% - 1px); top: calc(var(--step) / 2); bottom: calc(var(--step) / 2); width: 2px; background: currentColor; opacity: .25; }
+  /* src/spine.ts moves it. The light stays still while the seam turns with the distance covered. */
+  .spine-ball { position: absolute; top: calc(var(--step) / 2 - .6rem); left: calc(50% - .6rem); width: 1.2rem; height: 1.2rem; border-radius: 50%; overflow: hidden; background: var(--steel); }
+  .spine-ball i { position: absolute; inset: 0; }
+  .spine-ball i::before { content: ""; position: absolute; left: .7rem; top: -.4rem; width: 2rem; height: 2rem; border: 1.75px solid #2a2b2f; border-radius: 50%; }
+  .spine a:focus-visible { outline-offset: -4px; }
+  .spine span { position: absolute; left: calc(50% + .85rem); padding: .4rem .8rem; border-radius: 99px; background: var(--fg); color: var(--bg); font: 500 var(--small)/1.2 var(--sans); letter-spacing: -.015em; white-space: nowrap; pointer-events: none; opacity: 0; translate: -.4rem 0; transition: opacity .2s, translate .3s var(--ease); }
+  .spine b { display: none; font-weight: inherit; }
+  /* In the sideways run these two share one screen, so they share one mark. */
+  body:has(.sideways) .spine a[href="#fraud"] { display: none; }
+  body:has(.sideways) .spine b { display: inline; }
+  .spine a:is(:hover, :focus-visible) span { opacity: 1; translate: none; }
+}
+@media (prefers-reduced-motion: reduce) { .spine a::before, .spine span { transition: none !important; } }

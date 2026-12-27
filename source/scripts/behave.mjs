@@ -69,9 +69,16 @@ const checks = [
     if (!await p.$$eval(".gate-stage .actions a", (as) => as.length === 2 && as.every((a) => { const r = a.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return a.contains(h) && +getComputedStyle(a.parentElement).opacity > .95; }))) lost.push(f); } ok(`${o.isMobile ? "phone" : "desktop"} AgentGate links stay through the gate run`, !lost.length, lost.join()); }),
   async () => {
     const c = await b.newContext({ viewport: { width: 1366, height: 629 } }), p = await c.newPage(), loading = () => p.evaluate(() => document.documentElement.dataset.loading ?? "done");
-    await p.goto(url); const first = await loading(); await p.keyboard.press("Shift"); await p.waitForTimeout(900); const skipped = await loading();
+    // Times from the first moving frame of the ring to the end, and any change of width on the way.
+    await p.addInitScript(() => { window.L = { wide: new Set() }; new MutationObserver(() => { const l = document.querySelector(".loader"); if (l?.matches(".turn, .live")) L.from ??= performance.now(); if (document.body) L.wide.add(document.documentElement.clientWidth); if (L.from && !document.documentElement.dataset.loading) L.to ??= performance.now(); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-loading"] }); });
+    await p.goto(url); const first = await loading();
+    await p.waitForFunction(() => L.from);
+    for (let i = 0; i < 9; i++) { await p.mouse.wheel(0, 300); await p.keyboard.press(["Space", "End", "Tab"][i % 3]); await p.mouse.click(400, 300); await p.waitForTimeout(200); }
+    await p.waitForFunction(() => L.to); const l = await p.evaluate(() => ({ ms: Math.round(L.to - L.from), y: scrollY, widths: L.wide.size, inert: document.querySelectorAll("[inert]").length, loader: !!document.querySelector(".loader") }));
+    ok("nothing shortens the loader, and the page has not moved under it", first === "wait" && l.ms >= 2300 && !l.y && l.widths === 1 && !l.inert && !l.loader, JSON.stringify(l));
+    await p.mouse.wheel(0, 300); await p.waitForTimeout(900); const wheel = await p.evaluate(() => scrollY); await p.keyboard.press("End"); await still(p); const key = await p.evaluate(() => scrollY); ok("the page scrolls after the loader", wheel === 300 && key > 1000, [wheel, key].join());
     await p.reload(); const again = await loading(); const q = await (await b.newContext()).newPage(); await q.goto(url + "#experience"); const link = await q.evaluate(() => document.documentElement.dataset.loading ?? "done");
-    ok("loader plays once, a key skips it, direct links have none", first === "wait" && skipped === "done" && again === "done" && link === "done", [first, skipped, again, link].join());
+    ok("loader plays once, direct links have none", again === "done" && link === "done", [again, link].join());
   },
   async () => {
     const c = await b.newContext(), p = await c.newPage(); await p.route(/index-.*\.js/, (r) => r.abort()); await p.goto(url); await p.waitForTimeout(8000);
