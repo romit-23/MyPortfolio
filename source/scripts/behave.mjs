@@ -124,7 +124,7 @@ const checks = [
     await p.addInitScript((what) => {
       window.Z = []; const get = HTMLCanvasElement.prototype.getContext, all = [];
       HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (what === "WebGL" && /webgl/.test(type)) return null; const g = get.call(this, type, ...a); if (/webgl/.test(type) && this.closest(".loader")) all.push(g); return g; };
-      const f = () => { const l = document.querySelector(".loader"), h = document.querySelector(".hero h1"); if (l && document.documentElement.dataset.loading === "open") { Z.push([+(h.style.transform.match(/[\d.]+/)?.[0] ?? 1), +getComputedStyle(l).opacity]); if (what === "WebGL halfway" && Z.length === 5) all[0].getExtension("WEBGL_lose_context").loseContext(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+      const f = () => { const l = document.querySelector(".loader"), h = document.querySelector(".hero h1"); if (l && document.documentElement.dataset.loading === "open") { Z.push([+(h.style.transform.match(/[\d.]+/)?.[0] ?? 1), +getComputedStyle(l).opacity]); if (what === "WebGL halfway" && Z.length === 5) all[0].getExtension("WEBGL_lose_context")?.loseContext(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
     }, what);
     await p.goto(url); await p.waitForFunction(() => window.Z.length && !document.documentElement.dataset.loading, null, { timeout: 15000 });
     const z = await p.evaluate(() => Z), sizes = z.map((x) => x[0]);
