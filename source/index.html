@@ -25,7 +25,7 @@
 </head>
 <body>
 <div class="loader" aria-hidden="true"><canvas></canvas><div class="film"><img alt="" width="1080" height="1080"></div><span class="loader-name">Romit Addagatla</span></div>
-<script>if (document.documentElement.dataset.loading) document.querySelector(".loader img").src = "./loader/iris.avif";</script>
+<script>if (document.documentElement.dataset.loading) { const ring = new Image(); ring.fetchPriority = "high"; ring.src = "./loader/ring.webp"; document.querySelector(".loader img").src = "./loader/iris.avif"; }</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <canvas id="scene" aria-hidden="true"></canvas>
 <!-- section:header -->

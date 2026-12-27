@@ -60,7 +60,12 @@ void main() {
   o = (look(gl_FragCoord.xy + vec2(.125, .375)) + look(gl_FragCoord.xy + vec2(-.375, .125)) + look(gl_FragCoord.xy + vec2(-.125, -.375)) + look(gl_FragCoord.xy + vec2(.375, -.125))) * .25;
 }`;
 
-export type Iris = { draw(t: number, angle?: number, own?: number): number; free(): void; canvas: HTMLCanvasElement };
+export type Iris = { draw(t: number, angle?: number, own?: number): number; free(): void; lost(): boolean };
+/** The camera at t (0 to 1): how far the blades have moved, how far away it is, and the size of the opening in px. */
+function camera(t: number) {
+  const e = 0.5 - Math.cos(Math.PI * t) / 2, d = FAR * 0.05 ** (e ** 1.5), unit = Math.min(innerWidth, innerHeight) / 2 / (TAN * d);
+  return { e, d, unit, size: Math.min(1.25 * e * e, 0.93) * unit };
+}
 /** The opening, drawn live. `draw` takes 0 to 1, how far the blades have turned and how much of its own look it has: at 0 it matches the film, which is softer and a little bluer. It gives the size of the opening in px. Null where there is no WebGL. */
 export function createIris(canvas: HTMLCanvasElement, ring: HTMLImageElement): Iris | null {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
@@ -81,16 +86,28 @@ export function createIris(canvas: HTMLCanvasElement, ring: HTMLImageElement): I
   for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
   const at = (n: string) => gl.getUniformLocation(program, n), R = at("R"), O = at("O"), D = at("D"), A = at("A"), F = at("F"), OWN = at("OWN"), S = at("S");
   // Given back at once, or the browser does it later, in the middle of the first scroll.
-  return { canvas, free: () => gl.getExtension("WEBGL_lose_context")?.loseContext(), draw(t, angle = 0, own = 1) {
+  return { lost: () => gl.isContextLost(), free: () => gl.getExtension("WEBGL_lose_context")?.loseContext(), draw(t, angle = 0, own = 1) {
     const ratio = Math.min(devicePixelRatio, 2), w = Math.round(innerWidth * ratio), h = Math.round(innerHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    const e = 0.5 - Math.cos(Math.PI * t) / 2, d = FAR * 0.05 ** (e ** 1.5);
+    const { e, d, size } = camera(t);
     gl.viewport(0, 0, w, h);
     gl.uniform2f(R, w, h); gl.uniform1i(S, ratio < 1.5 ? 4 : 1); gl.uniform1f(O, e); gl.uniform1f(D, d); gl.uniform1f(A, angle); gl.uniform1f(OWN, own);
     // How clearly the film shows the brushing depends on how far the browser scales it. Measured at five screen sizes; 1080 is its own size.
     const film = devicePixelRatio > 2 ? 1 : Math.min(0.7, 1.15 - 0.55 * 0.829 * Math.min(w, h) / 1080);
     gl.uniform1f(F, film + (1 - film) * own);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    return Math.min(1.25 * e * e, 0.93) * Math.min(innerWidth, innerHeight) / 2 / (TAN * d);
+    return size;
+  } };
+}
+
+/** The same flight without WebGL: the last frame of the film grows, and the loader is cut open in the shape the blades leave. */
+export function createFlat(loader: HTMLElement): Iris {
+  const film = loader.querySelector<HTMLElement>(".film")!;
+  return { lost: () => false, free() {}, draw(t, angle = 0) {
+    const { e, d, size } = camera(t), w = innerWidth, h = innerHeight, r = size / Math.cos(Math.PI / 9);
+    film.style.transform = `rotate(${-angle}rad) scale(${FAR / d})`;
+    const hole = Array.from({ length: 10 }, (_, i) => { const a = 1.1 * e + 0.2 + angle + (i % 9 + 0.5) * Math.PI * 2 / 9; return `${w / 2 + r * Math.cos(a)}px ${h / 2 - r * Math.sin(a)}px`; });
+    loader.style.clipPath = size > 0.5 ? `polygon(evenodd, 0 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px, 0 0, ${hole.join()}, 0 0)` : "";
+    return size;
   } };
 }

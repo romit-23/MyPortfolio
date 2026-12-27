@@ -78,8 +78,20 @@ html.js:not([data-static]) .gate-note { position: absolute; left: var(--col8); r
 
 [data-static] #scene, html:not(.js) #scene, [data-static] .hero-hint, html:not(.js) .hero-hint { display: none; }
 [data-static] .gate-result, html:not(.js) .gate-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3.5rem var(--gap); margin-top: clamp(3.5rem, 11vh, 7rem); }
-[data-static] .gate-result > div::before, html:not(.js) .gate-result > div::before { content: ""; width: 5em; height: 1em; margin-bottom: 1.5rem; font-size: clamp(1.5rem, 2.6vw, 2.75rem); background: radial-gradient(circle closest-side, var(--signal) 78%, transparent 80%) 0 0 / 1em 1em; }
-[data-static] .gate-result [data-result="passed"]::before, html:not(.js) .gate-result [data-result="passed"]::before { width: 10em; background-image: radial-gradient(circle closest-side, var(--fg) 78%, transparent 80%); }
+/* Without WebGL: pictures of the same spheres, made by scripts/still.mjs. Only fetched when they are shown. */
+.still { display: none; }
+[data-static] .still, html:not(.js) .still { display: block; position: absolute; z-index: -1; inset: 0; background: var(--still) 100% 100% / cover no-repeat; pointer-events: none; }
+.still-ball { position: absolute; inset: 0; background: inherit; }
+.hero .still { --still: url("/still/hero-light-wide.webp"); mask-image: linear-gradient(transparent 4.4rem, #000 7.5rem); }
+[data-theme="dark"] .hero .still { --still: url("/still/hero-dark-wide.webp"); }
+.contact .still { --still: url("/still/contact-wide.webp"); }
+@media (max-aspect-ratio: 95/100) {
+  .hero .still { --still: url("/still/hero-light-tall.webp"); }
+  [data-theme="dark"] .hero .still { --still: url("/still/hero-dark-tall.webp"); }
+  .contact .still { --still: url("/still/contact-tall.webp"); }
+}
+[data-static] .gate-result > div::before, html:not(.js) .gate-result > div::before { content: ""; width: 5em; height: 1em; margin-bottom: 1.5rem; font-size: clamp(1.5rem, 2.6vw, 2.75rem); background: var(--ball-red); background-size: 1em 1em; mask: radial-gradient(circle closest-side, #000 88%, transparent 92%) 0 0 / 1em 1em; }
+[data-static] .gate-result [data-result="passed"]::before, html:not(.js) .gate-result [data-result="passed"]::before { width: 10em; background: var(--steel); background-size: 1em 1em; }
 [data-static] .gate-note, html:not(.js) .gate-note { margin-top: 2rem; }
 /* The red arrives behind words that are already in place, so the screen is never empty. */
 @media (prefers-reduced-motion: no-preference) {

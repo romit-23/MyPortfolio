@@ -4,6 +4,7 @@ import { BROKEN, RUN, TOTAL, clamp, clock, layout, onLane, ramp, roll, type Layo
 import { onTheme, theme } from "../theme";
 import { opened, waiting } from "../loader";
 import { run } from "../sideways";
+import { onTap } from "../tap";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const TEN = Array.from({ length: TOTAL }, (_, i) => i).filter((i) => !BROKEN.includes(i));
@@ -31,6 +32,7 @@ export function initScene() {
   }
 
   const push = ALL.map(() => ({ x: 0, z: 0, vx: 0, vz: 0 }));
+  const hop = ALL.map(() => ({ y: 0, v: 0 }));
   const tested = ALL.map(() => 0), shown = ALL.map(() => 0);
   let act = "", p = 0, ink = 0, dusk = theme() === "dark" ? 1 : 0, lamp = 0, shift = 0, radius = 1, flooded = false, blank = false;
   let intro = still.matches || scrollY > innerHeight * 0.3 ? 1 : 0;
@@ -59,6 +61,29 @@ export function initScene() {
     return moving;
   }
 
+  /** A tapped ball leaves the floor, lands, bounces once and lies still. Its landing moves the ones beside it a little. */
+  function hops(dt: number) {
+    let moving = false;
+    for (const { id, ball } of live) {
+      const a = hop[id];
+      if (!a.y && !a.v) continue;
+      a.v -= 26 * dt; a.y += a.v * dt;
+      if (a.y <= 0) {
+        const hit = -a.v;
+        a.y = 0; a.v = hit > 2 ? hit * 0.34 : 0;
+        if (hit > 2 && playable()) for (const l of live) {
+          const dx = l.ball.p.x - ball.p.x, dz = l.ball.p.z - ball.p.z, d = Math.hypot(dx, dz);
+          if (l.id === id || d > 3.6) continue;
+          const b = push[slotOf(l.id)], s = 0.13 * hit * (1 - d / 3.6) / d;
+          b.vx += dx * s; b.vz += dz * s;
+        }
+      }
+      if (ball.red <= 1) ball.p.y += a.y;
+      moving = true;
+    }
+    return moving;
+  }
+
   /** Draw the current scroll position. Returns true while something is still settling. */
   function paint(dt: number) {
     const top = (el: HTMLElement) => el.getBoundingClientRect().top;
@@ -75,6 +100,7 @@ export function initScene() {
       : next === "contact" ? (0.52 * H - end.top) / (0.52 * H - (end.top - (document.documentElement.scrollHeight - innerHeight - scrollY)))
       : 0;
     if (next !== act || quiet) p = target;
+    if (next !== act) for (const a of hop) a.y = a.v = 0;
     canvas.dataset.act = act = next;
     // The gate run has a top speed, so every catch is seen even when the page is flicked past it.
     const step = (target - p) * (1 - Math.exp(-dt * 11)), most = act === "gate" ? 0.75 * dt : 9;
@@ -154,6 +180,7 @@ export function initScene() {
     } else if (act) moving = stand(end.top) || moving;
     else lamp = 0;
 
+    moving = hops(dt) || moving;
     blocked.classList.toggle("shown", quiet || flat || blockedTop < 0);
     if (flat !== flooded) { flooded = flat; document.body.toggleAttribute("data-flood", flat); canvas.style.background = flat ? "#e8401c" : ""; }
     view.frame(radius, shift);
@@ -244,11 +271,12 @@ export function initScene() {
   // The place beside the open job slides by itself after a click.
   roller.addEventListener("transitionrun", () => { busy = performance.now() + 700; wake(); });
 
-  const pick = (x: number, y: number) => {
-    let best: (typeof live)[number] | undefined;
-    for (const l of live) {
-      const s = view.screen(l.ball.p);
-      if (Math.hypot(s.x - x, s.y - y) < radius && (!best || l.ball.p.z > best.ball.p.z)) best = l;
+  /** The ball under a point: the front one, or for a finger the nearest within reach. */
+  const pick = (x: number, y: number, reach = 0) => {
+    let best: (typeof live)[number] | undefined, most = -Infinity;
+    if (!flooded) for (const l of live) {
+      const s = view.screen(l.ball.p), d = Math.hypot(s.x - x, s.y - y), score = d < radius ? 1e4 + l.ball.p.z : -d;
+      if (d < Math.max(radius, reach) && score > most) { best = l; most = score; }
     }
     return best;
   };
@@ -258,10 +286,10 @@ export function initScene() {
 
   let hand: { p: Vector3; t: number } | null = null;
   addEventListener("pointermove", (e) => {
-    if (!playable() || e.pointerType !== "mouse") { if (canvas.dataset.over) document.body.style.cursor = canvas.dataset.over = ""; hand = null; return; }
-    const over = act === "hero" && !onControl(e) && pick(e.clientX, e.clientY) ? "pointer" : "";
+    if (!act || e.pointerType !== "mouse") { if (canvas.dataset.over) document.body.style.cursor = canvas.dataset.over = ""; hand = null; return; }
+    const over = (!still.matches || act === "hero") && !onControl(e) && pick(e.clientX, e.clientY) ? "pointer" : "";
     if (over !== (canvas.dataset.over ?? "")) document.body.style.cursor = canvas.dataset.over = over;
-    if (still.matches) return;
+    if (still.matches || !playable()) { hand = null; return; }
     const at = view.ground(e.clientX, e.clientY), t = e.timeStamp;
     if (hand && t > hand.t && t - hand.t < 100) {
       const mx = at.x - hand.p.x, mz = at.z - hand.p.z;
@@ -275,17 +303,23 @@ export function initScene() {
     hand = { p: at, t };
   }, { passive: true });
 
-  addEventListener("click", (e) => {
-    if (!playable() || onControl(e)) return;
-    const hit = pick(e.clientX, e.clientY);
+  onTap((x, y, touch) => {
+    const hit = pick(x, y, touch ? 22 : 0);
     if (!hit) return;
     if (act === "hero" && BROKEN.includes(hit.id)) tested[hit.id] = 1;
-    else if (!still.matches) {
-      const at = view.ground(e.clientX, e.clientY), a = push[slotOf(hit.id)], dx = hit.ball.p.x - at.x, dz = hit.ball.p.z - at.z, d = Math.hypot(dx, dz) || 1;
-      a.vx += (dx / d) * 1.7; a.vz += (dz / d) * 1.7;
+    if (!still.matches) {
+      // Half a radius high, less for the very large ones. A second tap in the air does nothing.
+      const a = hop[hit.id];
+      if (a.y < 0.12) a.v = Math.sqrt(2 * 26 * Math.min(0.5, 44 / radius));
+      if (playable()) {
+        const at = view.ground(x, y), b = push[slotOf(hit.id)], dx = hit.ball.p.x - at.x, dz = hit.ball.p.z - at.z, d = Math.max(1, Math.hypot(dx, dz));
+        b.vx += (dx / d) * 1.5; b.vz += (dz / d) * 1.5;
+      }
     }
     wake();
   });
+  // For the scripts: where the balls are on the screen now, and how large.
+  canvas.addEventListener("where", (e) => (e as CustomEvent).detail(live.map(({ id, ball }) => ({ id, red: ball.red, r: view.screen(new Vector3(1, 0, 0).add(ball.p)).x - view.screen(ball.p).x, ...view.screen(ball.p) })), radius));
 
   // The browser may take the GPU away. If it does not come back, show the layout made for no canvas.
   let lost = 0;

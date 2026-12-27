@@ -1,3 +1,4 @@
+import { initStill } from "./still";
 import "@fontsource-variable/rethink-sans";
 import "@fontsource-variable/newsreader/opsz.css";
 import "./styles/base.css";
@@ -45,5 +46,6 @@ initMotion();
 initProjects();
 initPerson();
 initSpine();
+initStill();
 // The 3D loads after the words, and the page is complete without it.
 import("./scene/index").then((m) => m.initScene()).catch(() => { document.documentElement.dataset.static = ""; document.dispatchEvent(new Event("sceneready")); });

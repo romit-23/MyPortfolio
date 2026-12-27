@@ -21,12 +21,12 @@
   let seen; try { seen = sessionStorage.opened } catch {}
   if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) h.dataset.loading = "wait"; }
 </script>
-  <script type="module" crossorigin src="./assets/index-_Jzt3zVM.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BfVhpDSI.css">
+  <script type="module" crossorigin src="./assets/index-Bm720pS2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Ibw8hjzQ.css">
 </head>
 <body>
 <div class="loader" aria-hidden="true"><canvas></canvas><div class="film"><img alt="" width="1080" height="1080"></div><span class="loader-name">Romit Addagatla</span></div>
-<script>if (document.documentElement.dataset.loading) document.querySelector(".loader img").src = "./loader/iris.avif";</script>
+<script>if (document.documentElement.dataset.loading) { const ring = new Image(); ring.fetchPriority = "high"; ring.src = "./loader/ring.webp"; document.querySelector(".loader img").src = "./loader/iris.avif"; }</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <canvas id="scene" aria-hidden="true"></canvas>
 <header class="top">
@@ -47,7 +47,7 @@
     </div>
     <a class="place" href="#experience">Experience</a>
     <a class="place" href="#contact">Contact</a>
-    <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><span></span></button>
+    <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17.2" cy="7.4" r="7.6"/></mask><g mask="url(#bite)"><circle class="disc" cx="12" cy="12" r="9.4"/></g><path class="rays" d="M20.60 12.00L22.90 12.00M18.08 18.08L19.71 19.71M12.00 20.60L12.00 22.90M5.92 18.08L4.29 19.71M3.40 12.00L1.10 12.00M5.92 5.92L4.29 4.29M12.00 3.40L12.00 1.10M18.08 5.92L19.71 4.29"/></svg></button>
     <a class="resume" href="./Romit-Addagatla-Resume.pdf">Resume</a>
   </nav>
   <span class="marker" aria-hidden="true"><span></span></span>
@@ -58,6 +58,7 @@
   <h1>I build AI agents, and the <mark class="hl">tests</mark> that decide if they ship.</h1>
   <p class="hero-role">Romit Addagatla, Python AI Engineer at <span>Arcitech.ai</span> in <span>Navi Mumbai</span></p>
   <p class="hero-hint">Five of these are broken. <span class="hint-mouse">Touch one.</span></p>
+  <div class="still" aria-hidden="true"></div>
 </section>
 
 <section id="why" class="statement" data-ground="light" aria-label="Why I build tests">
@@ -250,6 +251,7 @@
     <p class="email"><a href="mailto:addromit2307@gmail.com">addromit2307<wbr>@gmail.com</a></p>
     <p class="elsewhere"><a class="link" href="./Romit-Addagatla-Resume.pdf">Resume</a><a class="link" href="https://linkedin.com/in/romit-addagatla">LinkedIn</a><a class="link" href="https://github.com/romit-23">GitHub</a></p>
   </div>
+  <div class="still" aria-hidden="true"></div>
 </section>
 
 </main>

@@ -1,6 +1,7 @@
 // node scripts/behave.mjs <url>: behaviour checks on a production build. Exits 1 if any fail.
 import { chromium } from "playwright-core";
-const url = process.argv[2];
+import { readFileSync } from "node:fs";
+const url = process.argv[2], places = JSON.parse(readFileSync(new URL("../src/still.json", import.meta.url)));
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl", "--enable-unsafe-swiftshader"] });
 let bad = 0;
 const ok = (name, pass, info = "") => { if (!pass) bad++; console.log(pass ? "ok  " : "FAIL", name, info); };
@@ -80,6 +81,55 @@ const checks = [
     await p.reload(); const again = await loading(); const q = await (await b.newContext()).newPage(); await q.goto(url + "#experience"); const link = await q.evaluate(() => document.documentElement.dataset.loading ?? "done");
     ok("loader plays once, direct links have none", again === "done" && link === "done", [again, link].join());
   },
+  ...[["dark", {}], ["light", phone]].map(([theme, o]) => async () => {
+    const c = await b.newContext({ viewport: { width: 1366, height: 629 }, ...o, colorScheme: theme }), p = await c.newPage(), got = []; p.on("response", (r) => r.url().includes("/still/") && got.push(r.status() + r.url().split("/").at(-1)));
+    await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : get.call(this, t, ...a); }; });
+    await p.goto(url); await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(500);
+    const shown = await p.$$eval(".still", (s) => s.every((e) => e.offsetHeight > 300 && getComputedStyle(e).backgroundImage.includes("still/")));
+    ok(`spheres are there without WebGL, ${theme}`, shown && got.includes(`200hero-${theme}-${o.isMobile ? "tall" : "wide"}.webp`), got.join());
+  }),
+  // A tapped ball hops and lies still again; a broken one also turns red. A finger that scrolls taps nothing.
+  ...[["hero", {}], ["hero", phone], ["contact", {}], ["contact", phone], ["why", {}], ["hero", { reducedMotion: "reduce" }]].map(([place, o]) => async () => {
+    const p = await open(o), quiet = !!o.reducedMotion;
+    await p.evaluate((s) => scrollTo({ top: s === "hero" ? 0 : s === "contact" ? 1e7 : document.querySelector("#why").offsetTop + innerHeight * .25, behavior: "instant" }), place); await p.waitForTimeout(3000);
+    await p.evaluate(() => { window.where = () => { let r; document.querySelector("#scene").dispatchEvent(new CustomEvent("where", { detail: (at, radius) => { r = { at, radius }; } })); return r; }; });
+    const { at, radius } = await p.evaluate(() => where()), free = [];
+    for (const a of at) if (await p.evaluate(({ x, y }) => x > 0 && x < innerWidth && y > 80 && y < innerHeight && !document.elementFromPoint(x, y)?.closest("a, button"), a)) free.push(a);
+    const hit = free.find((a) => a.id === 7) ?? free[0];
+    await p.evaluate((id) => { window.ys = []; const t0 = performance.now(), f = () => { ys.push(where().at.find((a) => a.id === id)?.y); if (performance.now() - t0 < 2500) requestAnimationFrame(f); }; f(); }, hit.id);
+    if (o.hasTouch) await p.touchscreen.tap(hit.x, hit.y); else await p.mouse.click(hit.x, hit.y);
+    await p.waitForTimeout(3000);
+    const up = Math.round(hit.y - Math.min(...await p.evaluate(() => ys))), end = (await p.evaluate(() => where())).at.find((a) => a.id === hit.id);
+    ok(`${place} ball answers a ${o.hasTouch ? "finger" : "mouse"}${quiet ? " with reduced motion" : ""}`, (quiet ? up < 1 : up > Math.min(20, radius * .25)) && Math.hypot(end.x - hit.x, end.y - hit.y) < 2 && (place !== "hero" || end.red === 1) && !p.errors.length, `up ${up} of radius ${Math.round(radius)}, red ${end.red}`);
+  }),
+  async () => {
+    const p = await open(phone), cdp = await p.context().newCDPSession(p), red = () => p.evaluate(() => { let r; document.querySelector("#scene").dispatchEvent(new CustomEvent("where", { detail: (at) => { r = at; } })); return r; });
+    const { x, y } = (await red()).find((a) => a.id === 7), send = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    await send("touchStart", y); for (let i = 1; i <= 10; i++) { await send("touchMove", y - i * 12); await p.waitForTimeout(16); } await send("touchEnd"); await p.waitForTimeout(1200);
+    ok("a finger that scrolls over a ball does not tap it", await p.evaluate(() => scrollY > 50) && (await red()).every((a) => a.red === 0));
+  },
+  ...[{}, phone].flatMap((o) => ["#top", "#contact"].map((place) => async () => {
+    const p = await (await b.newContext({ viewport: { width: 1366, height: 629 }, ...o })).newPage();
+    await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : get.call(this, t, ...a); }; });
+    await p.goto(url + place); await p.waitForFunction(() => !document.documentElement.dataset.loading); if (place === "#contact") await p.evaluate(() => scrollTo({ top: 1e7, behavior: "instant" })); await p.waitForTimeout(1200);
+    const from = places[`${place === "#top" ? "hero" : "contact"}-${o.isMobile ? "tall" : "wide"}`], box = await p.$eval(`${place} .still`, (e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
+    const k = Math.max(box.w / from.w, box.h / from.h), [x, y] = from.at[3].slice(0, 2).map((v, i) => (i ? box.bottom - (from.h - v) * k : box.right - (from.w - v) * k));
+    if (o.hasTouch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); const hit = !!await p.$(".still-ball");
+    await p.waitForTimeout(900); ok(`${place} picture of a ball answers a ${o.hasTouch ? "finger" : "mouse"} without WebGL`, hit && !await p.$(".still-ball"));
+  })),
+  // Whatever is missing, the camera flies in: the opening screen grows, and the loader never just fades.
+  ...["nothing", "WebGL", "ring.webp", "iris.avif", "both pictures", "WebGL halfway"].map((what) => async () => {
+    const p = await (await b.newContext({ viewport: { width: 1366, height: 629 } })).newPage(), wrong = []; p.on("pageerror", (e) => /WebGL/.test(e.message) || wrong.push(e.message));
+    await p.route(/loader\/(ring|iris)/, (r) => r.request().url().includes(what) || what === "both pictures" ? r.abort() : r.continue());
+    await p.addInitScript((what) => {
+      window.Z = []; const get = HTMLCanvasElement.prototype.getContext, all = [];
+      HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (what === "WebGL" && /webgl/.test(type)) return null; const g = get.call(this, type, ...a); if (/webgl/.test(type) && this.closest(".loader")) all.push(g); return g; };
+      const f = () => { const l = document.querySelector(".loader"), h = document.querySelector(".hero h1"); if (l && document.documentElement.dataset.loading === "open") { Z.push([+(h.style.transform.match(/[\d.]+/)?.[0] ?? 1), +getComputedStyle(l).opacity]); if (what === "WebGL halfway" && Z.length === 5) all[0].getExtension("WEBGL_lose_context").loseContext(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+    }, what);
+    await p.goto(url); await p.waitForFunction(() => window.Z.length && !document.documentElement.dataset.loading, null, { timeout: 15000 });
+    const z = await p.evaluate(() => Z), sizes = z.map((x) => x[0]);
+    ok(`loader zooms with ${what === "nothing" ? "everything there" : what + " missing"}`, !wrong.length && z.length > 20 && Math.min(...sizes) < .7 && sizes.at(-1) > .95 && sizes.every((s, i) => !i || s >= sizes[i - 1] - .001) && z.every((x) => x[1] === 1), [z.length + " frames", sizes[0], sizes.at(-1), ...wrong].join());
+  }),
   async () => {
     const c = await b.newContext(), p = await c.newPage(); await p.route(/index-.*\.js/, (r) => r.abort()); await p.goto(url); await p.waitForTimeout(8000);
     ok("page and bar appear even if the script never loads", await p.evaluate(() => getComputedStyle(document.querySelector(".loader")).visibility === "hidden" && getComputedStyle(document.querySelector(".top")).visibility === "visible"));

@@ -15,11 +15,16 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
 .top .resume { justify-content: center; padding: 0 1.25rem; border-radius: 99px; background: var(--fg); color: var(--bg); box-shadow: inset 0 0 0 1.5px var(--fg); transition: background .3s var(--ease), color .3s var(--ease); }
 .top .resume:hover { background: transparent; color: var(--fg); }
 
-/* A sphere lit from one side. The light goes round it when the theme changes. */
+/* A sun in the light theme, a moon in the dark one. Drawn as lines, so it is sharp on every screen. */
 .top .switch { justify-content: center; width: 2.75rem; }
-.switch span { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: radial-gradient(circle at 12% 34%, #fff 0, #dfe2e6 34%, #858a92 54%, #1b1c1f 70%); box-shadow: 0 0 0 1.5px var(--fg); transition: rotate .8s var(--ease), scale .3s var(--ease); }
-.switch:hover span { scale: 1.12; }
-.switch[aria-checked="true"] span { rotate: 180deg; }
+.switch svg { width: 1.5rem; height: 1.5rem; overflow: visible; fill: currentColor; transition: scale .3s var(--ease); }
+.switch :is(.disc, .bite, .rays) { transform-origin: 12px 12px; transition: transform .6s var(--ease), opacity .3s; }
+.switch .disc { transform: scale(.56); }
+.switch .bite { fill: #000; transform: translate(14px, -14px); }
+.switch .rays { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.switch[aria-checked="true"] .disc, .switch[aria-checked="true"] .bite { transform: none; }
+.switch[aria-checked="true"] .rays { transform: rotate(-60deg) scale(.4); opacity: 0; }
+.switch:hover svg { scale: 1.12; }
 
 /* The rolling sphere: the light stays still while the seam turns with the distance covered. */
 .marker, .roller { position: absolute; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; background: var(--steel); }
@@ -172,7 +177,7 @@ html:not([data-scene]) .orb, [data-static] .orb { visibility: hidden; }
   .contact .email a { font-size: 7.3vw; }  /* the address must fit one line */
 }
 @media (prefers-reduced-motion: reduce) {
-  .marker, .panel, .top a, .switch span { transition: none !important; }
+  .marker, .panel, .top a, .switch :is(svg, .disc, .bite, .rays) { transition: none !important; }
   .contact .reach a:hover { animation: none; }
 }
 
