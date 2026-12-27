@@ -1,0 +1,40 @@
+/* The projects as one sideways run. The class is only set where every project fits the screen (src/sideways.ts). */
+.run { position: relative; }
+.run section:focus { outline: none; }
+.stop { display: none; }
+@media screen {
+  .sideways { height: calc(100vh * (1 + var(--length))); height: calc(100svh * (1 + var(--length))); }
+  .sideways .stop { display: block; position: absolute; top: calc(100vh * var(--stop)); top: calc(100svh * var(--stop)); height: 1px; width: 1px; scroll-margin-top: -5rem; }
+  .sideways .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+  .sideways .rail { display: flex; width: max-content; height: 100%; will-change: transform; }
+  .sideways .rail > section { flex: none; height: 100%; min-height: 0; }
+  .sideways .prooffit { width: 100vw; }
+  /* Narrower than the screen, so the first sphere of GuardNet shows beside it. */
+  .sideways .reader { width: 90vw; }
+  .sideways .reader .hold { position: relative; height: 100%; min-height: 0; }
+  .sideways .reader .hold > .shot { right: 0; border-radius: 1rem 1rem 0 0; }
+
+  /* GuardNet and Fraud share the last screen. */
+  .sideways :is(.guardnet, .fraud) { width: 50vw; align-content: start; padding-block: calc(var(--bar) + 1.2rem) 1.25rem; }
+  .sideways .guardnet { padding-right: calc(var(--gap) * 1.5); }
+  .sideways .fraud { padding-left: calc(var(--gap) * 1.5); }
+  .sideways :is(.guardnet, .fraud) > * { grid-column: 1 / -1; grid-row: auto; }
+  .sideways .guardnet { align-content: space-between; }
+  .fitting #payments { display: none; }
+  .fitting .rare { position: static; }
+  .sideways .guardnet h2 { grid-row: 1; }
+  .sideways .frames { height: 17vh; margin-block: 1rem; }
+  .sideways .guardnet .how { margin-top: 1rem; }
+  .sideways .guardnet .how .lead { max-width: none; }
+  .sideways .guardnet .authors { margin-top: .4rem; }
+  .sideways .guardnet .actions { margin-top: 1rem; }
+  .sideways .fraud .field { margin: 1rem 0 .75rem; }
+  .sideways .fraud .method { margin-top: .5rem; }
+  .sideways .fraud .actions { justify-self: start; margin-top: 1rem; }
+}
+@media screen and (min-width: 1200px) {
+  .sideways .fraud h2 { grid-area: 1 / 1 / auto / 7; white-space: nowrap; }
+  .sideways .fraud .actions { grid-area: 1 / 7 / auto / -1; justify-self: end; margin-top: 0; }
+  .sideways .fraud .actions .button { white-space: nowrap; }
+}
+@media print { .rail { transform: none !important; } }

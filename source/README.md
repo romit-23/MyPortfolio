@@ -2,7 +2,7 @@
 
 Light and dark themes: the system setting first, then the visitor's choice.
 
-Fifteen identical spheres; five are broken. Scrolling rolls them through a gate that finds the five. That is AgentGate's published result.
+Fifteen identical steel spheres; five are broken. Scrolling rolls them through a gate that finds the five. That is AgentGate's published result.
 
 - `npm install`, `npm run dev`, `npm run build` (output in `dist/`).
 - One file per section in `sections/`, styles in `src/styles/`, 3D in `src/scene/`.

@@ -2,7 +2,7 @@
 import { chromium, firefox, webkit, devices } from "playwright-core";
 import { mkdirSync } from "node:fs";
 const [url, out, engine] = process.argv.slice(2); mkdirSync(out, { recursive: true });
-const b = await { chromium, firefox, webkit }[engine].launch(engine === "chromium" ? { executablePath: "/usr/bin/google-chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] } : {});
+const b = await { chromium, firefox, webkit }[engine].launch(engine === "chromium" ? { executablePath: "/usr/bin/google-chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] } : process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {});
 const names = { chromium: ["Galaxy S9+", "Pixel 7", "Pixel 7 landscape", "Galaxy Tab S4"], firefox: [], webkit: ["iPhone SE", "iPhone 14", "iPhone 14 Pro Max", "iPhone 14 landscape", "iPad Mini", "iPad Pro 11 landscape"] }[engine];
 const list = [...names.map((n) => [n, devices[n]]), ["laptop", { viewport: { width: 1366, height: 629 } }], ["desktop", { viewport: { width: 1920, height: 1000 } }], ...(engine === "firefox" ? [["narrow", { viewport: { width: 390, height: 844 } }]] : [])];
 const places = ["#top", "#why+0.3", "#agentgate", "#agentgate+1", "#blocked+0.1", "#shipped", "#experience", "#prooffit", "#reader", "#guardnet", "#fraud", "#contact"];

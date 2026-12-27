@@ -5,7 +5,6 @@
 
 /* Header. It has no background: main is clipped below it instead, so words never run
    under the links while the spheres on the canvas still show through. */
-.top, .jobs { --porcelain: radial-gradient(circle at 32% 26%, #fff 0, #e4e2dd 34%, #96938e 68%, #55534f 100%); }
 .top { position: fixed; z-index: 10; inset: 0 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; height: var(--bar); padding: 0 var(--edge); font: 500 var(--body)/1.2 var(--sans); letter-spacing: -.015em; color: var(--fg); pointer-events: none; }
 .top a, .top button { display: inline-flex; align-items: center; justify-self: start; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; pointer-events: auto; }
 .top button { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
@@ -18,12 +17,12 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
 
 /* A sphere lit from one side. The light goes round it when the theme changes. */
 .top .switch { justify-content: center; width: 2.75rem; }
-.switch span { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: radial-gradient(circle at 12% 34%, #fff 0, #eceae6 38%, #8b8883 56%, #1b1c1f 70%); box-shadow: 0 0 0 1.5px var(--fg); transition: rotate .8s var(--ease), scale .3s var(--ease); }
+.switch span { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: radial-gradient(circle at 12% 34%, #fff 0, #dfe2e6 34%, #858a92 54%, #1b1c1f 70%); box-shadow: 0 0 0 1.5px var(--fg); transition: rotate .8s var(--ease), scale .3s var(--ease); }
 .switch:hover span { scale: 1.12; }
 .switch[aria-checked="true"] span { rotate: 180deg; }
 
 /* The rolling sphere: the light stays still while the seam turns with the distance covered. */
-.marker, .roller { position: absolute; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; background: var(--porcelain); }
+.marker, .roller { position: absolute; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; background: var(--steel); }
 .marker span, .roller span { position: absolute; inset: 0; }
 .marker span::before, .roller span::before { content: ""; position: absolute; left: 9px; top: -5px; width: 26px; height: 26px; border: 1.5px solid #2a2b2f; border-radius: 50%; }
 .marker { display: none; }
@@ -44,7 +43,7 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
   .panel:has(a:hover) a:not(:hover) { color: color-mix(in srgb, var(--bg) 58%, var(--fg)); }
   .work-button[aria-expanded="true"] ~ .panel, html:not(.js) .work:is(:hover, :focus-within) .panel { visibility: visible; clip-path: inset(0); }
 }
-.panel a[aria-current]::after, .place[aria-current]::after { content: ""; width: .28em; height: .28em; margin-left: .28em; border-radius: 50%; background: var(--porcelain); }
+.panel a[aria-current]::after, .place[aria-current]::after { content: ""; width: .28em; height: .28em; margin-left: .28em; border-radius: 50%; background: var(--steel); }
 @media (min-width: 760px) { .place[aria-current]::after { display: none; } }
 
 @media (max-width: 759px) {

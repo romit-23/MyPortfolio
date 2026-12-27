@@ -19,8 +19,10 @@
   --small: .9375rem;
   --sans: "Rethink Sans Variable", "Helvetica Neue", Arial, sans-serif;  /* says: headings, names, numbers, controls */
   --serif: "Newsreader Variable", Georgia, serif;                        /* tells: sentences */
-  --ball-plain: radial-gradient(circle at 32% 26%, #fff 0, #efebe3 40%, #c2bbae 74%, #a49b8c 100%);
-  --ball-red: radial-gradient(circle at 32% 26%, #ff9a7d 0, var(--signal) 42%, #a92a0f 82%, #7d1c08 100%);
+  /* Polished steel at small sizes: one window, a dark horizon, light from the floor. */
+  --steel: radial-gradient(circle at 33% 25%, #fff 0 7%, #fff0 24%), radial-gradient(circle at 42% 30%, #dfe2e6 0, #aeb2b9 34%, #5d6168 62%, #33363b 76%, #8b9098 92%, #b4b8bf 100%);
+  --ball-plain: var(--steel);
+  --ball-red: radial-gradient(circle at 33% 25%, #ffd9cd 0 6%, #ffd9cd00 24%), radial-gradient(circle at 42% 30%, #ff7450 0, var(--signal) 42%, #9c230b 72%, #d9431f 94%, #ef6a48 100%);
   --ease: cubic-bezier(.22,.8,.2,1);
 }
 @media (max-aspect-ratio: 95/100) { :root { --giant: 17.8vw; --display: 11.4vw; } }
@@ -29,9 +31,13 @@
 :root[data-theme="dark"] { --g-light: #17181b; --g-light-fg: #f4f1eb; --g-light-mute: #a5a29b; --signal-text: #ff6f4d; color-scheme: dark; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --g-light: #17181b; --g-light-fg: #f4f1eb; --g-light-mute: #a5a29b; --signal-text: #ff6f4d; color-scheme: dark; } }
 body, [data-ground="light"] { --bg: var(--g-light); --fg: var(--g-light-fg); --mute: var(--g-light-mute); }
-body[data-ground="signal"], html:not(.js) [data-ground="signal"] { --bg: #e8401c; --fg: #160501; --mute: #160501; }
-body[data-ground="ink"], html:not(.js) [data-ground="ink"] { --bg: var(--g-ink); --fg: var(--g-ink-fg); --mute: var(--g-ink-mute); }
-body[data-ground="paper"], html:not(.js) [data-ground="paper"] { --bg: var(--g-paper); --fg: var(--g-paper-fg); --mute: var(--g-paper-mute); }
+body[data-ground="signal"], html:not(.js) [data-ground="signal"] { --bg: #e8401c; }
+body[data-words="signal"], html:not(.js) [data-ground="signal"] { --fg: #160501; --mute: #160501; }
+body[data-ground="ink"], html:not(.js) [data-ground="ink"] { --bg: var(--g-ink); }
+body[data-words="ink"], html:not(.js) [data-ground="ink"] { --fg: var(--g-ink-fg); --mute: var(--g-ink-mute); }
+body[data-ground="paper"], html:not(.js) [data-ground="paper"] { --bg: var(--g-paper); }
+body[data-words="paper"], html:not(.js) [data-ground="paper"] { --fg: var(--g-paper-fg); --mute: var(--g-paper-mute); }
+/* Only the ground itself fades. Fading the variables would restyle the whole page on every frame. */
 /* With script, one ground belongs to the whole page and every section inherits it. */
 html.js main [data-ground] { --bg: inherit; --fg: inherit; --mute: inherit; }
 html:not(.js) section { background: var(--bg); color: var(--fg); }
@@ -39,7 +45,7 @@ html:not(.js) section { background: var(--bg); color: var(--fg); }
 *, *::before, *::after { box-sizing: border-box; }
 /* Past a laptop screen, or zoomed out, everything grows with the window, so no gaps open between small words. */
 html { font-size: max(100%, min(1.08vw, 2.3vh)); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--body)/1.45 var(--serif); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; transition: --bg .7s var(--ease), --fg .7s var(--ease), --mute .7s var(--ease); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 var(--body)/1.45 var(--serif); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; transition: background-color .5s var(--ease); }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, dt, dd, nav, .button, .link { font-family: var(--sans); }

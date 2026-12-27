@@ -1,3 +1,5 @@
+import { run } from "./sideways";
+
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 export function initProjects() {
@@ -24,7 +26,7 @@ function initVerdicts() {
 
 /** The false words are marked one after another as the card arrives, and cleared on the way back. */
 function initClaim() {
-  const claim = document.querySelector<HTMLElement>(".prooffit .claim"), stop = document.querySelector<HTMLElement>("#prooffit");
+  const claim = document.querySelector<HTMLElement>(".prooffit .claim"), stop = document.querySelector<HTMLElement>(".prooffit");
   if (!claim || !stop || still.matches) return;
   claim.classList.add("unread");
   // One dot for each tested line, taken from the result itself.
@@ -49,7 +51,7 @@ const LOOK = [[398, 435], [1338, 182], [1450, 100]], ZOOM = 2.1;
 
 /** While the screen is held, a magnifier rolls over the real screen and stops at three places. */
 function initLook() {
-  const section = document.querySelector<HTMLElement>("#reader"), shot = section?.querySelector<HTMLElement>(".shot"), lens = shot?.querySelector<HTMLElement>(".lens");
+  const section = document.querySelector<HTMLElement>(".reader"), shot = section?.querySelector<HTMLElement>(".shot"), lens = shot?.querySelector<HTMLElement>(".lens");
   const roomy = matchMedia("(min-width: 1000px) and (min-height: 520px)");
   if (!section || !shot || !lens || still.matches) return;
   const glass = lens.querySelector<HTMLElement>(".glass")!, img = glass.querySelector("img")!, says = lens.querySelectorAll("b");
@@ -67,7 +69,7 @@ function initLook() {
   };
   onScroll(() => {
     section.classList.toggle("tour", roomy.matches);
-    const p = -section.getBoundingClientRect().top / (section.offsetHeight - innerHeight);
+    const p = run.on ? (run.first < 1 ? run.first - 1 : run.look) : -section.getBoundingClientRect().top / (section.offsetHeight - innerHeight);
     // Firefox may never load a lazy picture that starts outside its frame.
     if (section.getBoundingClientRect().top < innerHeight * 2) img.loading = "eager";
     lens.classList.toggle("on", roomy.matches && p > -.2);
@@ -85,9 +87,9 @@ type Grid = { pitch: number; dot: number; cols: number; rows: number; w: number;
  * 7,692 has no useful rectangle (it is 12 x 641), so the field is a full rectangle with a smaller
  * full rectangle cut from its corner, and the words sit in the cut. All sizes are device pixels.
  */
-export function fitGrid(width: number, dpr: number, wordsW: number, wordsH: number): Grid {
+export function fitGrid(width: number, dpr: number, wordsW: number, wordsH: number, scale = 1): Grid {
   const css = width / dpr;
-  const target = Math.max(4.3, css / 190) * dpr;
+  const target = Math.max(4.3, css / 190) * dpr * scale;
   let best: Grid | undefined, bestCost = Infinity;
   for (let pitch = Math.max(3, Math.floor(target * .86)); pitch <= Math.ceil(target * 1.14); pitch++) {
     const dot = Math.max(1, Math.round(pitch * .64));
@@ -109,6 +111,7 @@ function initPayments() {
   const field = canvas?.parentElement, words = field?.querySelector<HTMLElement>(".rare");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !field || !words || !ctx) return;
+  const field0 = document.createElement("canvas");
   let grid: Grid, key = "", goal = still.matches ? 1 : 0, found = goal, last = 0, frame = 0;
 
   // Each dot is a small lit sphere.
@@ -133,27 +136,42 @@ function initPayments() {
       return (top + Math.round(y * (rows - 1 - top))) * cols + cx;
     }));
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const plain = sprite("#fff", "#6d6a64", dot);
+    ctx.globalAlpha = fade;
+    ctx.drawImage(field0, 0, 0);
+    ctx.globalAlpha = 1;
     // Red dots are a little larger, by whole pixels on each side, so they can be found.
     const grow = Math.max(1, Math.round(dot * .5)), fraud = sprite("#ff8a68", "#d9330f", dot + 2 * grow);
-    for (let r = 0; r < rows; r++) for (let c = r < h ? w : 0; c < cols; c++) {
-      const isRed = red.has(r * cols + c);
-      ctx.globalAlpha = isRed ? 1 : fade;
-      if (isRed) ctx.drawImage(fraud, c * pitch - grow, r * pitch - grow);
-      else ctx.drawImage(plain, c * pitch, r * pitch);
+    for (const i of red) {
+      const x = (i % cols) * pitch, y = Math.floor(i / cols) * pitch;
+      ctx.clearRect(x, y, dot, dot);
+      ctx.drawImage(fraud, x - grow, y - grow);
     }
+  };
+
+  // The plain dots never change, so all of them are drawn once and reused as one picture.
+  const drawField = () => {
+    const { pitch, dot, cols, rows, w, h } = grid, plain = sprite("#fff", "#676a70", dot), c2 = field0.getContext("2d")!;
+    field0.width = canvas.width; field0.height = canvas.height;
+    for (let r = 0; r < rows; r++) for (let c = r < h ? w : 0; c < cols; c++) c2.drawImage(plain, c * pitch, r * pitch);
   };
 
   const layout = () => {
     const dpr = devicePixelRatio || 1, box = field.getBoundingClientRect(), text = words.getBoundingClientRect();
-    const next = [box.width, text.width, text.height, dpr].join();
+    // Beside GuardNet the dots grow until they fill the height that is left.
+    const own = field.parentElement!, all = own.getBoundingClientRect(), after = Math.max(...[...own.children].map((e) => e.getBoundingClientRect().bottom));
+    const room = run.on ? all.bottom - parseFloat(getComputedStyle(own).paddingBottom) - after + box.height : 0;
+    const next = [box.width, text.width, text.height, dpr, Math.round(room)].join();
     if (next === key) return;
     key = next;
     const gap = Math.max(14, box.width * .026);
-    grid = fitGrid(Math.floor(box.width * dpr), dpr, (text.width + gap) * dpr, (text.height + gap) * dpr);
+    for (const scale of room ? [2, 1.8, 1.65, 1.5, 1.35, 1.2, 1.1, 1, .85] : [1]) {
+      grid = fitGrid(Math.floor(box.width * dpr), dpr, (text.width + gap) * dpr, (text.height + gap) * dpr, scale) ?? grid;
+      if (grid && (!room || grid.rows * grid.pitch / dpr <= room)) break;
+    }
     const { pitch, dot, cols, rows } = grid;
     canvas.width = cols * pitch - pitch + dot;
     canvas.height = rows * pitch - pitch + dot;
+    drawField();
     canvas.style.width = `${canvas.width / dpr}px`;
     canvas.style.height = `${canvas.height / dpr}px`;
     // Start on a whole device pixel, or every dot is smeared over two.
@@ -175,7 +193,7 @@ function initPayments() {
 
   document.fonts.ready.then(() => new ResizeObserver(() => requestAnimationFrame(layout)).observe(document.body));
   if (!still.matches) onScroll(() => {
-    const r = field.getBoundingClientRect(), next = r.top < innerHeight * .56 || r.bottom < innerHeight ? 1 : 0;
+    const r = field.getBoundingClientRect(), next = (r.top < innerHeight * .56 || r.bottom < innerHeight) && r.left < innerWidth * .8 ? 1 : 0;
     if (next !== goal) { goal = next; settle(); }
   });
 }

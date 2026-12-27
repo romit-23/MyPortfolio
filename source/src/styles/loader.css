@@ -1,17 +1,20 @@
-/* The loader: one porcelain sphere rolls in on black. When the page is ready the camera flies into it, and the opening is inside. */
+/* The loader: a steel ring turns to face you on black. When the page is ready its dark blades open, and the opening screen is inside. */
 .loader { display: none; }
 /* The animation called give-up hides it even if no script ever runs. */
-[data-loading] .loader { --r: 0px; position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; overflow: hidden; color: #f4f1eb; pointer-events: none; animation: give-up 0s 7s forwards; }
-.loader::before { content: ""; position: absolute; inset: 0; background: #060607; }
-[data-loading="open"] .loader::before { -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px)); mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px)); }
-.loader > * { position: relative; grid-area: 1 / 1; }
-.loader-ball { position: relative; width: clamp(6.5rem, 24vmin, 13rem); aspect-ratio: 1; border-radius: 50%; animation: loader-in 1.1s cubic-bezier(.2,.75,.25,1) both; }
-.loader-ball::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #fffefb 0, #f1eee8 22%, #cfcbc4 46%, #85817b 70%, #3a3836 88%, #1d1c1c 100%); }
-.loader-ball svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #2a2725; stroke-width: .9; stroke-linejoin: round; animation: loader-turn 1.1s cubic-bezier(.2,.75,.25,1) both; }
-.loader-name { margin-top: calc(clamp(6.5rem, 24vmin, 13rem) + 4.5rem); font: var(--heavy) var(--lead)/1.2 var(--sans); letter-spacing: -.035em; animation: loader-name .6s .45s both; transition: opacity .25s; }
+[data-loading] .loader { position: fixed; z-index: 50; inset: 0; display: block; overflow: hidden; color: #f4f1eb; pointer-events: none; animation: give-up 0s 7s forwards; }
+[data-loading="wait"] .loader, .loader.plain { background: #060607; }
+/* The size of the ring matches src/iris.ts, which takes over from this picture. */
+/* The picture is on pure black; "lighten" leaves only the ring. */
+.loader img { position: absolute; top: 50%; left: 50%; width: 82.9vmin; height: 82.9vmin; translate: -50% -50%; }
+.loader img:not(.early) { mix-blend-mode: lighten; }
+/* Pictures of the page, painted early and unseen (src/loader.ts). */
+.loader .early { top: 0; left: 0; width: auto; height: auto; translate: none; opacity: .001; }
+[data-loading="open"] .loader .early { display: none; }
+.loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+[data-loading="open"] .loader:not(.plain) canvas, .loader.still canvas { visibility: visible; }
+[data-loading="open"] .loader:not(.plain) img { visibility: hidden; }
+.loader-name { position: absolute; top: calc(50% + 39.5vmin); left: 0; right: 0; text-align: center; font: var(--heavy) var(--lead)/1.2 var(--sans); letter-spacing: -.035em; animation: loader-name .6s .45s both; transition: opacity .2s; }
 [data-loading="open"] .loader-name { opacity: 0; animation: none; }
-@keyframes loader-in { from { transform: translateX(calc(-50vw - 100%)); } }
-@keyframes loader-turn { from { rotate: -400deg; } }
 @keyframes loader-name { from { opacity: 0; } }
 @keyframes give-up { to { visibility: hidden; } }
 @media print { .loader { display: none !important; } }

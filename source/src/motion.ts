@@ -109,7 +109,7 @@ export function initMotion() {
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     waiting = waiting.filter((el) => {
       const r = el.getBoundingClientRect();
-      if (!r.height || r.top > innerHeight * (atEnd ? 1 : 0.86)) return true;
+      if (!r.height || r.top > innerHeight * (atEnd ? 1 : 0.86) || r.left > innerWidth * 0.8) return true;
       if (r.bottom < 0) { el.dataset.wipe = "done"; return false; }
       if (playing || !ready) return true;
       playing = true;

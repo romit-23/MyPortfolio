@@ -88,7 +88,7 @@ export function createView(canvas: HTMLCanvasElement) {
       const c = camera.position;
       const far = [...list].sort((a, b) => b.p.distanceToSquared(c) - a.p.distanceToSquared(c));
       far.forEach((b, i) => {
-        spheres[i].set(b.p.x, b.p.y, b.p.z, 0);
+        spheres[i].set(b.p.x, b.p.y, b.p.z, b.red);
         aPos.setXYZ(i, b.p.x, b.p.y, b.p.z); aRed.setX(i, b.red); aQuat.setXYZW(i, b.q.x, b.q.y, b.q.z, b.q.w);
       });
       aPos.needsUpdate = aRed.needsUpdate = aQuat.needsUpdate = true;

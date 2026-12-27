@@ -32,12 +32,12 @@ function initBar(top: HTMLElement, main: HTMLElement) {
   // A link stays current until the section of the next link arrives.
   const links = [...top.querySelectorAll<HTMLAnchorElement>(".panel a, .place")];
   // Skills belongs with Experience, and the bar keeps the order of the page, not of the menu.
-  const targets = [...links.map((a) => ({ a, at: find(a.hash) })), { a: links.find((a) => a.hash === "#experience")!, at: find("#skills") }]
-    .sort((x, y) => x.at.compareDocumentPosition(y.at) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  const targets = [...links.map((a) => ({ a, to: a.hash })), { a: links.find((a) => a.hash === "#experience")!, to: "#skills" }]
+    .sort((x, y) => find(x.to).compareDocumentPosition(find(y.to)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   let shown: HTMLAnchorElement | undefined;
   const update = () => {
     main.style.setProperty("--scrolled", `${Math.max(0, scrollY)}px`);
-    const link = targets.filter((t) => t.at.getBoundingClientRect().top < innerHeight / 2).at(-1)?.a;
+    const link = targets.filter((t) => find(t.to).getBoundingClientRect().top < innerHeight / 2).at(-1)?.a;
     if (link === shown) return;
     shown = link;
     current = !link ? name : link.closest(".panel") ? work : link;

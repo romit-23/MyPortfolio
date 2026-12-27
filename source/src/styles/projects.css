@@ -42,16 +42,16 @@
 .crop.margin { display: none; }
 .plate { position: absolute; top: 0; left: 0; display: block; width: calc(1600 / var(--sw) * 100%); transform: translate(calc(var(--x) / -1600 * 100%), calc(var(--y) / -1000 * 100%)); }
 .plate img { display: block; width: 100%; height: auto; }
-/* The magnifier: a porcelain ring over the sharp screen, with a label the small sphere rolls along with. */
-.lens { --porcelain: radial-gradient(circle at 32% 26%, #fff 0, #e4e2dd 34%, #96938e 68%, #55534f 100%); display: none; position: absolute; top: 0; left: 0; width: 34vw; opacity: 0; transition: transform 1s cubic-bezier(.6,0,.15,1), opacity .3s; pointer-events: none; }
+/* The magnifier: a steel ring over the sharp screen, with a label the small sphere rolls along with. */
+.lens { display: none; position: absolute; top: 0; left: 0; width: 34vw; opacity: 0; transition: transform 1s cubic-bezier(.6,0,.15,1), opacity .3s; pointer-events: none; }
 .lens.on { opacity: 1; }
-.lens .glass { position: relative; display: block; height: 8.25rem; border: .55rem solid #dedcd7; border-radius: 99rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #0003, 0 .8rem 2rem #0005; scale: .5; transition: scale .6s var(--ease); }
+.lens .glass { position: relative; display: block; height: 8.25rem; border: .55rem solid #b9bdc4; border-radius: 99rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #0003, 0 .8rem 2rem #0005; scale: .5; transition: scale .6s var(--ease); }
 .lens.on .glass { scale: 1; }
 .lens img { position: absolute; top: 0; left: 0; max-width: none; height: auto; transition: transform 1s cubic-bezier(.6,0,.15,1); }
 .lens .says { position: relative; display: grid; align-items: center; width: fit-content; min-height: 2.6rem; margin: .5rem auto 0; padding: 0 1.2rem 0 2.5rem; border-radius: 99px; background: #131417; color: #eff0f2; font-weight: var(--heavy); letter-spacing: -.02em; }
 .lens b { grid-area: 1 / 1; font-weight: inherit; white-space: nowrap; opacity: 0; transition: opacity .25s; }
 .lens b.on { opacity: 1; transition-delay: .55s; }
-.lens .ball { position: absolute; left: .8rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; overflow: hidden; background: var(--porcelain); }
+.lens .ball { position: absolute; left: .8rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; overflow: hidden; background: var(--steel); }
 .lens .ball span { position: absolute; inset: 0; rotate: var(--turn, 0rad); transition: rotate 1s cubic-bezier(.6,0,.15,1); }
 .lens .ball span::before { content: ""; position: absolute; left: 55%; top: -30%; width: 160%; height: 160%; border: 1.5px solid #2a2b2f; border-radius: 50%; }
 .reader.tour .lens { display: block; }

@@ -49,6 +49,40 @@ vec3 light(vec3 p, vec3 n, vec3 v, vec3 albedo, float gloss, int self) {
   float rim = pow(1. - max(dot(n, v), 0.), 4.) * open * near;
   return c + gloss * (spec * mix(.10, .07, uInk) + rim * mix(.07, .006, uInk));
 }
+// What polished steel sees: a window of light, a darker horizon, the floor and the other balls (uS.w says if one is red).
+vec3 room(vec3 d) {
+  float dark = max(uDusk, uInk);
+  vec3 c = mix(mix(vec3(.40, .415, .45), vec3(.93, .94, .955), smoothstep(-.1, .8, d.y)), mix(vec3(.050, .052, .060), vec3(.150, .156, .175), smoothstep(-.1, .8, d.y)), dark);
+  vec3 x = normalize(cross(vec3(0., 1., 0.), L)), y = cross(L, x);
+  float f = dot(d, L);
+  if (f > 0.) { vec2 q = abs(vec2(dot(d, x), dot(d, y)) / f); c += smoothstep(.56, .40, q.x) * smoothstep(.64, .46, q.y) * mix(1., 1.9, dark); }
+  return max(c + smoothstep(.16, .06, abs(d.x - .84)) * smoothstep(-.1, .25, d.y) * mix(-.42, .5, dark), 0.);
+}
+vec3 seen(vec3 p, vec3 d, int self) {
+  float near = 1e3; int hit = -1;
+  for (int i = 0; i < ${COUNT}; i++) {
+    if (i >= uN) break;
+    if (i == self) continue;
+    vec3 o = p - uS[i].xyz;
+    float b = dot(o, d), h = b * b - dot(o, o) + 1.;
+    if (h > 0. && b < 0.) { float t = -b - sqrt(h); if (t > 0. && t < near) { near = t; hit = i; } }
+  }
+  if (hit >= 0) {
+    vec3 n = p + d * near - uS[hit].xyz;
+    return room(reflect(d, n)) * mix(vec3(.62, .63, .66), vec3(.95, .12, .045), clamp(uS[hit].w, 0., 1.));
+  }
+  if (d.y > -.002) return room(d);
+  vec3 q = p - d * (p.y / d.y);
+  float open = openness(q, vec3(0., 1., 0.), -1), key = keyShadow(q, -1);
+  vec3 ground = mix(vec3(.80, .81, .83) * (.35 + .35 * key + .30 * open) * open, mix(vec3(.066, .069, .078), vec3(.012), uInk) * open * (.4 + .6 * key), max(uDusk, uInk));
+  return mix(ground, room(d), smoothstep(14., 45., length(q - p)));
+}
+vec3 steel(vec3 p, vec3 n, vec3 v, vec3 tint, float brush, int self) {
+  vec3 r = reflect(-v, n), t = normalize(cross(n, vec3(.3, 1., .2)));
+  vec3 c = seen(p, r, self) * .6 + room(normalize(r + t * .09)) * .2 + room(normalize(r - t * .09)) * .2;
+  float edge = pow(1. - max(dot(n, v), 0.), 5.);
+  return c * mix(tint, vec3(1.), edge * .7) * brush * mix(.72, 1., openness(p, n, self));
+}
 vec3 encode(vec3 c) { return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
 // Under one 8-bit step: it only stops the soft shadows from banding.
 float dither(vec2 p) { return (fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))) - .5) / 255.; }
@@ -139,19 +173,9 @@ out vec4 o;
 vec3 spin(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 float tri(float x) { return abs(fract(x) - .5) * 4. - 1.; }
 
-// The missing piece, in the ball's own space with the damage around +Z.
-float cutter(vec3 p) {
-  float a = atan(p.y, p.x) / 6.28318, r = length(p.xy);
-  float facet = r * r * (.15 * tri(a * 3. + .13) + .05 * tri(a * 4. + .62));
-  float ripple = .0009 * sin(length(p.xy - vec2(.30, .34)) * 46.);
-  float bowl = length(p - vec3(.03, .02, 2.05)) - 1.25;
-  float flake = length(p - vec3(-.62, -.52, 1.86)) - 1.20;
-  return min(bowl, flake) + facet + ripple + (1. - min(vRed, 1.)) * .34;
-}
-vec3 cutterNormal(vec3 p) {
-  vec2 e = vec2(.004, 0.);
-  return normalize(vec3(cutter(p + e.xyy) - cutter(p - e.xyy), cutter(p + e.yxy) - cutter(p - e.yxy), cutter(p + e.yyx) - cutter(p - e.yyx)));
-}
+// Two dents, in the ball's own space with the damage around +Z.
+const vec4 DENT[2] = vec4[2](vec4(-.22, .26, 1.40, .72), vec4(.50, -.36, 1.26, .55));
+float dent(vec3 p, int k) { return length(p - DENT[k].xyz * (1. + (1. - min(vRed, 1.)) * .3)) - DENT[k].w; }
 float crack(vec3 p, float px) {
   float th = acos(clamp(p.z, -1., 1.)), ph = atan(p.y, p.x), hit = 0.;
   for (int k = 0; k < 3; k++) {
@@ -171,31 +195,36 @@ vec4 trace(vec3 rd, float px) {
   float cover = clamp((1. - h) / px + .5, 0., 1.);
   if (cover <= 0.) return vec4(0.);
   vec3 hit = oc + rd * (-b - sqrt(max(1. - h * h, 0.)));
-  vec3 n = normalize(hit), albedo = vec3(.865, .855, .835);
-  float gloss = 1.;
+  vec3 n = normalize(hit), tint = vec3(.80, .81, .835), body = vec3(0.);
+  vec4 qi = vec4(-vQ.xyz, vQ.w);
+  vec3 p = spin(qi, hit);
+  // Faint turning marks, so a rolling ball can be seen to roll. They fade out before they are finer than a pixel.
+  float lines = sin(p.y * 74.) * .5 + sin(p.y * 171. + 1.3) * .5;
+  float brush = 1. + .028 * lines * clamp(1.6 - px * 90., 0., 1.);
   if (vRed > 0.) {
-    vec4 qi = vec4(-vQ.xyz, vQ.w);
-    vec3 p = spin(qi, hit), r = spin(qi, rd);
+    vec3 r = spin(qi, rd);
     float wipe = smoothstep(-.25, .25, min(vRed, 1.) * 3.7 - .3 - acos(clamp(p.z, -1., 1.)));
-    albedo = mix(albedo, vec3(.80, .048, .012), wipe);
-    float d = cutter(p);
-    if (d < 0.) {
-      float t = .001;
-      for (int i = 0; i < 20; i++) { d = -cutter(p + r * t); if (d < .001) break; t += d * .9; }
-      p += r * t;
-      if (dot(p, p) > 1.002) return vec4(0.);
-      hit += rd * t;
-      n = spin(vQ, -cutterNormal(p));
-      albedo = vec3(.90, .875, .84) * mix(1., .66, smoothstep(0., .22, 1. - length(p)));
-      gloss = .15;
-    } else {
-      float c = crack(normalize(p), px);
-      gloss *= 1. - c;
-      albedo = mix(albedo, vec3(.92, .80, .74), (1. - smoothstep(.0, .010 + px, d)) * .75 * clamp(2. - vRed, 0., 1.));
-      albedo = mix(albedo, vec3(.07, .006, .004), c * .92);
+    tint = mix(tint, vec3(1., .125, .045), wipe);
+    body = vec3(.42, .026, .007) * wipe;
+    float c = crack(normalize(p), px);
+    // A dent is the far side of a round hollow, so its reflections turn upside down.
+    for (int pass = 0; pass < 2; pass++) for (int k = 0; k < 2; k++) {
+      float d = dent(p, k);
+      if (d >= -.0005) continue;
+      vec3 m = DENT[k].xyz * (1. + (1. - min(vRed, 1.)) * .3), o = p - m;
+      float b2 = dot(o, r), t = -b2 + sqrt(max(b2 * b2 - dot(o, o) + DENT[k].w * DENT[k].w, 0.));
+      vec3 q = p + r * t;
+      if (dot(q, q) > 1.0) continue;
+      p = q; hit += rd * t;
+      n = normalize(mix(n, spin(vQ, (m - q) / DENT[k].w), smoothstep(0., .05, 1. - length(q))));
+      c = 0.;
     }
+    tint *= 1. - .93 * c; body *= 1. - .93 * c;
   }
-  return vec4(light(hit + vC, n, -rd, albedo, gloss, vI), 1.) * cover;
+  vec3 w = hit + vC;
+  vec3 col = steel(w, n, -rd, tint, brush, vI);
+  if (vRed > 0.) col += light(w, n, -rd, body, 0., vI);
+  return vec4(col, 1.) * cover;
 }
 
 void main() {
@@ -227,5 +256,5 @@ export const archFrag = common + /* glsl */ `
 in vec3 vWorld, vN;
 out vec4 o;
 void main() {
-  o = vec4(encode(light(vWorld, normalize(vN), normalize(uCam - vWorld), vec3(.865, .855, .835), 1., -1)), 1.);
+  o = vec4(encode(light(vWorld, normalize(vN), normalize(uCam - vWorld), vec3(.42, .43, .45), 1., -1) + room(reflect(normalize(vWorld - uCam), normalize(vN))) * .34), 1.);
 }`;

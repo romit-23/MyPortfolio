@@ -3,6 +3,7 @@ import { createView, type Ball } from "./render";
 import { BROKEN, RUN, TOTAL, clamp, clock, layout, onLane, ramp, roll, type Layout } from "./poses";
 import { onTheme, theme } from "../theme";
 import { opened, waiting } from "../loader";
+import { run } from "../sideways";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const TEN = Array.from({ length: TOTAL }, (_, i) => i).filter((i) => !BROKEN.includes(i));
@@ -11,7 +12,8 @@ const ALL = Array.from({ length: TOTAL }, (_, i) => i);
 export function initScene() {
   const canvas = $<HTMLCanvasElement>("#scene");
   const hero = $("#top"), why = $("#why"), gate = $("#agentgate"), copy = $(".gate-copy"), links = $(".gate-stage .actions"), stage = $(".gate-end"), blocked = $("#blocked"), contact = $("#contact");
-  const dot = $(".interval .dot"), frames = $(".frames"), roller = $(".roller"), orb = $(".orb");
+  const dot = $(".interval .dot"), frames = $(".frames"), roller = $(".roller"), orb = $(".orb"), reader = $(".reader"), stackText = document.createRange();
+  stackText.selectNodeContents(reader.querySelector(".stack")!);
   document.documentElement.dataset.scene = "";
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const words = splitWords(why.querySelector("p")!);
@@ -66,7 +68,7 @@ export function initScene() {
     const leave = 0.6 * H, arrive = 0.64 * H, whyFrom = whyTop - heroTop - leave, whyTo = arrive - (gateTop - whyTop);
     if (!quiet) light(words, (0.35 * H - whyTop) / (0.35 * H + 0.7 * hold));
 
-    const next = -heroTop < (quiet ? H : leave) ? "hero" : !quiet && gateTop > arrive ? "why" : gateTop < H * 1.2 && blockedTop > -0.25 * H ? "gate" : end.top < 0.52 * H ? "contact" : inView(dot) ? "dot" : inView(frames) ? "frames" : inView(orb) ? "rest" : inView(roller) ? "trail" : "";
+    const next = -heroTop < (quiet ? H : leave) ? "hero" : !quiet && gateTop > arrive ? "why" : gateTop < H * 1.2 && blockedTop > -0.25 * H ? "gate" : end.top < 0.52 * H ? "contact" : inView(dot) ? "dot" : inView(frames) ? "frames" : inView(orb) ? "rest" : inView(roller) ? "trail" : run.on && run.t > 0 && run.first < 1 ? "seam" : "";
     const target = next === "hero" ? -heroTop / H
       : next === "why" ? (whyFrom - whyTop) / (whyFrom - whyTo)
       : next === "gate" ? -gateTop / H
@@ -80,7 +82,8 @@ export function initScene() {
     if (Math.abs(target - p) < 0.0004) p = target;
     let moving = p !== target;
 
-    const night = theme() === "dark" ? 1 : 0;
+    // Paper is light in both themes, and the steel on it is lit to match.
+    const night = theme() === "dark" && document.body.dataset.ground !== "paper" ? 1 : 0;
     dusk = quiet || Math.abs(night - dusk) < 0.004 ? night : dusk + (night - dusk) * (1 - Math.exp(-dt * 5.5));
     if (dusk !== night) moving = true;
 
@@ -149,6 +152,7 @@ export function initScene() {
         live.push({ id, ball });
       }
     } else if (act) moving = stand(end.top) || moving;
+    else lamp = 0;
 
     blocked.classList.toggle("shown", quiet || flat || blockedTop < 0);
     if (flat !== flooded) { flooded = flat; document.body.toggleAttribute("data-flood", flat); canvas.style.background = flat ? "#e8401c" : ""; }
@@ -160,11 +164,11 @@ export function initScene() {
     return moving && act !== "";
   }
 
-  const inView = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > -40 && r.top < H + 40; };
+  const inView = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > -40 && r.top < H + 40 && r.right > -40 && r.left < W + 40; };
   const middle = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
 
   /** After the gate a sphere stands wherever the page leaves a place for it. Returns true while that place is moving. */
-  let stood = 0;
+  let stood = 0, inked = 0;
   function stand(endTop: number) {
     const quiet = still.matches;
     shift = 0; ink = 0; lamp = 0.26;
@@ -175,16 +179,28 @@ export function initScene() {
       view.frame(radius, 0);
       const line = dot.parentElement!.getBoundingClientRect();
       put(BROKEN[2], at.x, at.y, 1, (at.x - line.left - line.width / 2) / radius);
+    } else if (act === "seam") {
+      // Half in view beside ProofFit, then it drops into the free lane under Research Reader's words and rolls along it, under the screen.
+      const over = stackText.getBoundingClientRect().bottom, under = reader.querySelector(".actions")!.getBoundingClientRect().top;
+      radius = Math.max(8, Math.min(0.1 * H, 0.07 * W, (under - over) * 0.4)); lamp = 0;
+      view.frame(radius, 0);
+      const x = W * (1 - 0.48 * run.first) + 1.6 * radius * (1 - ramp(0.02, 0.26, run.t));
+      at = { ...at, x, y: 0.47 * H + ((over + under) / 2 - 0.47 * H) * ramp(0, 0.12, run.first) };
+      put(TEN[0], x, at.y, 0, (x - W + run.x) / radius);
     } else if (act === "frames") {
       // One sphere rolls through a clip and leaves its earlier frames standing.
-      const box = frames.getBoundingClientRect(), n = 7, y = box.top + box.height / 2, tall = W < H;
+      const box = frames.getBoundingClientRect(), n = 7, y = box.top + box.height / 2, tall = W < H || run.on;
       radius = Math.min(box.height * 0.42, box.width * (tall ? 0.064 : 0.042));
       view.frame(radius, 0);
-      ink = 1; at = { ...at, x: 0, y };
-      const spot = (i: number) => box.left + radius + (box.width - 2 * radius) * (i / (n - 1)) ** (tall ? 1 : 1.12), go = quiet ? 1 : clamp((H * 0.92 - y) / (H * 0.5)) * (n - 1);
+      // In the run the first sphere already shows on Research Reader's paper.
+      const dark = document.body.dataset.ground === "ink" ? 1 : 0;
+      ink = !run.on || Math.abs(dark - inked) < 0.01 ? dark || +!run.on : inked + (dark - inked) * 0.12;
+      if (run.on) lamp *= ink;
+      inked = ink; at = { ...at, x: 0, y: y + ink };
+      const spot = (i: number) => box.left + radius + (box.width - 2 * radius) * (i / (n - 1)) ** (tall ? 1 : 1.12), go = quiet ? 1 : (run.on ? clamp(run.second * 1.08) : clamp((H * 0.92 - y) / (H * 0.5))) * (n - 1);
       const head = quiet ? n - 1 : go;
       for (let i = 0; i < Math.floor(head) + (head === n - 1 ? 1 : 0); i++) put(i, spot(i), y);
-      if (head < n - 1 && y < H) put(n, Math.max(spot(head), Math.floor(head) ? spot(Math.floor(head) - 1) + 2.1 * radius : 0), y);
+      if (head < n - 1 && y < H) { const x = Math.max(spot(head), Math.floor(head) ? spot(Math.floor(head) - 1) + 2.1 * radius : 0); put(n, x, y, 0, run.on ? (x - spot(0)) / radius : 0); }
     } else {
       // Small beside the open job; large beside Skills, where it rolls in from the edge and out again.
       const rest = act === "rest", away = !rest || quiet ? 0 : Math.max(1 - ramp(H * 1.02, H * 0.56, middle(orb).y), ramp(H * 0.7, H * 0.53, endTop));
