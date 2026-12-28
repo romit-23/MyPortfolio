@@ -8,13 +8,12 @@ const sets = [
   ["chrome, slow processor", chromium, gpu, [["Pixel 7", devices["Pixel 7"], 6]]],
   ["chrome, no graphics chip", chromium, ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"], [["laptop", laptop], ["Pixel 7", devices["Pixel 7"]]]],
   ["chrome, no WebGL", chromium, ["--disable-gpu", "--disable-software-rasterizer"], [["Pixel 7", devices["Pixel 7"]], ["laptop", laptop]]],
-  ["webkit", webkit, null, [...apple.map((n) => [n, devices[n]]), ["iPhone too old for AVIF", devices["iPhone SE"], 0, true]]],
+  ["webkit", webkit, null, [...apple.map((n) => [n, devices[n]])]],
 ];
 let bad = 0;
-const one = async (b, set, [name, o, cpu, old]) => {
+const one = async (b, set, [name, o, cpu]) => {
   const p = await (await b.newContext(o)).newPage();
   if (cpu) await (await p.context().newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: cpu });
-  if (old) await p.route(/iris\.avif/, (r) => r.fulfill({ body: "not a picture this browser knows", contentType: "image/avif" }));
   await p.addInitScript(() => { window.Z = []; const f = (now) => { const l = document.querySelector(".loader"), h = document.querySelector(".hero h1"); if (l && h && document.documentElement.dataset.loading === "open") Z.push([now, +(h.style.transform.match(/[\d.]+/)?.[0] ?? 1), +getComputedStyle(l).opacity, l.matches(".flat")]); else if (Z.length) window.END ??= now; requestAnimationFrame(f); }; requestAnimationFrame(f); });
   await p.goto(url); await p.waitForFunction(() => window.END, null, { timeout: 30000 }).catch(() => {});
   const { z, end } = await p.evaluate(() => ({ z: Z, end: window.END ?? 0 })), size = z.map((x) => x[1]), ms = Math.round(end - (z[0]?.[0] ?? 0));

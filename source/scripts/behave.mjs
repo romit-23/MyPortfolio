@@ -155,7 +155,7 @@ const checks = [
     await p.waitForTimeout(900); ok(`${place} picture of a ball answers a ${o.hasTouch ? "finger" : "mouse"} without WebGL`, hit && !await p.$(".still-ball"));
   })),
   // Whatever is missing, the camera flies in: the opening screen grows, and the loader never just fades.
-  ...["nothing", "WebGL", "ring.webp", "iris.avif", "both pictures", "WebGL halfway"].map((what) => async () => {
+  ...["nothing", "WebGL", "ring.webp", "iris.webp", "both pictures", "WebGL halfway"].map((what) => async () => {
     const p = await (await b.newContext({ viewport: { width: 1366, height: 629 } })).newPage(), wrong = []; p.on("pageerror", (e) => /WebGL/.test(e.message) || wrong.push(e.message));
     await p.route(/loader\/(ring|iris)/, (r) => r.request().url().includes(what) || what === "both pictures" ? r.abort() : r.continue());
     await p.addInitScript((what) => {
