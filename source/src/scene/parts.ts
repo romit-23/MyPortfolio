@@ -1,14 +1,14 @@
 /**
- * The parts of the teardown: 15 layers of a language model (attention, normalising sheet, feed-forward, and again), the ring, the word tiles and the beads.
+ * The parts of the teardown: 15 layers of a language model (attention, normalising sheet, feed-forward, and again), the ring, the word on top and the beads.
  * Everything is a rounded block or a ring, drawn in one call for each shape. Raw WebGL2, no library.
  * Use: set p, q, s (and hurt, flat ...) on the parts, give each `b = basis(q)`, then build(list), above(list) and the function solid(canvas) gave.
  */
 import { sharpness } from "../sharp";
+import { SAY } from "../say";
 export type Vec = number[];
 type Stud = { x: number; y: number; v: number; side: number; lost: boolean };
-type Tile = { word: number; x: number; y: number; w: number; z?: number };
 /** Anything that can be drawn. `by` moves the finished picture of it, in pixels right and down, without changing how it is seen. `hurt` from 1 to 2 turns it into the plain red of the page. */
-export type Part = { index: number; p: Vec; q: Vec; s: number; b?: Vec; by?: Vec; over?: Vec; cut?: Vec; hurt?: number; ring?: boolean; tiles?: Tile[]; th?: number; w?: number; at?: Vec[] };
+export type Part = { index: number; p: Vec; q: Vec; s: number; b?: Vec; by?: Vec; over?: Vec; cut?: Vec; hurt?: number; ring?: boolean; row?: number; w?: number; at?: Vec[] };
 export type Layer = Part & { kind: number; broken: boolean; cut: Vec; hurt: number; touch: number; swell: number; flat: number; pulse?: number; h: number; studs: Stud[]; rank: number; red: number };
 /** A soft patch of shadow or light: its middle and two half axes. A negative core cuts a clean hole. */
 export type Patch = { p: Vec; x: Vec; y: Vec; tint: Vec; core: number; by?: Vec };
@@ -21,10 +21,11 @@ export const BROKEN = [1, 3, 5, 6, 8], GOOD = [...Array(COUNT).keys()].filter((i
 // A layer is 2 wide with its underside at z = 0. From the top down: attention, normalising sheet, feed-forward, and again.
 export const ATTENTION = 0, NORM = 1, FORWARD = 2, HEIGHT = [.05, .032, .125];
 export const ROUND = .34, HOLE = .3, PORT = .72, PORT_R = .085;         // corner radius, central hole, and the four small holes for the beads
-export const CERAMIC = 0, GLASS = 1, STEEL = 2, BRASS = 3, TILE = 4, BRASS_TILE = 5;
+export const CERAMIC = 0, GLASS = 1, STEEL = 2, BRASS = 3, BRASS_TILE = 5;
 export const GRID = 14, PITCH = .128, STUD = .041, RIBS = 9, RIB = .2;
-export const WORDS = "I build AI agents, and the tests that decide if they ship.".split(" ");
-export const RING = COUNT, BOARD = COUNT + 1, SHIP = COUNT + 2, BEADS = COUNT + 3, PLACES = 28;
+/** The words the brass tile can show: the answers of the opening, the question before each, and the word that lands at the end of the page. */
+export const WORDS = [...SAY.map((s) => s.split(" ").at(-1)!), "?", "ship."], ASK = SAY.length, DONE = ASK + 1;
+export const RING = COUNT, SHIP = COUNT + 2, BEADS = COUNT + 3, PLACES = 28;
 
 /* ---------- small maths ---------- */
 export const turn = (x: number, y: number, z: number, a: number): Vec => [x * Math.sin(a / 2), y * Math.sin(a / 2), z * Math.sin(a / 2), Math.cos(a / 2)];
@@ -63,7 +64,7 @@ export const layers = Array.from({ length: COUNT }, (_, i) => makeLayer(i % 3, i
 /** Height of each layer in a closed stack, measured from the middle of the stack. */
 export const closed = (list: { h: number }[]) => { let z = list.reduce((n, m) => n + m.h, 0) / 2; return list.map((m) => z -= m.h); };
 export const shut10 = closed(GOOD.map((i) => layers[i]));
-export const ring: Part = { index: RING, ring: true, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1, hurt: 0 }, board: Part & { tiles: Tile[] } = { index: BOARD, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1, tiles: [] }, ship: Part = { index: SHIP, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1 }, beads: Part & { at: Vec[] } = { index: BEADS, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1, at: [] };
+export const ring: Part = { index: RING, ring: true, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1, hurt: 0 }, ship: Part = { index: SHIP, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1, row: 0 }, beads: Part & { at: Vec[] } = { index: BEADS, p: [0, 0, 0], q: [0, 0, 0, 1], s: 1, at: [] };
 
 /* ---------- every part becomes one of two shapes: a rounded block or a ring. 16 numbers each ---------- */
 export const STRIDE = 16, bucket = (n: number) => ({ data: new Float32Array(n * STRIDE), used: 0 });
@@ -76,8 +77,7 @@ export function build(list: Part[]) {
   list.forEach((part, k) => {
     const m = part as Layer;
     if (m.ring) { put(set.bush, k, 0, 0, 0, 1.4, .075, .085, 0, 0, BRASS, m.hurt); return; }
-    if (m.index === BOARD) { const th = m.th!; for (const t of m.tiles!) put(set.block, k, t.x, t.y, t.z ?? 0, t.w, th, th * .22, th * .32, th * .1, TILE, 0, t.word); return; }
-    if (m.index === SHIP) { put(set.block, k, 0, 0, 0, m.w!, 1, .2, .34, .09, BRASS_TILE, 0, 11); return; }
+    if (m.index === SHIP) { put(set.block, k, 0, 0, 0, m.w!, 1, .2, .34, .09, BRASS_TILE, 0, m.row); return; }
     if (m.index === BEADS) { for (const b of m.at!) put(set.block, k, b[0], b[1], b[2], b[3], b[3], b[3], b[3], b[3], BRASS); return; }
     const h = m.h, sides = m.broken && m.hurt > .01 ? BOTH : WHOLE, red = m.hurt, base = m.kind === FORWARD ? .055 : h, mat = [STEEL, GLASS, CERAMIC][m.kind];
     for (const side of sides) {
@@ -110,12 +110,12 @@ export function above(list: Part[]) {
   }
 }
 
-/* ---------- words on the tiles: one picture, a line for each word, drawn FINE times larger so that it stays sharp on a 3x screen ---------- */
+/* ---------- words on the tile: one picture, a line for each word, drawn FINE times larger so that it stays sharp on a 3x screen ---------- */
 const CELL = 96, FINE = 2;
 export const FONT = `600 56px "Rethink Sans Variable", "Helvetica Neue", Arial, sans-serif`;
-export const sheet = document.createElement("canvas"); sheet.width = 512 * FINE; sheet.height = 1152 * FINE; let sheetAge = 0; export const wide = WORDS.map(() => 1);
+export const sheet = document.createElement("canvas"); sheet.width = 512 * FINE; sheet.height = WORDS.length * CELL * FINE; let sheetAge = 0; export const wide = WORDS.map(() => 1);
 export function letter() {
-  const x = sheet.getContext("2d")!; x.setTransform(FINE, 0, 0, FINE, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, 512, 1152); x.fillStyle = "#fff"; x.font = FONT; x.letterSpacing = "-1.5px"; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  const x = sheet.getContext("2d")!; x.setTransform(FINE, 0, 0, FINE, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, 512, WORDS.length * CELL); x.fillStyle = "#fff"; x.font = FONT; x.letterSpacing = "-1.5px"; x.textAlign = "center"; x.textBaseline = "alphabetic";
   WORDS.forEach((w, i) => { x.fillText(w, 256, i * CELL + 66); wide[i] = (x.measureText(w).width / 2 + 25) / (CELL / 2); }); sheetAge++;   // half width, when half the height is 1
 }
 
@@ -172,10 +172,9 @@ void main() {
   if (mat == ${CERAMIC}) { base = vec3(1.1, 1.09, 1.065); rough = .16; }
   else if (mat == ${GLASS}) { base = vec3(.13, .125, .125); rough = .02; }
   else if (mat == ${STEEL}) { base = vec3(.7, .71, .73); metal = .92; rough = .3; float f = (lp.y + lp.z) * 200., s = smoothstep(1.1, .3, fwidth(f)); if (s > 0.) { s *= grain(vec2(lp.x * 5., f)) - .5; base *= 1. + s * .22; n0 = normalize(n0 + vec3(0, s * .16, 0) * abs(n0.z)); } }
-  else if (mat == ${TILE}) { base = vec3(.95, .945, .93); rough = .3; }
   else { base = vec3(.93, .7, .38) * mix(1., 1.18, night); metal = .92; rough = mat == ${BRASS} ? .2 : .32; if (mat == ${BRASS_TILE}) { float s = grain(vec2(lp.x * 4., lp.y * 90.)) - .5; base *= 1. + s * .12; } }
-  if (mat == ${TILE} || mat == ${BRASS_TILE}) {
-    vec2 uv = (lp.xy - mid.xy) / vsize.y; float ink = texture(words, vec2(.5 + uv.x * ${CELL / 1024}, (extra + .5 - uv.y * .5) / 12.)).r * step(.9, n0.z);
+  if (mat == ${BRASS_TILE}) {
+    vec2 uv = (lp.xy - mid.xy) / vsize.y; float ink = texture(words, vec2(.5 + uv.x * ${CELL / 1024}, (extra + .5 - uv.y * .5) / ${WORDS.length}.)).r * step(.9, n0.z);
     base = mix(base, vec3(.05, .05, .055), ink); metal *= 1. - ink;
   }
   // light kept away by the part's own relief: studs on the steel, ribs on the ceramic
@@ -263,7 +262,7 @@ export function solid(canvas: HTMLCanvasElement) {
     gl.uniform4fv(main.u("place"), place); gl.uniformMatrix3fv(main.u("rot"), false, rot); gl.uniform4fv(main.u("over"), over); gl.uniform4fv(main.u("cuts"), cuts); gl.uniform2fv(main.u("slide"), slide);
     gl.uniform2f(main.u("view"), W, H); gl.uniform1f(main.u("eye"), EYE);
     // As far away as the nearest part allows: some browsers give a depth buffer so coarse that thin parts would sink into the ones below.
-    gl.uniform1f(main.u("near"), clamp(Math.min(...list.map((m) => EYE - m.p[2] - m.s * (m.index === BOARD ? 60 : m.index === SHIP || m.index === BEADS ? 4 : 1.7))) * .9, 30, 1500)); gl.uniform1f(main.u("night"), o.night); gl.uniform1f(main.u("fog"), o.fog ?? 0); gl.uniform3fv(main.u("sun"), o.sun); gl.uniform3fv(main.u("sweep"), o.sweep ?? [1, 0, 0]);
+    gl.uniform1f(main.u("near"), clamp(Math.min(...list.map((m) => EYE - m.p[2] - m.s * (m.index === SHIP || m.index === BEADS ? 4 : 1.7))) * .9, 30, 1500)); gl.uniform1f(main.u("night"), o.night); gl.uniform1f(main.u("fog"), o.fog ?? 0); gl.uniform3fv(main.u("sun"), o.sun); gl.uniform3fv(main.u("sweep"), o.sweep ?? [1, 0, 0]);
     solids.forEach((f) => f()); gl.enable(gl.BLEND); glass(); gl.disable(gl.BLEND);
   };
 }

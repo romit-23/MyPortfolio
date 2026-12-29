@@ -152,8 +152,8 @@ const checks = [
     await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : get.call(this, t, ...a); }; });
     await p.goto(url + place); await p.waitForFunction(() => !document.documentElement.dataset.loading); if (place === "#contact") await p.evaluate(() => scrollTo({ top: 1e7, behavior: "instant" })); await p.waitForTimeout(1200);
     const from = places[`${place === "#top" ? "hero" : "contact"}-${o.isMobile ? "tall" : "wide"}`], box = await p.$eval(`${place} .still`, (e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
-    const k = Math.min(box.w / from.w, box.h / from.h), across = o.isMobile ? 2 : 1, down = !o.isMobile && place === "#top" ? 1 : 2, at = from.at[Math.min(3, from.at.length - 1)];
-    const x = box.right - box.w + (box.w - from.w * k) / across + at[0] * k, y = box.bottom - box.h + (box.h - from.h * k) / down + at[1] * k;
+    const k = Math.min(box.w / from.w, box.h / from.h), across = o.isMobile || place === "#top" ? 2 : 1, at = from.at[Math.min(3, from.at.length - 1)];
+    const x = box.right - box.w + (box.w - from.w * k) / across + at[0] * k, y = box.bottom - box.h + (box.h - from.h * k) / 2 + at[1] * k;
     if (o.hasTouch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); const hit = !!await p.$(".still-layer");
     await p.waitForTimeout(900); ok(`${place} picture of a layer answers a ${o.hasTouch ? "finger" : "mouse"} without WebGL`, hit && !await p.$(".still-layer"));
   })),

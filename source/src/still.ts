@@ -14,8 +14,8 @@ export function initStill() {
       const box = still.getBoundingClientRect();
       if (y < box.top || y > box.bottom) continue;
       const shape = matchMedia("(max-aspect-ratio: 95/100)").matches ? "tall" : "wide", place = still.closest(".hero") ? "hero" : "contact", { w, h, at } = places[`${place}-${shape}`];
-      // The whole picture is in the box: at its right side (the opening's at the bottom right), or in its middle on tall screens.
-      const k = Math.min(box.width / w, box.height / h), left = (box.width - w * k) / (shape === "tall" ? 2 : 1), top = (box.height - h * k) / (place === "hero" && shape === "wide" ? 1 : 2), px = (x - box.left - left) / k, py = (y - box.top - top) / k;
+      // The whole picture is in the middle of its box; the one of the contact screen is at the right side on wide screens.
+      const k = Math.min(box.width / w, box.height / h), left = (box.width - w * k) / (shape === "tall" || place === "hero" ? 2 : 1), top = (box.height - h * k) / 2, px = (x - box.left - left) / k, py = (y - box.top - top) / k;
       const hit = at.map(([cx, cy, rx, ry]) => ({ cx, cy, rx, ry, d: Math.hypot((cx - px) / rx, (cy - py) / ry) })).filter((b) => b.d < (touch ? 1.2 : 1)).sort((a, b) => a.d - b.d)[0];
       if (!hit) continue;
       const cx = left + hit.cx * k, cy = top + hit.cy * k, layer = document.createElement("div");

@@ -1,4 +1,5 @@
 import { initStill } from "./still";
+import { initWords } from "./words";
 import "@fontsource-variable/rethink-sans";
 import "@fontsource-variable/newsreader/opsz.css";
 import "./styles/base.css";
@@ -47,6 +48,7 @@ initProjects();
 initPerson();
 initSpine();
 initStill();
+initWords();
 // A direct link: the browser picks its place before the fonts are in, and the page then changes height. Go there again, unless the visitor has moved.
 const aim = location.hash && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate" ? location.hash.slice(1) : "";
 if (aim) {

@@ -10,6 +10,8 @@
 .top a, .top button { display: inline-flex; align-items: center; justify-self: start; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; pointer-events: auto; }
 .top button { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
 .top .name { grid-column: 1 / 5; font-size: var(--lead); font-weight: var(--heavy); letter-spacing: -.035em; white-space: nowrap; }
+.top .short, html.js:not([data-past]) .top .full { display: none; }
+html.js:not([data-past]) .top .short { display: inline; }
 html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
 .menu { color: inherit; border: 0; }
 
@@ -78,6 +80,7 @@ html.js main { clip-path: inset(calc(var(--scrolled) + var(--bar)) -100vw 0); }
   html:not(.js) .top { height: auto; padding-top: .875rem; }
   html:not(.js) .menu { position: static; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.25rem; width: auto; margin: 0; padding: 0; background: none; }
   html:not(.js) .top :is(.menu-button, .menu-close, .work-label, .panel) { display: none; }
+  html:not(.js) .hero { padding-top: calc(var(--bar) + 3rem); }  /* the menu has a row of its own here */
 }
 html:not(.js) .top { position: absolute; }
 html:not(.js) .top .switch { display: none; }

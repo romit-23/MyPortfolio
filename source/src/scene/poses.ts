@@ -1,11 +1,11 @@
 import {
-  ATTENTION, BROKEN, COUNT, EYE, FORWARD, GOOD, HEIGHT, PORT, WORDS, above, add, along, basis, beads, blend, board, clamp, closed, ease, glide, layers, lerp3,
+  ATTENTION, BROKEN, COUNT, EYE, FORWARD, GOOD, HEIGHT, DONE, PORT, above, add, along, basis, beads, blend, clamp, closed, ease, glide, layers, lerp3,
   lying, makeLayer, mix, mul, ring, seg, ship, shut10, soft, turn, upright, wide, type Layer, type Part, type Patch, type Vec,
 } from "./parts";
 
 export type Box = { left: number; right: number; top: number; bottom: number };
 /** Boxes are measured on the page: the hero's from the top of the hero, the statement's and the gate's from the top of their stage, contact's from the bottom of the page less one screen. */
-export type Room = { W: number; H: number; rem: number; edge: number; h1: Box; role: Box; label: number; words: Box; wordsMiddle: number; copy: Box | null; links: Box | null; blocked: Box; passed: Box; hello: Box; reach: Box };
+export type Room = { W: number; H: number; rem: number; edge: number; /** The free room for the tower, the right end of the name, the line to the tile, and how wide the label is. */ room: Box; name: number; wire: number; note: number; words: Box; wordsMiddle: number; copy: Box | null; links: Box | null; blocked: Box; passed: Box; hello: Box; reach: Box };
 /** What is drawn together, near parts first. `y` is how far the page has moved it. */
 export type Group = { name: string; list: Part[]; patches: Patch[]; y: number; r: number };
 
@@ -41,7 +41,7 @@ export class Carry {
   get moving() { return !this.free; }
 }
 
-const TILT = 1.17, INK = [.02, .022, .03];
+const TILT = 1.17, LEAN = Math.tan(16 * Math.PI / 180), INK = [.02, .022, .03];
 /** From the ring to its place, while this many others follow it through. */
 const FLIGHT = 3.6;
 /** The run in layers: the first reaches the ring at 0, the last lands at LAND, the ten have shut into one at RUN. */
@@ -58,18 +58,12 @@ export function layout(o: Room) {
   /** The point at depth z that is seen at pixel x, y. */
   const at = (x: number, y: number, z = 0): Vec => { const k = (EYE - z) / EYE; return [(x - W / 2) * k, (H / 2 - y) * k, z]; };
 
-  // Opening: a row of words at the foot, the tower above it, the next word on top.
-  const bar = 4.9 * rem, th = board.th = tall ? clamp(W * .026, 12.5, 24) : clamp(H * .0255, 13, 30), gap = th * .3, n = WORDS.length - 1, floor = tall ? o.h1.top - rem * 1.1 : H - Math.max(1.1 * rem, .03 * H);
-  const split = (rows: number) => { const all = Array.from({ length: n }, (_, i) => i), per = rows === 1 ? n : rows === 2 ? 6 : 4; return Array.from({ length: rows }, (_, r) => all.slice(r * per, (r + 1) * per)); };
-  const wideOf = (row: number[]) => row.reduce((s, i) => s + wide[i] * th * 2 + gap, -gap), space = tall ? W - 2 * edge : W - edge * .6 - o.role.right - 1.5 * rem;
-  const rows = [1, 2, 3].map(split).find((r) => (!tall || r.length > 1) && Math.max(...r.map(wideOf)) <= space) ?? split(3);
-  const rowWide = Math.max(...rows.map(wideOf)), tilesHigh = rows.length * (th * 2 + gap) - gap;
-  board.tiles = rows.flatMap((row, r) => { let X = -wideOf(row) / 2; return row.map((i) => { X += wide[i] * th; const t = { word: i, x: X, y: (rows.length / 2 - .5 - r) * (th * 2 + gap), w: wide[i] * th }; X += wide[i] * th + gap; return t; }); });
-  const boardY = floor - tilesHigh / 2, footTop = floor - tilesHigh * .95, labels = !tall && W >= 1000 && H >= 540;
-  const right = labels ? W - edge - o.label - 1.6 * rem : W - edge * .6, free = right - Math.max(o.h1.right, o.role.right) - rem;
-  const s = tall ? Math.min(W * .235, (footTop - bar) * .27) : Math.min(H * .222, W * .118, free / 2.5), x = tall ? W / 2 : Math.min(labels ? W * .745 : W * .79, right - 1.25 * s);
-  const face = 1.13 * s * Math.cos(TILT), y0 = bar + Math.max(face, .52 * s), y1 = footTop - face - (tall ? 6 : 10);
-  const hero = { s, x, top: at(x, y0), span: (y1 - y0) / Math.sin(TILT) / s, board: at(tall ? x : Math.min(x, W - edge * .6 - rowWide / 2), boardY), labels };
+  // Opening: the tower stands in the room the page leaves for it. Beside its top layer there must be room for the label, and beside its middle for the button.
+  const bar = 4.9 * rem, room = o.room, high = room.bottom - room.top, left = tall ? edge : Math.max(o.name + .8 * rem, room.left), free = o.wire - left;
+  const s = Math.max(24, Math.min(high * .285, W * (tall ? .17 : .1), tall ? free / 3.4 : (free - 8.5 * rem) / 2.9, (free - o.note - 3.6 * rem) / 2.5));
+  const face = 1.13 * s * Math.cos(TILT), y0 = room.top + .56 * s, y1 = room.bottom - face - .7 * rem, fit = o.wire - .9 * rem - o.note - 1.8 * rem - 1.25 * s;
+  const x = tall ? Math.max(edge + 1.35 * s, W * .3) : Math.max(left + 1.25 * s, Math.min(W * .643, fit, o.wire - 8.5 * rem - 1.65 * s));
+  const hero = { s, x, top: at(x, y0), span: (y1 - y0) / Math.sin(TILT) / s };
 
   // The statement: one large layer beside the words, or under them.
   const w = o.words, side = W - edge * .5 - w.right, under = .93 * H - w.bottom;
@@ -102,34 +96,35 @@ const dark = (night: number) => mix(.2, .55, night);
 const floorShade = (p: Vec, s: number, w: number, d: number, a: number, by: Vec): Patch => ({ p: [p[0] + s * .25, p[1] - s * 1.36, p[2]], x: [s * w, 0, 0], y: [0, s * d * .3, -s * d], tint: [...INK, a], core: 0, by });
 
 export const focus = { at: 3, open: .4 };
-/** The tower. `arrive`: 0.72 closed together, 1 at rest. `mine` is the set in use: the lone layer takes the place of its twin when it is the one that will leave. */
-export function tower(L: Layout, mine: Layer[], y: number, time: number, still: boolean, arrive: number, night: number): Group & { ship: Part; zs: number[] } {
+/** The tower. `arrive`: 0.72 closed together, 1 at rest. `flip` turns the tile over. `mine` is the set in use: the lone layer takes the place of its twin when it is the one that will leave. */
+export function tower(L: Layout, mine: Layer[], y: number, time: number, still: boolean, arrive: number, night: number, flip = 0): Group & { ship: Part; zs: number[] } {
   const { s, top, span } = L.hero, sway = still ? 0 : Math.sin(time / 3.6), q = lying(TILT, .52 + .1 * sway), b = basis(q), breath = still ? 1 : .975 + .025 * Math.sin(time / 1.9), by = [0, y];
   const weigh = mine.slice(1).map((_, i) => 1 + focus.open * 4.2 * Math.exp(-((i + .5 - focus.at) ** 2) / .8)), room = (span * breath * arrive - TOPS) / weigh.reduce((a, c) => a + c, 0);
+  /** The middle of a layer at height z. The tower leans to the left: every layer stays level and stands a little further than the one below. */
+  const down = (z: number) => add(top, [-z * s * b[7] * LEAN, z * s * b[7], z * s * b[8]]);
   let z = 0;
   const zs = mine.map((m, i) => i ? z -= weigh[i - 1] * room + m.h : 0);
-  mine.forEach((m, i) => { const front = m.touch * s * (m.broken ? .34 : .06); m.flat = 0; m.pulse = 0; set(m, add(add(top, along(b, zs[i] * s)), [front * .1, -front * .3, front]), q, s, by); });
-  // The words go in one after the other, a bead for each climbs through the holes, and the next word stands on top.
+  mine.forEach((m, i) => { const front = m.touch * s * (m.broken ? .34 : .06); m.flat = 0; m.pulse = 0; set(m, add(down(zs[i]), [front * .1, -front * .3, front]), q, s, by); });
+  // The words go in one after the other, a bead for each climbs through the holes, and the missing word stands on top.
   const clock = still ? .42 : time / 9 % 1; beads.at.length = 0;
-  for (const t of board.tiles) {
-    const u = (clock * 1.9 - t.word * .055 + 1.9) % 1.9; t.z = still ? 0 : -Math.exp(-(((u - .05) / .035) ** 2)) * board.th! * .5;
+  for (let n = 0; n < 8; n++) {
+    const u = (clock * 1.9 - n * .055 + 1.9) % 1.9;
     for (const lag of [0, .95]) {
-      const k = (u + lag) % 1.9, c = [[-1, -1], [1, -1], [-1, 1], [1, 1]][(t.word * 3 + (lag ? 1 : 0)) % 4]; if (k < .1 || k > 1.15) continue;
-      const rise = (k - .1) / 1.05, h = mix(zs[COUNT - 1] - .28, .3, rise);
-      beads.at.push([c[0] * PORT, c[1] * PORT, h, .068 * Math.min(1, rise * 14, (1 - rise) * 14)]);
+      const k = (u + lag) % 1.9, c = [[-1, -1], [1, -1], [-1, 1], [1, 1]][(n * 3 + (lag ? 1 : 0)) % 4]; if (k < .1 || k > 1.15) continue;
+      const rise = (k - .1) / 1.05, h = mix(zs[COUNT - 1] - .28, .3, rise), d = -h * b[7] * LEAN;
+      beads.at.push([c[0] * PORT + d * b[0], c[1] * PORT + d * b[3], h, .068 * Math.min(1, rise * 14, (1 - rise) * 14)]);
       mine.forEach((m, i) => { if (m.kind === ATTENTION) m.pulse! += Math.exp(-(((zs[i] - h) / .16) ** 2)); });
     }
   }
   for (const m of mine) m.pulse = Math.min(1, m.pulse!);
-  set(beads, top, q, s, by); set(board, L.hero.board, lying(.62, 0), 1, by);
-  const h = s * .2; ship.w = wide[WORDS.length - 1];
-  set(ship, add(top, [0, h * 1.35 + HEIGHT[0] * s + (still ? 0 : 3 * Math.sin(time / .9)), 0]), mul(turn(1, 0, 0, -.12), turn(0, 1, 0, -.16 + .1 * sway)), h, by);
-  const list = nearFirst([...mine]), d = dark(night), mid = add(top, along(b, -span * s * .5));
+  set(beads, top, q, s, by);
+  ship.w = wide[ship.row!]; const h = s * .2 * Math.min(1, 3.7 / ship.w);
+  set(ship, add(top, [0, h * 1.35 + HEIGHT[0] * s + (still ? 0 : 3 * Math.sin(time / .9)), 0]), mul(turn(1, 0, 0, flip - .12), turn(0, 1, 0, -.16 + .1 * sway)), h, by);
+  const list = nearFirst([...mine]), d = dark(night), mid = down(-span * .5);
   const patches: Patch[] = [{ p: add(mid, [s * .85, -s * .35, -500]), x: [s * 2.5, 0, 0], y: [0, span * s * 1.05, 0], tint: [...INK, d * 1.5], core: 0, by }];
-  for (const t of board.tiles) patches.push({ p: add(board.p, [t.x + 3, t.y * .82 - board.th! * .75, -20]), x: [t.w * 1.3, 0, 0], y: [0, board.th! * 1.1, 0], tint: [...INK, d * 2], core: .2, by });
   above(list);
-  for (const m of [board, beads, ship]) m.over = [99, 0, 0, 1];
-  return { name: "hero", list: [...list, board, beads, ship], patches, y, r: s, ship, zs };
+  for (const m of [beads, ship]) m.over = [99, 0, 0, 1];
+  return { name: "hero", list: [...list, beads, ship], patches, y, r: s, ship, zs };
 }
 
 /** Beside the statement. `t` is the scroll in screens from the top of the page, followed softly. `from`: the pose it has in the tower. */
@@ -193,7 +188,7 @@ function block(list: Layer[], home: Vec, q: Vec, s: number, open: number, by: Ve
 /** Contact: it comes up with the page, closes, and the next word lands on it. */
 export function finished(L: Layout, t: number, y: number, time: number, still: boolean, bounce: number): Group {
   const { c, home } = L.contact, spin = .5 + (1 - ease(t)) * .7 + (still ? 0 : .05 * Math.sin(time / 3.6)), q = lying(.96, spin), b = basis(q), by = [0, y], open = .2 * (1 - soft(seg(t, .25, .85))) + .07 * bounce;
-  const list = block(ten, home, q, c, open, by), drop = ease(seg(t, .5, 1)), s = c * .27; ship.w = wide[WORDS.length - 1];
+  const list = block(ten, home, q, c, open, by), drop = ease(seg(t, .5, 1)), s = c * .27; ship.row = DONE; ship.w = wide[DONE];
   set(ship, add(add(home, along(b, (shut10[0] + HEIGHT[0] + 4.5 * open) * c + s * .22)), [0, (1 - drop) * c * 1.6 + bounce * c * .1, 0]), mul(q, turn(0, 0, 1, -.42)), s, by); ship.over = [99, 0, 0, 1];
   const foot = add(home, along(b, (shut10[9] - 4.5 * open) * c)), a = seg(t, .1, .8);
   return { name: "contact", list: drop > 0 ? [...list, ship] : list, y, r: c, patches: [

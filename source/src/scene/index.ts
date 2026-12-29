@@ -1,4 +1,4 @@
-import { BROKEN, COUNT, FONT, HEIGHT, build, clamp, layers, letter, mix, seg, soft, solid, unit, wave, wide, type Layer, type Part } from "./parts";
+import { ASK, BROKEN, COUNT, FONT, HEIGHT, build, clamp, layers, letter, mix, seg, ship, soft, solid, unit, wave, wide, type Layer, type Part } from "./parts";
 import { Carry, Follow, LAND, LONE, RUN, START, beside, dot as dotPose, finished, focus, frames as framesPose, gateRun, layout, lone, pick, screen, seam, stack, statement, tower, type Box, type Group, type Layout } from "./poses";
 import { calm, onCalm } from "../calm";
 import { onTheme, theme } from "../theme";
@@ -26,7 +26,7 @@ export function initScene() {
   const from = (b: Box, top: number): Box => ({ left: b.left, right: b.right, top: b.top - top, bottom: b.bottom - top });
   const around = (...b: Box[]): Box => ({ left: Math.min(...b.map((x) => x.left)), right: Math.max(...b.map((x) => x.right)), top: Math.min(...b.map((x) => x.top)), bottom: Math.max(...b.map((x) => x.bottom)) });
   const top = (el: Element) => el.getBoundingClientRect().top;
-  const labels = [...names.querySelectorAll("span")], lines = [...names.querySelectorAll("line")], ends = [...names.querySelectorAll("circle")];
+  const note = names.querySelector("p")!, pointer = names.querySelector("line")!, wire = names.querySelector(".wire")!, tip = names.querySelector(".tip")!, room = $(".hero-room");
   // On a screen larger than a laptop the scene is laid out as on a laptop and drawn U times larger, so the parts are always seen from the same distance.
   let W = 1, H = 1, U = 1, full = 1, tallest = 0, L!: Layout, ratio = 1, titleTop = 0;
   /** The canvas reaches past the screen by this much above and below, and starts at `start` on the page (or is pinned to the screen). `lift`: from its top to the top of the screen. */
@@ -39,6 +39,14 @@ export function initScene() {
     lift = pin ? spare : y - to;
     if (pin !== pinned) { pinned = pin; canvas.toggleAttribute("data-pin", pin); }
     if (to !== start) { start = to; canvas.style.translate = to ? `0 ${to}px` : ""; }
+  }
+  /** The line runs down the margin of the page. */
+  const wireAt = () => { const edge = parseFloat(getComputedStyle(hero).paddingRight); return W - (W / H < .95 ? edge * .45 : edge); };
+  /** The empty place at the end of the sentence: its right end and its middle. Not where it is seen, because the words may be moving. */
+  const gap = { x: 0, y: 0 };
+  function findGap() {
+    const el = hero.querySelector<HTMLElement>(".gap")!; gap.x = el.offsetWidth; gap.y = el.offsetHeight / 2;
+    for (let e: HTMLElement | null = el; e && e !== hero; e = e.offsetParent as HTMLElement | null) { gap.x += e.offsetLeft; gap.y += e.offsetTop; }
   }
   /** During the way in the loader makes the whole page smaller, so nothing can be measured. */
   const shrunk = () => !!root.dataset.loading && Math.abs(canvas.getBoundingClientRect().width - canvas.clientWidth) > 1;
@@ -53,14 +61,14 @@ export function initScene() {
     const sized = <T,>(o: T): T => (typeof o === "number" ? o / U : o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, sized(v)]))) as T;
     L = layout(sized({
       W, H, rem: parseFloat(getComputedStyle(root).fontSize), edge: parseFloat(getComputedStyle(hero).paddingLeft),
-      h1: from(text(hero.querySelector("h1")!), h), role: from(around(text($(".hero-role")), text($(".hero-hint"))), h), label: Math.max(...labels.map((l) => l.offsetWidth)),
+      room: from(room.getBoundingClientRect(), h), name: text(hero.querySelector("h1")!).right, wire: wireAt(), note: note.offsetWidth,
       words: pBox, wordsMiddle: (pBox.top + pBox.bottom) / 2,
       copy: quiet ? null : from(around(...[...copy.children].map(text)), g), links: quiet ? null : from(links.getBoundingClientRect(), g),
       blocked: result("blocked"), passed: result("passed"),
       // The heading slides in, so its own box is measured and not its words.
       hello: from(around(contact.querySelector("h2")!.getBoundingClientRect(), ...[...contact.querySelectorAll(".lead, .reach a")].map(text)), end), reach: from(text(contact.querySelector(".reach")!), end),
     }));
-    names.hidden = !L.hero.labels;
+    findGap();
     if (!canvas.dataset.act) blank = false;
   }
 
@@ -76,6 +84,16 @@ export function initScene() {
   const css = (el: HTMLElement, name: string, v: number) => { const s = v.toFixed(3); if (kept.get(name) !== s) { kept.set(name, s); el.style.setProperty(name, s); } };
   const inView = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > -60 && r.top < full + 60 && r.right > -60 && r.left < W + 60; };
   const middle = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
+
+  /** The word on the tower. After a press it turns over to a question mark, and at ANSWER seconds to the answer. The words and the line take that long to come in (scene.css). */
+  const ANSWER = 1.75, TURN = .4, word = { t: -1, from: 0, to: 0 };
+  function turnWord() {
+    const { t, from, to } = word; if (t < 0) { ship.row = to; return 0; }
+    ship.row = t < TURN / 2 ? from : t < ANSWER + TURN / 2 ? ASK : to;
+    const u = soft(seg(t, 0, TURN)) + soft(seg(t, ANSWER, ANSWER + TURN));
+    return (u % 1 < .5 ? u % 1 : u % 1 - 1) * Math.PI;
+  }
+  document.addEventListener("newword", (e) => { word.from = word.t < 0 ? word.to : ship.row!; word.to = (e as CustomEvent<number>).detail; word.t = calm.matches ? -1 : 0; findGap(); wake(); });
 
   /** Draw the page as it is now. Returns true while something still has to move. */
   function paint(dt: number) {
@@ -99,6 +117,7 @@ export function initScene() {
     wave.time = quiet || lazy ? 0 : time;
     hopped -= hop * 420 * dt; hopped *= Math.exp(-dt * 15); hop += hopped * dt;
     if (Math.abs(hop) + Math.abs(hopped) > .02) moving = true; else hop = hopped = 0;
+    if (word.t >= 0) { word.t += dt; moving = true; if (word.t > ANSWER + TURN || quiet) word.t = -1; }
     groups = [];
 
     const scrolled = -heroTop / H, told = quiet ? 2 : go(story, clamp(scrolled, 0, 1.6), heroOn || whyOn);
@@ -113,9 +132,9 @@ export function initScene() {
         const to = tested[m.index] ? 1 : 0; m.hurt = m.broken ? Math.max(m.touch, to && quiet ? 1 : Math.min(to, mix(m.hurt, to, k * .8) + .002)) : 0;
         if (to && m.broken && m.hurt < 1) moving = true;
       }
-      const settle = arrive >= 1 ? 1 : 1 - (1 - arrive) ** 3, g = tower(L, mine, heroTop / U, time, quiet || lazy, mix(.72, 1, settle), dusk);
+      const settle = arrive >= 1 ? 1 : 1 - (1 - arrive) ** 3, g = tower(L, mine, heroTop / U, time, quiet || lazy, mix(.72, 1, settle), dusk, turnWord());
       if (mine[LONE] === lone && told > .04) g.list.splice(g.list.indexOf(lone), 1);
-      if (heroOn) { groups.push(g); if (L.hero.labels) { css(names, "opacity", quiet ? 1 : 1 - seg(told, .02, .14)); if (told < .14) label(g.ship, mine[0]); } }
+      if (heroOn) { groups.push(g); css(names, "opacity", quiet ? 1 : 1 - seg(told, .04, .2)); names.hidden = false; if (quiet || told < .2) label(g.ship, mine[0]); }
     }
     if (whyOn && (told > .04 || L.tall)) { if (L.tall || quiet) lone.hurt = 0; groups.push(statement(L, told, whyTop / U, dusk, quiet, carry, dt)); if (carry.moving) moving = true; } else carry.snap(heroTop / U);
 
@@ -231,17 +250,14 @@ export function initScene() {
     return moved || performance.now() < busy;
   }
 
-  /** The three names of the opening and the fine lines to what they name. */
+  /** The label of the top layer, and the line from the missing word to its place on the tower. */
   function label(tile: Part, first: Layer) {
-    const x = W - L.edge * U - Math.max(...labels.map((l) => l.offsetWidth || 0)), board = groups.at(-1)!.list.find((m) => m.tiles)!, last = board.tiles!.reduce((a, b) => (b.y < a.y || (b.y === a.y && b.x > a.x) ? b : a));
-    const rem = L.rem * U, y0 = tile.by![1] * U, at = [on(tile, [tile.w! + .12, .1, .2]), on(first, [.9, -.3, HEIGHT[0]]), on(board, [last.x, board.th! * .75, 0])].map((p) => ({ x: p.x, y: p.y - y0 }));
-    const ys = [at[0].y, Math.max(at[1].y + L.hero.s * U * .1, at[0].y + 2.5 * rem), at[2].y - board.th! * U * .4 - 2.2 * rem];
-    at.forEach((p, i) => {
-      const tx = i === 2 ? p.x : x - 10, ty = i === 2 ? ys[i] + .9 * rem : ys[i];
-      labels[i].style.transform = `translate(${i === 2 ? Math.min(x, p.x - 12) : x}px, ${ys[i].toFixed(1)}px) translateY(-50%)`;
-      for (const [n, v] of [["x1", p.x], ["y1", p.y], ["x2", tx], ["y2", ty]] as const) lines[i].setAttribute(n, v.toFixed(1));
-      ends[i].setAttribute("cx", p.x.toFixed(1)); ends[i].setAttribute("cy", p.y.toFixed(1));
-    });
+    const rem = L.rem * U, up = tile.by![1] * U, end = on(tile, [tile.w! + .3, 0, .2]), at = on(first, [.98, -.55, HEIGHT[0]]), x = wireAt(), y = end.y - up, r = Math.min(rem, (x - gap.x) / 2), k = .4 * rem;
+    const ny = Math.max(at.y - up, y + 1.3 * rem), nx = at.x + (L.tall ? .9 : 1.8) * rem, n = (v: number) => v.toFixed(1);
+    note.style.transform = `translate(${n(nx + .5 * rem)}px, ${n(ny)}px) translateY(-.6em)`;
+    for (const [name, v] of [["x1", at.x], ["y1", at.y - up], ["x2", nx], ["y2", ny]] as const) pointer.setAttribute(name, n(v));
+    wire.setAttribute("d", `M${n(gap.x)} ${n(gap.y)}H${n(x - r)}Q${n(x)} ${n(gap.y)} ${n(x)} ${n(gap.y - r)}V${n(y + r)}Q${n(x)} ${n(y)} ${n(x - r)} ${n(y)}H${n(end.x)}`);
+    tip.setAttribute("d", `M${n(end.x + k)} ${n(y - k)}L${n(end.x)} ${n(y)}L${n(end.x + k)} ${n(y + k)}`);
   }
 
   /* ---------- frames ---------- */

@@ -12,17 +12,41 @@ html[data-scene]:not([data-static]) .veil { display: block; }
 body[data-flood] { --fg: #160501; --mute: #160501; }
 body[data-flood] .top { --bg: #e8401c; }
 
-.hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-content: end; align-items: baseline; min-height: 100vh; min-height: 100svh; padding-block: 6rem clamp(1.5rem, 4.4vh, 3rem); }
-.hero h1 { grid-column: 1 / -1; max-width: 8.1em; margin-left: -.045em; font-size: var(--display); line-height: .98; }
-.hero-role, .hero-hint { grid-column: 1 / 6; margin-top: clamp(1rem, 3vh, 2rem); font-size: var(--lead); line-height: 1.3; }
-.hero-role { font-family: var(--sans); font-weight: var(--heavy); letter-spacing: -.02em; }
-.hero-role span { white-space: nowrap; }
-.hero-hint { margin-top: .55rem; color: var(--mute); }
-/* What three parts of the tower are. Placed by the scene; only where there is room. */
-.names { position: absolute; inset: 0; pointer-events: none; font: 500 var(--lead)/1 var(--sans); letter-spacing: -.02em; }
-.names span { position: absolute; left: 0; top: 0; white-space: nowrap; }
-.names svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--fg); stroke: var(--fg); stroke-width: 1.25; }
-.names circle { stroke: none; }
+/* Opening: the name and the roles at the left; the tower, the paragraph and the words at the right. The scene draws the tower into .hero-room. */
+.hero { --wire: #8a6128; display: grid; grid-template-columns: minmax(0, 39fr) minmax(0, 51.8fr); grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 100vh; min-height: 100svh; padding-block: calc(var(--bar) + .2rem) clamp(1rem, 4vh, 2.5rem); }
+[data-theme="dark"] .hero { --wire: #d8ab64; }
+.hero h1 { grid-area: 1 / 1; margin-left: -.05em; font-size: clamp(3.4rem, min(11vw, 22.5vh), 17rem); line-height: .89; letter-spacing: -.055em; white-space: nowrap; }
+.hero h1 span { display: block; }
+.hero-roles { grid-area: 2 / 1 / 5 / 2; align-self: end; margin-top: 1.5rem; color: var(--mute); font: 500 clamp(.9375rem, min(2vw, 4.3vh), 2.2rem)/1.26 var(--sans); letter-spacing: -.03em; }
+.hero-room { grid-area: 1 / 2 / 3 / 3; position: relative; }
+.hero-para { grid-area: 3 / 2; max-width: min(33em, 100% - 1.25rem); font-size: clamp(.9375rem, 1.72vw, 2rem); line-height: 1.36; text-wrap: balance; }
+.hero-say { grid-area: 4 / 2; display: flex; flex-wrap: wrap; gap: .4em .27em; margin-top: 1.1em; font: 500 clamp(.75rem, 1.5vw, 1.8rem)/1.2 var(--sans); letter-spacing: -.02em; }
+.hero-say .end { display: flex; gap: .27em; }
+.hero-say span:not(.end) { padding: .28em .55em .32em; border-radius: .34em; background: #fff; color: #17181b; box-shadow: 0 .17em 0 #85888f; white-space: nowrap; }
+.hero-say .gap { background: linear-gradient(170deg, #dfb871, #bd9150); box-shadow: 0 .17em 0 #6b4c20; }
+.hero-say b { font-weight: inherit; }
+/* The answer stands on the tower, so its place in the row is empty. Without the tower it is shown here. */
+html[data-scene]:not([data-static]) .hero-say .gap { background: none; box-shadow: none; outline: 1px dashed var(--wire); outline-offset: -1px; color: transparent; }
+.hero-next { position: absolute; z-index: 1; top: 45%; right: calc(var(--edge) - 1.625rem); display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 1.5px solid var(--wire); border-radius: 50%; background: var(--bg); color: var(--fg); font: 500 var(--body)/1 var(--sans); letter-spacing: -.02em; cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease); }
+.hero-next svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; rotate: calc(var(--turns, 0) * 360deg); transition: rotate .6s var(--ease); }
+.hero-next span { position: absolute; right: calc(100% + .7rem); color: var(--fg); white-space: nowrap; }
+@media (hover: hover) { .hero-next:hover { background: var(--wire); color: var(--bg); } }
+html:not(.js) .hero-next { display: none; }
+/* What the top layer is, and the line from the missing word to its place on the tower. Placed by the scene. */
+.names { position: absolute; inset: 0; pointer-events: none; }
+.names p { position: absolute; left: 0; top: 0; font: 500 clamp(.9375rem, 1.45vw, 1.75rem)/1.2 var(--sans); letter-spacing: -.02em; white-space: nowrap; }
+.names small { display: block; color: var(--mute); font: 400 .92em/1.25 var(--serif); letter-spacing: 0; }
+.names svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--fg); stroke-width: 1.25; }
+.names path { stroke: var(--wire); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* A new sentence: the words, the line, a question mark on the tower, and then the answer (its times are in src/scene/index.ts). */
+.play span:not(.end) { animation: word .35s calc(var(--i) * 70ms) var(--ease) backwards; }
+.play .wire { stroke-dasharray: 1; animation: draw 1.5s .3s cubic-bezier(.6, 0, .2, 1) backwards; }
+.play .tip { animation: word .2s 1.7s backwards; }
+[data-static] .play .gap b { animation: word .3s 1.7s backwards; }
+@keyframes word { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+[data-calm] :is(.hero-say *, .names *) { animation: none !important; }
+[data-calm] .hero-next svg { transition: none; }
 .names[hidden], html:not([data-scene]) .names, [data-static] .names { display: none; }
 
 .statement { display: grid; align-content: center; min-height: 60vh; min-height: 60svh; padding-block: 2rem; }
@@ -58,8 +82,15 @@ html.js:not([data-static]) .gate-note { position: absolute; left: var(--col8); r
   html.js:not([data-static]) .statement { height: 145vh; height: 145svh; }
   html.js:not([data-static]) .gate { margin-top: -10vh; margin-top: -10svh; }
   html.js:not([data-static]) .why-stage { align-content: start; padding-top: max(5.5rem, 12vh); }
-  .hero-role, .hero-hint { grid-column: 1 / -1; }
-  .hero-hint { margin-top: .2rem; font-size: var(--body); }
+  .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(14rem, 1fr) auto auto; column-gap: 1rem; }
+  .hero h1 { font-size: min(19.5vw, 13vh); }
+  .hero-roles { grid-area: 2 / 1 / 3 / -1; margin-top: .9rem; font-size: clamp(1rem, 2.6vw, 1.75rem); }
+  .hero-room { grid-area: 3 / 1 / 4 / -1; margin-top: .5rem; }
+  .hero-para { grid-area: 4 / 1; max-width: 33em; font-size: clamp(1rem, 2.5vw, 1.6rem); }
+  .hero-say { grid-area: 5 / 1 / 6 / -1; font-size: clamp(.8125rem, 2.3vw, 1.5rem); align-content: start; min-height: 4.2em; }
+  .hero-next { position: relative; grid-area: 4 / 2; top: auto; right: auto; align-self: start; justify-self: center; margin: 0 .5rem 1.4rem .9rem; }
+  .hero-next span { right: auto; top: calc(100% + .4rem); font-size: var(--small); }
+  .names small { width: 5.8em; white-space: normal; }
   html.js:not([data-static]) .gate-copy { padding-top: max(5.5rem, 11vh); }
   html.js:not([data-static]) [data-result="passed"] dt { text-wrap: balance; }
   html.js:not([data-static]) [data-result="blocked"] { top: max(5.25rem, 9.5%); }
@@ -68,9 +99,7 @@ html.js:not([data-static]) .gate-note { position: absolute; left: var(--col8); r
   html.js:not([data-static]) .gate-note { left: var(--edge); right: var(--edge); top: auto; bottom: calc(2% + 3.8rem); }
 }
 @media (min-aspect-ratio: 95/100) and (max-height: 479px) {
-  .hero { padding-top: 5rem; }
-  .hero-role, .hero-hint { margin-top: .7rem; font-size: var(--body); }
-  .hero-hint { margin-top: .2rem; white-space: nowrap; }
+  .hero-roles { margin-top: .5rem; }
   .gate { --figure: 16vh; }
   html.js:not([data-static]) .gate-copy { padding-top: 4.75rem; }
   html.js:not([data-static]) .gate-stage .actions { top: 4.75rem; column-gap: 1rem; }
@@ -97,25 +126,22 @@ html.js:not([data-static]) .gate-note { position: absolute; left: var(--col8); r
 @media (min-width: 700px) and (max-aspect-ratio: 95/100) { html.js:not([data-static]) .statement p { font-size: 9vw; } }
 @media (max-width: 370px) { .gate-stage .actions > a { padding-inline: 1rem; font-size: var(--small); } .gate-stage .actions > .link { padding-inline: 0; } }
 
-[data-static] #scene, html:not(.js) #scene, [data-static] .hero-hint, html:not(.js) .hero-hint { display: none; }
+[data-static] #scene, html:not(.js) #scene { display: none; }
 [data-static] .gate-result, html:not(.js) .gate-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3.5rem var(--gap); margin-top: clamp(3.5rem, 11vh, 7rem); }
 /* Without WebGL: pictures of the same layers, made by scripts/still.mjs. Only fetched when they are shown. */
 .still { display: none; }
 [data-static] .still, html:not(.js) .still { display: block; position: absolute; z-index: -1; inset: 3.5rem 0 0 auto; width: 44%; background: var(--still) 100% 50% / contain no-repeat; pointer-events: none; }
 .still-layer { position: absolute; inset: 0; background: inherit; }
 .hero .still { --still: url("/still/hero-light-wide.webp"); }
-[data-static] .hero .still, html:not(.js) .hero .still { inset-block-start: 4.1rem; width: 51.5%; background-position-y: 100%; }
+[data-static] .hero .still, html:not(.js) .hero .still { inset: 0 !important; width: auto !important; background-position: 50% 50%; }
 [data-theme="dark"] .hero .still { --still: url("/still/hero-dark-wide.webp"); }
 .contact .still { --still: url("/still/contact-wide.webp"); }
 @media (max-aspect-ratio: 95/100) {
   .hero .still { --still: url("/still/hero-light-tall.webp"); }
   [data-theme="dark"] .hero .still { --still: url("/still/hero-dark-tall.webp"); }
   .contact .still { --still: url("/still/contact-tall.webp"); }
-  /* Tall screens: in the room over the headline, and in the room under the links. */
-  [data-static] .still, html:not(.js) .still { position: relative; inset: auto !important; width: 100% !important; background-position: 50% 50%; }
-  [data-static] .hero, html:not(.js) .hero { grid-template-rows: minmax(11rem, 1fr) auto auto; align-content: stretch; padding-top: 4.2rem; }
-  [data-static] .hero .still, html:not(.js) .hero .still { grid-area: 1 / 1 / 2 / -1; align-self: stretch; background-position-y: 50%; }
-  [data-static] .hero h1, html:not(.js) .hero h1 { grid-row: 2; }
+  /* Tall screens: in the room under the links. */
+  [data-static] .contact .still, html:not(.js) .contact .still { position: relative; inset: auto !important; width: 100% !important; background-position: 50% 50%; }
   [data-static] .contact .still, html:not(.js) .contact .still { flex: 1 1 12rem; }
 }
 [data-static] .gate-result > div::before, html:not(.js) .gate-result > div::before { content: ""; width: 5em; height: 1em; margin-bottom: 1.5rem; font-size: clamp(1.5rem, 2.6vw, 2.75rem); background: var(--ball-red) 0 0 / 1em 1em; }

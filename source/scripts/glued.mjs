@@ -1,5 +1,5 @@
 // node scripts/glued.mjs <url> [outDir]: a finger flicks a phone whose scripts run at 30 frames a second (Low Power Mode) while the browser scrolls at 60.
-// Films the opening and measures the word tiles (3D) against the headline (page) in every picture. Fails if they part by more than 3 px. Needs python3 with OpenCV.
+// Films the opening and measures the tower (3D) against the paragraph under it (page) in every picture. Fails if they part by more than 3 px. Needs python3 with OpenCV.
 import { chromium } from "playwright-core";
 import { mkdirSync, writeFileSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -31,11 +31,11 @@ import numpy as np
 def find(img,t):
     _,v,_,p=cv2.minMaxLoc(cv2.matchTemplate(img,t,cv2.TM_CCOEFF_NORMED)); return p[1],v
 top,left=[int(v) for v in sys.argv[2:4]]
-text=a[top:top+45,left:left+150]; tiles=a[top-78:top-28,80:310]; r=[]
+text=a[top:top+45,left:left+190]; tiles=a[top-110:top-40,120:250]; r=[]
 for img in g:
     (y,v),(z,w)=find(img,text),find(img,tiles)
-    if v>.85 and w>.85: r.append((y-top,z-(top-78)))
+    if v>.85 and w>.85: r.append((y-top,z-(top-110)))
 d=[z-y for y,z in r]; m=[(a[0]!=b[0],a[1]!=b[1]) for a,b in zip(r,r[1:])]
 print(f'{len(r)} of {len(g)} pictures measured, page moved in {sum(x for x,_ in m)}, 3D in {sum(x for _,x in m)}, apart: most {max(map(abs,d))} px, in {sum(abs(x)>3 for x in d)} pictures')
 sys.exit(1 if len(r)<20 or sum(x for x,_ in m)<15 or max(map(abs,d))>3 else 0)`;
-try { console.log("ok  ", execFileSync("python3", ["-c", py, out, process.env.TOP ?? "572", "20"]).toString().trim()); } catch (e) { console.log("FAIL", e.stdout?.toString().trim(), e.stderr?.toString().slice(-300)); process.exit(1); }
+try { console.log("ok  ", execFileSync("python3", ["-c", py, out, process.env.TOP ?? "657", "20"]).toString().trim()); } catch (e) { console.log("FAIL", e.stdout?.toString().trim(), e.stderr?.toString().slice(-300)); process.exit(1); }
