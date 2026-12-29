@@ -1,26 +1,30 @@
-/* The loader: a steel ring turns to face you on black. When the page is ready its dark blades open, and the opening screen is inside. */
-.loader { display: none; }
+/* The loader: the page's object, closed, seen from above on black. A light runs round its edge until the page is ready; then it opens and the way in is down through its middle. */
+.loader { --side: min(100vh, 117.24vw); display: none; }
+@supports (width: 1cqh) { .loader { --side: min(100cqh, 117.24cqw); } }
 /* The animation called give-up hides it if no script ever takes it over. */
-[data-loading] .loader { position: fixed; z-index: 50; inset: 0; display: block; container-type: size; overflow: hidden; color: #f4f1eb; pointer-events: none; animation: give-up 0s 7s forwards; }
+[data-loading] .loader { position: fixed; z-index: 50; inset: 0; display: block; container-type: size; overflow: hidden; background: #000; color: #f4f1eb; pointer-events: none; animation: give-up 0s 7s forwards; }
 [data-loading] .loader.held { animation: none; }
-[data-loading="wait"] .loader { background: #000; }
-/* The ring and the blades are drawn live on the canvas (src/iris.ts). .film is a picture of the closed iris, only for browsers without WebGL. */
-/* cqmin is the part of the screen that shows; on a phone vmin also counts what the address bar covers. */
-/* Centred by margins, not by a transform: that would leave it between pixels, and blurred. */
-.film { position: absolute; inset: 0; margin: auto; width: 82.9vmin; width: 82.9cqmin; height: 82.9vmin; height: 82.9cqmin; visibility: hidden; opacity: 0; }
-.film img { display: block; width: 100%; height: 100%; }
-/* The page is already behind the closed blades a moment before they open. */
-.loader.clear { background: none; }
-/* Without WebGL the picture itself grows, and src/iris.ts cuts the opening out of the loader. */
-.loader.flat { background: #000; }
-.loader.flat .film { visibility: visible; will-change: transform, opacity; }
-.loader.flat canvas { display: none; }
+/* .film is a picture of the first frame: there before any script, and all there is without WebGL. The live canvas (src/opening.ts) comes in over it. */
+/* Its side goes with s in src/opening.ts. Placed by left and top, not by a transform: that would leave it between pixels, and blurred. */
+.film { position: absolute; left: calc(50% - var(--side) / 2); top: calc(50% - var(--side) / 2); width: var(--side); height: var(--side); }
+.film img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
+.film .in { opacity: 1; transition: opacity .25s; }
+.film img:not([src]) { display: none; }
+/* The edge with light all round. Only the part the light has reached shows. */
+.film .lit { --ray: conic-gradient(from var(--at, 0deg) at 50% 45%, #000, transparent 38deg 322deg, #000); -webkit-mask-image: var(--ray); mask-image: var(--ray); }
+.loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.loader.turn canvas { opacity: 1; }
+/* The canvas is black by itself, and clear where the page shows. */
+[data-loading] .loader.clear { background: none; }
+.loader.clear .film { visibility: hidden; }
+[data-loading] .loader.flat { background: #000; }
+.loader.flat .film { visibility: visible; will-change: transform; }
+.loader.flat canvas { opacity: 0; }
 /* Pictures of the page, painted early and unseen (src/loader.ts). */
 .loader .early { position: absolute; top: 0; left: 0; opacity: .001; }
 [data-loading="open"] .loader .early { display: none; }
-.loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.loader-name { position: absolute; top: calc(50% + 39.5vmin); left: 0; right: 0; text-align: center; font: var(--heavy) var(--lead)/1.2 var(--sans); letter-spacing: -.035em; animation: loader-name .6s .45s both; }
-.live .loader-name { animation: loader-name-out .35s both; }
+.loader-name { position: absolute; top: calc(50% + var(--side) * .36); left: 0; right: 0; text-align: center; font: var(--heavy) var(--lead)/1.2 var(--sans); letter-spacing: -.035em; animation: loader-name .6s .3s both; }
+.live .loader-name { animation: loader-name-out .3s both; }
 @keyframes loader-name { from { opacity: 0; } }
 @keyframes loader-name-out { to { opacity: 0; } }
 @keyframes give-up { to { visibility: hidden; } }

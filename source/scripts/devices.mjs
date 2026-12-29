@@ -15,7 +15,7 @@ const visit = async ([name, o]) => {
   for (const [i, place] of places.entries()) {
     const [s, f = 0] = place.split("+");
     await p.evaluate(([s, f]) => scrollTo({ top: scrollY + document.querySelector(s).getBoundingClientRect().top + f * innerHeight, behavior: "instant" }), [s, f]); await p.waitForTimeout(place === "#agentgate+1" ? 2600 : 900);
-    if (s === "#agentgate" && !await p.$$eval(".gate-stage .actions a", (as) => as.every((a) => { const r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }))) wrong.push(`dead link at ${place}`);
+    if (s === "#agentgate" && !await p.$$eval(".gate-stage .actions a", (as) => as.every((a) => { const r = a.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight || a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }))) wrong.push(`dead link at ${place}`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) wrong.push(`${over}px sideways at ${place}`);
     await p.screenshot({ path: `${out}/${name.replace(/\W+/g, "-")}-${String(i).padStart(2, "0")}.jpg`, type: "jpeg", quality: 75, scale: "css" });
   }

@@ -1,23 +1,24 @@
 import "./styles/loader.css";
-import { createFlat, createIris, type Iris } from "./iris";
+import { sharpness } from "./sharp";
+import { createFlat, createOpening, type Opening } from "./opening";
 
 const root = document.documentElement;
-// START_BY, LONGEST and GIVE_UP count from the moment the page was asked for. The ring starts to turn when the page is ready, or at START_BY;
-// after LONGEST the page opens as soon as the turn is over, whatever is still missing. GIVE_UP is when loader.css hides a loader no script has taken over.
-// The turn takes TURN and the opening OPEN, counted in frames that were really drawn: a slow frame counts as FRAME at most, so a slow phone takes
+// LONGEST and GIVE_UP count from the moment the page was asked for. The light runs round the object from the first moment, once at least, and on until the page is ready;
+// that means words, pictures and every 3D scene drawn once, so nothing is left to load or build while somebody scrolls. After LONGEST it opens whatever is still missing. GIVE_UP is when loader.css hides a loader no script has taken over.
+// One lap takes LAP and the way in OPEN, counted in frames that were really drawn: a slow frame counts as FRAME at most, so a slow phone takes
 // longer and never skips a part. A device that is slow all the time (SLOW frames over 60 ms, close together) gets the light version, at its real speed.
-const START_BY = 3000, LONGEST = 4500, GIVE_UP = 6500, TURN = 1900, OPEN = 1700, FRAME = 34, SLOW = 3, FAR = 0.62, SPIN = 0.6;
-// The page is behind the closed blades for REST before they open. The large pictures may hold up the start for PICTURES at most.
-const REST = 120, PICTURES = 900;
+const LONGEST = 12000, GIVE_UP = 6500, LAP = 1100, OPEN = 2400, FRAME = 34, SLOW = 3, FAR = 0.46;
+// The page is behind the closed object for REST before it opens, and for CHECK frames, to see if the device is fast enough.
+const REST = 120, CHECK = 5;
 let announce = () => {};
 /** Resolves when the opening starts to show: at once if there is no loader. */
 export const opened = new Promise<void>((done) => { announce = done; });
 export const waiting = () => root.dataset.loading === "wait";
 const after = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-/** The two large pictures of real products: fetched and unpacked early, so the page does not stop when they come into view. */
+/** The large pictures of real products: fetched and unpacked early, so the page does not stop when they come into view. */
 function prepare(over?: HTMLElement) {
-  const pictures = document.querySelectorAll<HTMLImageElement>(".shipped .screen img, .reader .crop:first-child img");
+  const pictures = document.querySelectorAll<HTMLImageElement>(".shipped .screen img, .reader .crop:first-child img, .reader .glass img");
   return Promise.all([...pictures].map(async (img) => {
     img.loading = "eager";
     await img.decode().catch(() => {});
@@ -49,7 +50,7 @@ function hold() {
   return () => { on.abort(); for (const el of parts) el.inert = false; history.scrollRestoration = "auto"; };
 }
 
-/** `data-loading` is set in the head of index.html, before the first paint. Once the ring moves, it plays to the end. */
+/** `data-loading` is set in the head of index.html, before the first paint. Once the light moves, it plays to the end. */
 export function initLoader() {
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!waiting()) { announce(); if (!saving) addEventListener("load", () => setTimeout(() => prepare(), 600)); return; }
@@ -58,24 +59,25 @@ export function initLoader() {
   const release = hold();
   loader.classList.add("held");
 
-  let iris: Iris | null = null, drawn = false, flat = false, slow = 0;
-  const ring = new Image();
-  ring.src = "./loader/ring.webp";
-  ring.decode().then(() => { if (flat) return; iris = createIris(loader.querySelector("canvas")!, ring); iris?.turn(0); }).catch(() => {}).then(() => { drawn = true; });
-
   let ready = false;
   const scene = new Promise((done) => document.addEventListener("sceneready", done, { once: true }));
-  Promise.all([scene, document.fonts.ready, saving ? null : Promise.race([scene.then(() => prepare(loader)), scene.then(() => after(PICTURES))])]).then(() => { ready = true; });
+  Promise.all([scene, document.fonts.ready, saving ? null : prepare(loader)]).then(() => { ready = true; });
 
-  let stage: "load" | "turn" | "live" | "open" = "load", last = 0, angle = 0, speed = 0, turned = 0, t = 0, placed = 0, parts: HTMLElement[] = [];
+  let view: Opening | null = null, flat = false, slow = 0, sharp = sharpness(), stage: "load" | "turn" | "open" = "load", last = 0, laps = 0, t = 0, placed = 0, seen = 0, near = 0, shown = false, parts: HTMLElement[] = [];
   // Every part of the opening screen grows from the middle of the screen, so they move as one picture.
   const aim = () => {
     for (const el of parts) el.style.transform = "";
     for (const el of parts) { const r = el.getBoundingClientRect(); el.style.transformOrigin = `${innerWidth / 2 - r.left}px ${innerHeight / 2 - r.top}px`; }
   };
-  // Late, refused or taken away: the same zoom is done without WebGL. There is no path that only fades.
-  const ensure = () => { if (iris && (flat || (!iris.lost() && slow < SLOW))) return iris; iris?.free(); flat = true; loader.classList.add("flat"); return iris = createFlat(loader); };
-  // Everything the opening needs, done while the blades are still closed.
+  // Refused, taken away or too slow: the same zoom is done with a picture. There is no path that only fades. On the way in only a lost canvas changes it, because a change would show.
+  const ensure = () => {
+    if (view && (flat || (!view.lost() && (slow < SLOW || stage === "open")))) return view;
+    if (!view) view = createOpening(loader.querySelector("canvas")!);
+    else { if (view.lost()) loader.querySelector("canvas")!.remove(); view.free(); view = null; } // a lost canvas may show white
+    if (!view) { flat = true; loader.classList.add("flat"); view = createFlat(loader); }
+    return view;
+  };
+  // Everything the opening needs, done while the object is still closed.
   const place = (now: number) => {
     placed = now;
     parts = [...document.querySelectorAll<HTMLElement>("#scene, .hero > *")];
@@ -92,34 +94,40 @@ export function initLoader() {
     loader.remove();
     release();
     announce();
-    iris?.free();
+    view?.free();
   };
   const step = (now: number) => {
-    const real = last ? now - last : 0, dt = Math.min(flat ? 200 : FRAME, real); last = now;
-    // Nothing starts while the page is still being built: that work would make the ring stutter.
-    if (stage === "load" && (drawn ? ready || performance.now() > START_BY : performance.now() > LONGEST)) { stage = "turn"; loader.classList.add("turn"); }
-    else if (stage !== "load") slow = real > 60 ? slow + 1 : Math.max(0, slow - 0.2);
-    if (stage === "turn") {
-      turned = Math.min(1, turned + dt / TURN);
-      ensure().turn(turned);
-      if (turned === 1) { stage = "live"; loader.classList.add("live"); }
-    } else if (stage === "live" && placed && now - placed >= REST) {
-      stage = "open";
-      root.dataset.loading = "open";
-      try { sessionStorage.opened = "1"; } catch { /* private mode: it plays again next time */ }
-      announce();
+    const real = last ? now - last : 0, dt = Math.min(flat ? 350 : FRAME, real); last = now;
+    if (stage === "load") {
+      // The first frame shows the picture, the second starts the live one in the same place.
+      if (real) { ensure().turn(0); stage = "turn"; loader.classList.add("turn"); }
+      return void requestAnimationFrame(safe);
     }
-    if (!placed && stage !== "load" && (ready || performance.now() > LONGEST)) place(now);
-    if (stage === "open") t = Math.min(1, t + dt / OPEN);
-    if (t === 1) return end();
-    if (stage === "live" || stage === "open") {
-      // The blades turn from the end of the ring's turn until the camera is through, so nothing stands still in between.
-      speed += (SPIN - speed) * (1 - Math.exp(-dt / 300));
-      angle += speed * dt / 1000;
-      const open = ensure().draw(t, angle);
-      // Never smaller than the opening, or the edge of the 3D picture would show in it.
-      const scale = `scale(${Math.min(1, Math.max(FAR, open * 1.05 / (Math.min(innerWidth, innerHeight) / 2 - 2)))})`;
-      for (const el of parts) el.style.transform = scale;
+    // Building the page and drawing its scenes for the first time makes slow frames on any device. Only those after that say something about the device.
+    slow = !ready ? 0 : real > 60 ? slow + 1 : Math.max(0, slow - 0.2);
+    // The scenes have been timed by now: the way in is drawn as sharp as they are.
+    if (ready && !placed) sharp = sharpness();
+    laps += dt / LAP;
+    if (stage === "turn") {
+      ensure().turn(laps, sharp);
+      // Not before the canvas has covered the picture.
+      if ((ready || performance.now() > LONGEST) && !placed && laps > 0.4) place(now);
+      if (placed) seen++;
+      if (laps >= 1 && placed && now - placed >= REST && seen >= CHECK) {
+        stage = "open";
+        loader.classList.add("live");
+        root.dataset.loading = "open";
+        try { sessionStorage.opened = "1"; } catch { /* private mode: it plays again next time */ }
+      }
+    }
+    if (stage === "open") {
+      t = Math.min(1, t + dt / OPEN);
+      // The page starts to draw just before it can be seen.
+      if (!shown && t > 0.08) { shown = true; announce(); }
+      if (t === 1) return end();
+      // The opening screen always reaches past the opening, or the edge of the 3D picture would show in it. It slows down to a stop at its own size.
+      near = Math.max(near, Math.min(1, ensure().draw(t, laps, sharp) * 1.03 / (Math.min(innerWidth, innerHeight) / 2 - 2)));
+      for (const el of parts) el.style.transform = `scale(${1 - (1 - FAR) * (1 - near) ** 2})`;
     }
     requestAnimationFrame(safe);
   };

@@ -9,7 +9,7 @@
   .sideways .rail { display: flex; width: max-content; height: 100%; will-change: transform; }
   .sideways .rail > section { flex: none; height: 100%; min-height: 0; }
   .sideways .prooffit { width: 100vw; }
-  /* Narrower than the screen, so the first sphere of GuardNet shows beside it. */
+  /* Narrower than the screen, so the first part of GuardNet shows beside it. */
   .sideways .reader { width: 90vw; }
   .sideways .reader .hold { position: relative; height: 100%; min-height: 0; }
   .sideways .reader .hold > .shot { right: 0; border-radius: 1rem 1rem 0 0; }

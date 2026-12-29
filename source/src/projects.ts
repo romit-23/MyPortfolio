@@ -29,7 +29,7 @@ function initClaim() {
   const claim = document.querySelector<HTMLElement>(".prooffit .claim"), stop = document.querySelector<HTMLElement>(".prooffit");
   if (!claim || !stop) return;
   claim.classList.add("unread");
-  // One dot for each tested line, taken from the result itself.
+  // One layer for each tested line, taken from the result itself.
   const tally = document.querySelector<HTMLElement>(".tally")!;
   for (const dd of tally.querySelectorAll("dd")) {
     const [hit, all] = dd.textContent!.match(/\d+/g)!.map(Number), dots = document.createElement("span");
@@ -49,7 +49,7 @@ function initClaim() {
 // Centres of the three places worth a closer look, in the 1600 x 1000 screen: a highlight, its comment, the AI tab.
 const LOOK = [[398, 435], [1338, 182], [1450, 100]], ZOOM = 2.1;
 
-/** While the screen is held, a magnifier rolls over the real screen and stops at three places. */
+/** While the screen is held, a magnifier moves over the real screen and stops at three places. */
 function initLook() {
   const section = document.querySelector<HTMLElement>(".reader"), shot = section?.querySelector<HTMLElement>(".shot"), lens = shot?.querySelector<HTMLElement>(".lens");
   const roomy = matchMedia("(min-width: 1000px) and (min-height: 520px)");
@@ -62,7 +62,7 @@ function initLook() {
     const cx = plate.left - box.left + x * k, cy = plate.top - box.top + y * k;
     const left = Math.min(shot.offsetWidth - w - edge, Math.max(edge, cx - w / 2)), top = Math.min(shot.offsetHeight - lens.offsetHeight - edge, Math.max(edge, cy - h / 2));
     lens.style.transform = `translate(${left}px, ${top}px)`;
-    lens.style.setProperty("--turn", `${left / (w / 24)}rad`);
+    lens.style.setProperty("--turn", `${at * 90}deg`);
     img.style.width = `${1600 * k * ZOOM}px`;
     img.style.transform = `translate(${glass.clientWidth / 2 - x * k * ZOOM}px, ${glass.clientHeight / 2 - y * k * ZOOM}px)`;
     says.forEach((b, i) => b.classList.toggle("on", i === at));
@@ -115,21 +115,21 @@ function initPayments() {
   const field0 = document.createElement("canvas");
   let grid: Grid, key = "", goal = calm.matches ? 1 : 0, found = goal, last = 0, frame = 0;
 
-  // Each dot is a small lit sphere.
-  const sprite = (light: string, colour: string, size: number) => {
-    const s = document.createElement("canvas");
+  // Each stud from above: a lit brass top in a steel rim.
+  const sprite = (light: string, colour: string, rim: string, size: number) => {
+    const s = document.createElement("canvas"), c = s.getContext("2d")!, mid = size / 2;
     s.width = s.height = size;
-    const c = s.getContext("2d")!;
-    const lit = c.createRadialGradient(size * .34, size * .28, 0, size / 2, size / 2, size * .62);
+    const disc = (r: number, fill: string | CanvasGradient) => { c.fillStyle = fill; c.beginPath(); c.arc(mid, mid, r, 0, 7); c.fill(); };
+    const lit = c.createLinearGradient(size * .2, 0, size * .7, size);
     lit.addColorStop(0, light); lit.addColorStop(1, colour);
-    c.fillStyle = lit;
-    c.beginPath(); c.arc(size / 2, size / 2, size / 2, 0, 7); c.fill();
+    disc(mid, rim);
+    disc(mid * .66, lit);
     return s;
   };
 
   const draw = () => {
     const { pitch, dot, cols, rows, w, h } = grid;
-        const fade = 1 - .64 * Math.min(1, found / .4);
+    const fade = 1 - .5 * Math.min(1, found / .4);
     // Found one after another, in the order they are listed.
     const red = new Set(FRAUD.slice(0, Math.floor(Math.max(0, found - .2) / .08 + .001)).map(([x, y]) => {
       const cx = Math.round(x * (cols - 1));
@@ -140,8 +140,8 @@ function initPayments() {
     ctx.globalAlpha = fade;
     ctx.drawImage(field0, 0, 0);
     ctx.globalAlpha = 1;
-    // Red dots are a little larger, by whole pixels on each side, so they can be found.
-    const grow = Math.max(1, Math.round(dot * .5)), fraud = sprite("#ff8a68", "#d9330f", dot + 2 * grow);
+    // Red studs are a little larger, by whole pixels on each side, so they can be found.
+    const grow = Math.max(1, Math.round(dot * .5)), fraud = sprite("#ff8a68", "#d9330f", "#ff5a30", dot + 2 * grow);
     for (const i of red) {
       const x = (i % cols) * pitch, y = Math.floor(i / cols) * pitch;
       ctx.clearRect(x, y, dot, dot);
@@ -149,16 +149,16 @@ function initPayments() {
     }
   };
 
-  // The plain dots never change, so all of them are drawn once and reused as one picture.
+  // The plain studs never change, so all of them are drawn once and reused as one picture.
   const drawField = () => {
-    const { pitch, dot, cols, rows, w, h } = grid, plain = sprite("#fff", "#676a70", dot), c2 = field0.getContext("2d")!;
+    const { pitch, dot, cols, rows, w, h } = grid, plain = sprite("#e2b673", "#a87a3a", "#85898f", dot), c2 = field0.getContext("2d")!;
     field0.width = canvas.width; field0.height = canvas.height;
     for (let r = 0; r < rows; r++) for (let c = r < h ? w : 0; c < cols; c++) c2.drawImage(plain, c * pitch, r * pitch);
   };
 
   const layout = () => {
     const dpr = devicePixelRatio || 1, box = field.getBoundingClientRect(), text = words.getBoundingClientRect();
-    // Beside GuardNet the dots grow until they fill the height that is left.
+    // Beside GuardNet the studs grow until they fill the height that is left.
     const own = field.parentElement!, all = own.getBoundingClientRect(), after = Math.max(...[...own.children].map((e) => e.getBoundingClientRect().bottom));
     const room = run.on ? all.bottom - parseFloat(getComputedStyle(own).paddingBottom) - after + box.height : 0;
     const next = [box.width, text.width, text.height, dpr, Math.round(room)].join();
@@ -175,7 +175,7 @@ function initPayments() {
     drawField();
     canvas.style.width = `${canvas.width / dpr}px`;
     canvas.style.height = `${canvas.height / dpr}px`;
-    // Start on a whole device pixel, or every dot is smeared over two.
+    // Start on a whole device pixel, or every stud is smeared over two.
     canvas.style.marginLeft = `${Math.round(box.left * dpr) / dpr - box.left}px`;
     draw();
   };

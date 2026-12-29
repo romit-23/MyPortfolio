@@ -18,13 +18,13 @@ export function initPerson() {
 }
 
 function initBar(top: HTMLElement, main: HTMLElement) {
-  // The marker rests under the current place and rolls to whichever one is pointed at.
+  // The marker rests under the current place and slides to whichever one is pointed at.
   const marker = find(".marker"), name = find(".name"), work = find(".work-button");
   const places = [name, work, ...top.querySelectorAll<HTMLElement>(".place")];
   let current: HTMLElement = name;
   const rest = () => {
     const r = (places.find((p) => p.matches(":hover, [aria-expanded=true]")) ?? current).getBoundingClientRect();
-    if (r.width) marker.style.setProperty("--x", `${Math.round(r.left + r.width / 2 - 8)}`);
+    if (r.width) marker.style.setProperty("--to", `${Math.round(r.left + r.width / 2)}`);
   };
   for (const p of places) for (const type of ["pointerenter", "pointerleave"]) p.addEventListener(type, rest);
   new MutationObserver(rest).observe(work, { attributeFilter: ["aria-expanded"] });

@@ -47,5 +47,14 @@ initProjects();
 initPerson();
 initSpine();
 initStill();
+// A direct link: the browser picks its place before the fonts are in, and the page then changes height. Go there again, unless the visitor has moved.
+const aim = location.hash && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate" ? location.hash.slice(1) : "";
+if (aim) {
+  let mine = true;
+  const land = () => { if (mine) document.getElementById(aim)?.scrollIntoView({ behavior: "instant" }); };
+  for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(e, () => { mine = false; }, { passive: true, once: true });
+  document.fonts.ready.then(land);
+  document.addEventListener("sceneready", () => { land(); mine = false; }, { once: true });
+}
 // The 3D loads after the words, and the page is complete without it.
 import("./scene/index").then((m) => m.initScene()).catch(() => { document.documentElement.dataset.static = ""; document.dispatchEvent(new Event("sceneready")); });

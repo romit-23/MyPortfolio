@@ -26,8 +26,8 @@
 <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
-<div class="loader" aria-hidden="true"><canvas></canvas><div class="film"><img alt="" width="1080" height="1080"></div><span class="loader-name">Romit Addagatla</span></div>
-<script>if (document.documentElement.dataset.loading) { const ring = new Image(); ring.fetchPriority = "high"; ring.src = "./loader/ring.webp"; document.querySelector(".loader img").src = "./loader/iris.webp"; }</script>
+<div class="loader" aria-hidden="true"><div class="film"><img alt="" width="1620" height="1620"><img class="lit" alt="" width="1620" height="1620"></div><canvas></canvas><span class="loader-name">Romit Addagatla</span></div>
+<script>if (document.documentElement.dataset.loading) { const film = document.querySelector(".film img"); film.fetchPriority = "high"; film.onload = () => { film.className = "in"; }; film.src = "./loader/closed.webp"; }</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <canvas id="scene" aria-hidden="true"></canvas>
 <!-- section:header -->

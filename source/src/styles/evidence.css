@@ -25,15 +25,15 @@
 .blocked .of { font-size: var(--title); letter-spacing: -.03em; }
 .blocked .meaning { grid-row: 4; margin-top: clamp(1rem, 3vh, 2.25rem); max-width: 32ch; }
 
-/* The real dashboard, as wide as the page. One sphere stands beside each version: red if the gate blocked it. */
+/* The real dashboard, as wide as the page. One layer stands beside each version: red and cracked if the gate blocked it. */
 .shipped { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-content: center; min-height: 100vh; min-height: 100svh; padding-block: calc(var(--bar) + .5rem) clamp(1.5rem, 4vh, 3.5rem); }
 .shipped h2 { grid-column: 1 / -1; grid-row: 1; max-width: calc(100% - 31rem); }
 .shipped .lead { grid-column: 1 / -1; grid-row: 2; max-width: none; margin-top: .6rem; }
 .shipped .actions { grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start; }
 .versions { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--gap); margin-top: clamp(1rem, 3vh, 2rem); }
 .verdicts { position: relative; }
-.verdicts i { position: absolute; width: 100%; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: var(--ball-plain); }
-.verdicts .hit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ball-red); transition: scale .5s calc(var(--i) * 90ms) cubic-bezier(.3,1.6,.5,1); }
+.verdicts i { position: absolute; left: 50%; width: min(100%, 3vw); aspect-ratio: 1; translate: -50% -50%; background: var(--ball-plain) center / contain no-repeat; }
+.verdicts .hit::after { content: ""; position: absolute; inset: 0; background: var(--ball-red) center / contain no-repeat; transition: scale .5s calc(var(--i) * 90ms) cubic-bezier(.3,1.6,.5,1); }
 .verdicts.unread .hit::after { scale: 0; }
 .screen { display: block; overflow: hidden; border-radius: .8rem; cursor: zoom-in; }
 .screen img { display: block; width: 100%; height: auto; }
@@ -50,8 +50,8 @@
 .interval .mark { top: 2rem; bottom: 2rem; width: 1px; background: var(--fg); }
 .interval i.limit { left: 64.286%; }
 .interval i.zero { right: 0; }
-.interval .dot { top: 50%; left: 50%; width: 4.2rem; aspect-ratio: 1; border-radius: 50%; background: var(--signal); translate: -50% -50%; }
-html[data-scene]:not([data-static]) .interval .dot { opacity: 0; }  /* the real sphere stands here */
+.interval .dot { top: 50%; left: 50%; width: 4.2rem; aspect-ratio: 1; background: var(--ball-red) center / contain no-repeat; translate: -50% -50%; }
+html[data-scene]:not([data-static]) .interval .dot { opacity: 0; }  /* the real layer stands here */
 .interval .scale span { font-size: var(--body); line-height: 1.25rem; white-space: nowrap; }
 .interval .low, .interval .high { top: 1.25rem; }
 .interval .high { left: 85.714%; translate: -100%; }
@@ -66,7 +66,7 @@ html[data-scene]:not([data-static]) .interval .dot { opacity: 0; }  /* the real 
 .limits ul { grid-column: 5 / -1; display: grid; gap: 1.1rem; }
 .limits li { max-width: 36em; font-size: var(--lead); line-height: 1.36; text-wrap: pretty; }
 
-/* The change rolls from zero to where it was measured, then the interval opens around it. */
+/* The change slides from zero to where it was measured, then the interval opens around it. */
 @supports (animation-timeline: view()) {
   html:not([data-calm]) .interval .scale { container-type: inline-size; view-timeline: --interval; }
   html:not([data-calm]) .interval .dot { animation: roll both cubic-bezier(.2,.7,.3,1); animation-timeline: --interval; animation-range: entry 20% cover 28%; }
@@ -92,6 +92,7 @@ html[data-scene]:not([data-static]) .interval .dot { opacity: 0; }  /* the real 
   .shipped .button { grid-column: 1 / -1; justify-self: start; }
   .versions { column-gap: .8rem; margin-right: calc(var(--edge) * -1); }
   .screen { border-radius: .8rem 0 0 .8rem; }
+  .verdicts i { width: min(100%, 6.4vw); }
   .screen img { width: 236%; max-width: none; }  /* version, model and verdict; a tap opens the rest */
   .blocked-top { display: block; }
   .blocked .lead { margin-top: .75rem; }

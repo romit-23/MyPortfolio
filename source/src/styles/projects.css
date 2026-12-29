@@ -5,7 +5,7 @@
 :is(.prooffit, .guardnet, .fraud) > * { grid-column: 1 / -1; }
 :is(.prooffit, .fraud) .actions { grid-row: 1; grid-column: 7 / -1; justify-self: end; align-self: start; }
 
-/* ProofFit, on paper: the false resume line as wide as the page, then every tested line as a sphere. */
+/* ProofFit, on paper: the false resume line as wide as the page, then every tested line as a small layer. */
 .prooffit { min-height: 100vh; min-height: 100svh; align-content: space-between; row-gap: 1rem; padding-block: calc(var(--bar) + .4rem) clamp(1rem, 3vh, 3.5rem); }
 .prooffit h2 { grid-row: 1; grid-column: 1 / 7; font-size: var(--display); margin-left: -.045em; }
 .prooffit .lead { max-width: none; margin-top: -.5rem; }
@@ -21,9 +21,11 @@
 .tally dt { display: flex; flex-direction: column-reverse; justify-content: flex-end; font-size: var(--small); font-weight: 500; line-height: 1.35; }
 .tally dd { font-size: var(--title); font-weight: var(--heavy); line-height: 1.1; letter-spacing: -.035em; white-space: nowrap; }
 .dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: .2rem; margin-block: .5rem .6rem; }
-.dots i { position: relative; aspect-ratio: 1; border-radius: 50%; background: var(--ball-plain); }
-.dots .hit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ball-red); scale: 0; transition: scale .5s calc(var(--i) * 35ms) cubic-bezier(.3,1.6,.5,1); }
-.tally > div:last-child .hit::after { background: radial-gradient(circle at 32% 26%, #77726a 0, #2c2924 45%, #0c0b09 100%); }  /* honest lines: never red */
+/* Whole pixels, so all layers in a row are the same size. */
+@supports (width: round(down, 1px, 1px)) { .dots { grid-template-columns: repeat(20, round(down, (100% - 3.8rem) / 20, 1px)); justify-content: space-between; column-gap: 0; } }
+.dots i { position: relative; aspect-ratio: 1; background: var(--ball-plain) center / contain no-repeat; }
+.dots .hit::after { content: ""; position: absolute; inset: 0; background: var(--ball-red) center / contain no-repeat; scale: 0; transition: scale .5s calc(var(--i) * 35ms) cubic-bezier(.3,1.6,.5,1); }
+.tally > div:last-child .hit::after { background-image: var(--glass); }  /* honest lines: never red */
 .counted .hit::after { scale: 1; }
 .tested .fine { margin-top: .9rem; }
 
@@ -42,7 +44,7 @@
 .crop.margin { display: none; }
 .plate { position: absolute; top: 0; left: 0; display: block; width: calc(1600 / var(--sw) * 100%); transform: translate(calc(var(--x) / -1600 * 100%), calc(var(--y) / -1000 * 100%)); }
 .plate img { display: block; width: 100%; height: auto; }
-/* The magnifier: a steel ring over the sharp screen, with a label the small sphere rolls along with. */
+/* The magnifier: a steel ring over the sharp screen, with a label whose small layer makes a quarter turn at each stop. */
 .lens { display: none; position: absolute; top: 0; left: 0; width: 34vw; opacity: 0; transition: transform 1s cubic-bezier(.6,0,.15,1), opacity .3s; pointer-events: none; }
 .lens.on { opacity: 1; }
 .lens .glass { position: relative; display: block; height: 8.25rem; border: .55rem solid #b9bdc4; border-radius: 99rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #0003, 0 .8rem 2rem #0005; scale: .5; transition: scale .6s var(--ease); }
@@ -51,12 +53,10 @@
 .lens .says { position: relative; display: grid; align-items: center; width: fit-content; min-height: 2.6rem; margin: .5rem auto 0; padding: 0 1.2rem 0 2.5rem; border-radius: 99px; background: #131417; color: #eff0f2; font-weight: var(--heavy); letter-spacing: -.02em; }
 .lens b { grid-area: 1 / 1; font-weight: inherit; white-space: nowrap; opacity: 0; transition: opacity .25s; }
 .lens b.on { opacity: 1; transition-delay: .55s; }
-.lens .ball { position: absolute; left: .8rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; overflow: hidden; background: var(--steel); }
-.lens .ball span { position: absolute; inset: 0; rotate: var(--turn, 0rad); transition: rotate 1s cubic-bezier(.6,0,.15,1); }
-.lens .ball span::before { content: ""; position: absolute; left: 55%; top: -30%; width: 160%; height: 160%; border: 1.5px solid #2a2b2f; border-radius: 50%; }
+.lens .layer { position: absolute; left: .8rem; width: 1.15rem; height: 1.15rem; background: var(--brass) center / contain no-repeat; rotate: var(--turn, 0deg); transition: rotate 1s cubic-bezier(.6,0,.15,1); }
 .reader.tour .lens { display: block; }
 
-/* GuardNet, a row on black: one sphere rolls through seven frames, as the model reads a clip. */
+/* GuardNet, a row on black: one part passes through seven frames, as the model reads a clip. */
 .guardnet { row-gap: 0; padding-block: var(--air) calc(var(--air) * .6); }
 .frames { display: block; height: clamp(7rem, 24vh, 15rem); margin-bottom: clamp(1.25rem, 4vh, 3rem); }
 html:not([data-scene]) .frames, [data-static] .frames { display: none; }
@@ -72,7 +72,7 @@ html:not([data-scene]) .frames, [data-static] .frames { display: none; }
 .how .lead + p { margin-top: .6rem; color: var(--mute); }
 .guardnet .actions { grid-column: 4 / -1; margin-top: 1.4rem; }
 
-/* Fraud, a row on black: 7,692 small spheres, ten of them red. */
+/* Fraud, a row on black: 7,692 small studs, ten of them red. */
 .fraud { padding-block: calc(var(--air) * .6) var(--air); }
 .fraud h2 { position: relative; z-index: 1; grid-row: 1; grid-column: 1 / 7; }
 .fraud .field { position: relative; margin: 1.5rem 0 1rem; }

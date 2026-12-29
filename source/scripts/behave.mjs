@@ -86,7 +86,7 @@ const checks = [
     await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : get.call(this, t, ...a); }; });
     await p.goto(url); await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(500);
     const shown = await p.$$eval(".still", (s) => s.every((e) => e.offsetHeight > 300 && getComputedStyle(e).backgroundImage.includes("still/")));
-    ok(`spheres are there without WebGL, ${theme}`, shown && got.includes(`200hero-${theme}-${o.isMobile ? "tall" : "wide"}.webp`), got.join());
+    ok(`the object is there without WebGL, ${theme}`, shown && got.includes(`200hero-${theme}-${o.isMobile ? "tall" : "wide"}.webp`), got.join());
   }),
   // The motion button works at once, keeps the place, and leaves the page exactly as a fresh load would.
   ...[{}, phone].flatMap((o) => [0, 1].map((half) => async () => {
@@ -125,39 +125,41 @@ const checks = [
     await p.focus(".switch.motion"); await p.keyboard.press("Space"); const key = await state(), q = await p.context().newPage(); await q.goto(url); const loader = await q.evaluate(() => document.documentElement.dataset.loading ?? "none");
     ok("motion follows the device until chosen, stays chosen, works by key, off has no loader", first === "false,true" && chosen === "true,false" && kept === chosen && key === first && loader === "none", [first, chosen, kept, key, loader].join(" "));
   },
-  // A tapped ball hops and lies still again; a broken one also turns red. A finger that scrolls taps nothing.
+  // A tapped layer hops and lies still again; a broken one also turns red. A finger that scrolls taps nothing.
   ...[["hero", {}], ["hero", phone], ["contact", {}], ["contact", phone], ["why", {}], ["hero", { reducedMotion: "reduce" }]].map(([place, o]) => async () => {
     const p = await open(o), quiet = !!o.reducedMotion;
     await p.evaluate((s) => scrollTo({ top: s === "hero" ? 0 : s === "contact" ? 1e7 : document.querySelector("#why").offsetTop + innerHeight * .25, behavior: "instant" }), place); await p.waitForTimeout(3000);
     await p.evaluate(() => { window.where = () => { let r; document.querySelector("#scene").dispatchEvent(new CustomEvent("where", { detail: (at, radius) => { r = { at, radius }; } })); return r; }; });
     const { at, radius } = await p.evaluate(() => where()), free = [];
     for (const a of at) if (await p.evaluate(({ x, y }) => x > 0 && x < innerWidth && y > 80 && y < innerHeight && !document.elementFromPoint(x, y)?.closest("a, button"), a)) free.push(a);
-    const hit = free.find((a) => a.id === 7) ?? free[0];
-    await p.evaluate((id) => { window.ys = []; const t0 = performance.now(), f = () => { ys.push(where().at.find((a) => a.id === id)?.y); if (performance.now() - t0 < 2500) requestAnimationFrame(f); }; f(); }, hit.id);
-    if (o.hasTouch) await p.touchscreen.tap(hit.x, hit.y); else await p.mouse.click(hit.x, hit.y);
+    // In the tower only the near edge of a layer can be seen: there a broken one is tapped, everywhere else the middle.
+    const hit = place === "hero" ? free.map((a) => ({ ...a, y: a.y + a.r * .36 })).find((a) => [3, 5, 6, 8].includes(a.id)) : free[0];
+    await p.evaluate((id) => { window.ys = []; const t0 = performance.now(), f = () => { ys.push(where().at.find((a) => a.id === id)); if (performance.now() - t0 < 2500) requestAnimationFrame(f); }; f(); }, hit.id);
+    if (o.hasTouch) await p.touchscreen.tap(hit.x, hit.y); else { await p.mouse.click(hit.x, hit.y); await p.waitForTimeout(900); await p.mouse.move(5, 400); }
     await p.waitForTimeout(3000);
-    const up = Math.round(hit.y - Math.min(...await p.evaluate(() => ys))), end = (await p.evaluate(() => where())).at.find((a) => a.id === hit.id);
-    ok(`${place} ball answers a ${o.hasTouch ? "finger" : "mouse"}${quiet ? " with reduced motion" : ""}`, (quiet ? up < 1 : up > Math.min(20, radius * .25)) && Math.hypot(end.x - hit.x, end.y - hit.y) < 2 && (place !== "hero" || end.red === 1) && !p.errors.length, `up ${up} of radius ${Math.round(radius)}, red ${end.red}`);
+    const off = place === "hero" ? hit.r * .36 : 0, up = Math.round(Math.max(...(await p.evaluate(() => ys)).filter(Boolean).map((a) => Math.hypot(a.x - hit.x, a.y + off - hit.y)))), end = (await p.evaluate(() => where())).at.find((a) => a.id === hit.id);
+    ok(`${place} layer answers a ${o.hasTouch ? "finger" : "mouse"}${quiet ? " with reduced motion" : ""}`, (quiet ? up < 1 : up > 4) && Math.hypot(end.x - hit.x, end.y + off - hit.y) < (place === "hero" && !quiet ? 30 : 14) && (place !== "hero" || end.red === 1) && !p.errors.length, `moved ${up} of radius ${Math.round(radius)}, red ${end.red}`);
   }),
   async () => {
     const p = await open(phone), cdp = await p.context().newCDPSession(p), red = () => p.evaluate(() => { let r; document.querySelector("#scene").dispatchEvent(new CustomEvent("where", { detail: (at) => { r = at; } })); return r; });
     const { x, y } = (await red()).find((a) => a.id === 7), send = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
     await send("touchStart", y); for (let i = 1; i <= 10; i++) { await send("touchMove", y - i * 12); await p.waitForTimeout(16); } await send("touchEnd"); await p.waitForTimeout(1200);
-    ok("a finger that scrolls over a ball does not tap it", await p.evaluate(() => scrollY > 50) && (await red()).every((a) => a.red === 0));
+    ok("a finger that scrolls over a layer does not tap it", await p.evaluate(() => scrollY > 50) && (await red()).every((a) => a.red === 0));
   },
   ...[{}, phone].flatMap((o) => ["#top", "#contact"].map((place) => async () => {
     const p = await (await b.newContext({ viewport: { width: 1366, height: 629 }, ...o })).newPage();
     await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : get.call(this, t, ...a); }; });
     await p.goto(url + place); await p.waitForFunction(() => !document.documentElement.dataset.loading); if (place === "#contact") await p.evaluate(() => scrollTo({ top: 1e7, behavior: "instant" })); await p.waitForTimeout(1200);
     const from = places[`${place === "#top" ? "hero" : "contact"}-${o.isMobile ? "tall" : "wide"}`], box = await p.$eval(`${place} .still`, (e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
-    const k = Math.max(box.w / from.w, box.h / from.h), [x, y] = from.at[3].slice(0, 2).map((v, i) => (i ? box.bottom - (from.h - v) * k : box.right - (from.w - v) * k));
-    if (o.hasTouch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); const hit = !!await p.$(".still-ball");
-    await p.waitForTimeout(900); ok(`${place} picture of a ball answers a ${o.hasTouch ? "finger" : "mouse"} without WebGL`, hit && !await p.$(".still-ball"));
+    const k = Math.min(box.w / from.w, box.h / from.h), across = o.isMobile ? 2 : 1, down = !o.isMobile && place === "#top" ? 1 : 2, at = from.at[Math.min(3, from.at.length - 1)];
+    const x = box.right - box.w + (box.w - from.w * k) / across + at[0] * k, y = box.bottom - box.h + (box.h - from.h * k) / down + at[1] * k;
+    if (o.hasTouch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); const hit = !!await p.$(".still-layer");
+    await p.waitForTimeout(900); ok(`${place} picture of a layer answers a ${o.hasTouch ? "finger" : "mouse"} without WebGL`, hit && !await p.$(".still-layer"));
   })),
   // Whatever is missing, the camera flies in: the opening screen grows, and the loader never just fades.
-  ...["nothing", "WebGL", "ring.webp", "iris.webp", "both pictures", "WebGL halfway"].map((what) => async () => {
+  ...["nothing", "WebGL", "lit.webp", "closed.webp", "both pictures", "WebGL halfway"].map((what) => async () => {
     const p = await (await b.newContext({ viewport: { width: 1366, height: 629 } })).newPage(), wrong = []; p.on("pageerror", (e) => /WebGL/.test(e.message) || wrong.push(e.message));
-    await p.route(/loader\/(ring|iris)/, (r) => r.request().url().includes(what) || what === "both pictures" ? r.abort() : r.continue());
+    await p.route(/loader\/(lit|closed)/, (r) => r.request().url().includes(what) || what === "both pictures" ? r.abort() : r.continue());
     await p.addInitScript((what) => {
       window.Z = []; const get = HTMLCanvasElement.prototype.getContext, all = [];
       HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (what === "WebGL" && /webgl/.test(type)) return null; const g = get.call(this, type, ...a); if (/webgl/.test(type) && this.closest(".loader")) all.push(g); return g; };
@@ -194,5 +196,8 @@ const checks = [
   ...[320, 390, 820, 1366, 1440, 1920].map((w) => async () => { const p = await open({ viewport: { width: w, height: w < 600 ? 844 : 800 } }); const r = await p.evaluate(async () => { const over = document.documentElement.scrollWidth - innerWidth; scrollTo({ top: 1e7, behavior: "instant" }); await new Promise((r) => setTimeout(r, 900)); return { over, gap: Math.round(document.querySelector("#contact").getBoundingClientRect().bottom - innerHeight) }; }); ok(`${w} wide: no sideways scroll, ends at contact`, r.over <= 0 && Math.abs(r.gap) <= 1, JSON.stringify(r)); }),
 ];
 // Four at a time: the next one starts as soon as one ends.
-try { await Promise.all(Array.from({ length: 4 }, async () => { for (let c; (c = checks.shift());) await c().catch((e) => ok("check crashed", false, e.message.slice(0, 200))); })); } finally { await b.close(); }
+// ONLY=tap runs just the checks whose code has that word, SKIP=40 leaves out the first 40, TABS=1 one after the other.
+if (process.env.ONLY) checks.splice(0, Infinity, ...checks.filter((c) => c.toString().includes(process.env.ONLY)));
+checks.splice(0, +(process.env.SKIP ?? 0)); console.log(`${checks.length} checks`);
+try { await Promise.all(Array.from({ length: +(process.env.TABS ?? 4) }, async () => { for (let c; (c = checks.shift());) await c().catch((e) => ok("check crashed", false, e.message.slice(0, 200))); })); } finally { await b.close(); }
 process.exit(bad ? 1 : 0);

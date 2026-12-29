@@ -1,351 +1,303 @@
-import { Vector3 } from "three";
-import { createView, type Ball } from "./render";
-import { BROKEN, RUN, TOTAL, clamp, clock, layout, onLane, ramp, roll, type Layout } from "./poses";
+import { BROKEN, COUNT, FONT, HEIGHT, build, clamp, layers, letter, mix, seg, soft, solid, unit, wave, wide, type Layer, type Part } from "./parts";
+import { Carry, Follow, LAND, LONE, RUN, START, beside, dot as dotPose, finished, focus, frames as framesPose, gateRun, layout, lone, pick, screen, seam, stack, statement, tower, type Box, type Group, type Layout } from "./poses";
 import { calm, onCalm } from "../calm";
 import { onTheme, theme } from "../theme";
 import { opened, waiting } from "../loader";
-import { run } from "../sideways";
+import { settle, sharpness } from "../sharp";
+import { run as side } from "../sideways";
 import { onTap } from "../tap";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-const TEN = Array.from({ length: TOTAL }, (_, i) => i).filter((i) => !BROKEN.includes(i));
-const ALL = Array.from({ length: TOTAL }, (_, i) => i);
+const ramp = (a: number, b: number, x: number) => { const t = seg(x, a, b); return t * t * (3 - 2 * t); };
+const ALL = Array.from({ length: COUNT }, (_, i) => i), FRAMES = 7, SUN = unit([-.42, .72, .55]);
 
 export function initScene() {
-  const canvas = $<HTMLCanvasElement>("#scene");
-  const hero = $("#top"), why = $("#why"), gate = $("#agentgate"), copy = $(".gate-copy"), links = $(".gate-stage .actions"), stage = $(".gate-end"), blocked = $("#blocked"), contact = $("#contact");
-  const dot = $(".interval .dot"), frames = $(".frames"), roller = $(".roller"), orb = $(".orb"), reader = $(".reader"), stackText = document.createRange();
+  const canvas = $<HTMLCanvasElement>("#scene"), root = document.documentElement;
+  const hero = $("#top"), why = $("#why"), whyStage = $(".why-stage"), gate = $("#agentgate"), copy = $(".gate-copy"), links = $(".gate-stage .actions"), stage = $(".gate-end"), blocked = $("#blocked"), contact = $("#contact");
+  const dot = $(".interval .dot"), frames = $(".frames"), roller = $(".roller"), orb = $(".orb"), reader = $(".reader"), names = $(".names"), stackText = document.createRange();
   stackText.selectNodeContents(reader.querySelector(".stack")!);
-  document.documentElement.dataset.scene = "";
+  let draw = solid(canvas);
+  if (!draw) throw new Error("no WebGL2");
+  root.dataset.scene = "";
   const words = splitWords(why.querySelector("p")!);
-  const view = createView(canvas);
 
-  let W = 1, H = 1, poses!: Layout, ratio = Math.min(devicePixelRatio, 2);
+  /* ---------- sizes ---------- */
+  const text = (el: Element): Box => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const from = (b: Box, top: number): Box => ({ left: b.left, right: b.right, top: b.top - top, bottom: b.bottom - top });
+  const around = (...b: Box[]): Box => ({ left: Math.min(...b.map((x) => x.left)), right: Math.max(...b.map((x) => x.right)), top: Math.min(...b.map((x) => x.top)), bottom: Math.max(...b.map((x) => x.bottom)) });
+  const top = (el: Element) => el.getBoundingClientRect().top;
+  const labels = [...names.querySelectorAll("span")], lines = [...names.querySelectorAll("line")], ends = [...names.querySelectorAll("circle")];
+  // On a screen larger than a laptop the scene is laid out as on a laptop and drawn U times larger, so the parts are always seen from the same distance.
+  let W = 1, H = 1, U = 1, full = 1, L!: Layout, ratio = 1, titleTop = 0;
+  /** During the way in the loader makes the whole page smaller, so nothing can be measured. */
+  const shrunk = () => !!root.dataset.loading && Math.abs(canvas.getBoundingClientRect().width - canvas.clientWidth) > 1;
   function measure() {
-    W = canvas.clientWidth; H = stage.offsetHeight;
-    view.resize(W, H, canvas.clientHeight, ratio);
-    blank = false;
-    const from = blocked.getBoundingClientRect().top;
-    if (from > 0) titleTop = blocked.querySelector("h2")!.getBoundingClientRect().top - from;
-    else titleTop ||= 0.24 * H;
-    poses = layout(view, W, H, hero.querySelector("h1")!.offsetTop, why.querySelector("p")!.getBoundingClientRect().bottom - why.firstElementChild!.getBoundingClientRect().top, contact.getBoundingClientRect().bottom - contact.querySelector(".reach")!.getBoundingClientRect().bottom);
+    if (shrunk() && W > 1) return;
+    // Not when only the address bar comes or goes: the canvas keeps its size then, and its sharpness too.
+    if (W !== canvas.clientWidth || full !== canvas.clientHeight) { W = canvas.clientWidth; full = canvas.clientHeight; ratio = sharpness(); }
+    H = stage.offsetHeight; U = Math.max(1, Math.min(W / 1366, H / 629));
+    const quiet = calm.matches, above = top(blocked), h = top(hero), w = top(whyStage), g = top(stage), end = contact.getBoundingClientRect().bottom - H, p = why.querySelector("p")!, result = (n: string) => from(around(...[...stage.querySelectorAll(`[data-result="${n}"] > *`)].map(text)), g);
+    if (above > 0) titleTop = top(blocked.querySelector("h2")!) - above; else titleTop ||= .24 * H;
+    const pBox = from(text(p), w);
+    const sized = <T,>(o: T): T => (typeof o === "number" ? o / U : o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, sized(v)]))) as T;
+    L = layout(sized({
+      W, H, rem: parseFloat(getComputedStyle(root).fontSize), edge: parseFloat(getComputedStyle(hero).paddingLeft),
+      h1: from(text(hero.querySelector("h1")!), h), role: from(around(text($(".hero-role")), text($(".hero-hint"))), h), label: Math.max(...labels.map((l) => l.offsetWidth)),
+      words: pBox, wordsMiddle: (pBox.top + pBox.bottom) / 2,
+      copy: quiet ? null : from(around(...[...copy.children].map(text)), g), links: quiet ? null : from(links.getBoundingClientRect(), g),
+      blocked: result("blocked"), passed: result("passed"),
+      // The heading slides in, so its own box is measured and not its words.
+      hello: from(around(contact.querySelector("h2")!.getBoundingClientRect(), ...[...contact.querySelectorAll(".lead, .reach a")].map(text)), end), reach: from(text(contact.querySelector(".reach")!), end),
+    }));
+    names.hidden = !L.hero.labels;
+    if (!canvas.dataset.act) blank = false;
   }
 
-  const push = ALL.map(() => ({ x: 0, z: 0, vx: 0, vz: 0 }));
-  const hop = ALL.map(() => ({ y: 0, v: 0 }));
-  const tested = ALL.map(() => 0), shown = ALL.map(() => 0);
-  let act = "", p = 0, ink = 0, dusk = theme() === "dark" ? 1 : 0, lamp = 0, shift = 0, radius = 1, flooded = false, blank = false;
-  let intro = calm.matches || scrollY > innerHeight * 0.3 ? 1 : 0;
-  let live: { id: number; ball: Ball }[] = [], titleTop = 0, busy = 0;
-
-  function settle(dt: number, rest: Vector3[]) {
-    let moving = false;
-    for (let n = 0; n < 2; n++) {
-      const h = dt / 2;
-      for (let i = 0; i < rest.length; i++) {
-        const a = push[i];
-        a.vx += (-21 * a.x - 4.4 * a.vx) * h; a.vz += (-21 * a.z - 4.4 * a.vz) * h;
-        a.x += a.vx * h; a.z += a.vz * h;
-        for (let j = 0; j < i; j++) {
-          const b = push[j];
-          const dx = rest[i].x + a.x - rest[j].x - b.x, dz = rest[i].z + a.z - rest[j].z - b.z, d = Math.hypot(dx, dz);
-          if (d >= 2.02) continue;
-          const nx = dx / d, nz = dz / d, gap = (2.02 - d) / 2, hit = Math.min(0, (a.vx - b.vx) * nx + (a.vz - b.vz) * nz) * 0.85;
-          a.x += nx * gap; a.z += nz * gap; b.x -= nx * gap; b.z -= nz * gap;
-          a.vx -= hit * nx; a.vz -= hit * nz; b.vx += hit * nx; b.vz += hit * nz;
-        }
-        if (Math.abs(a.x) + Math.abs(a.z) + Math.abs(a.vx) + Math.abs(a.vz) > 0.004) moving = true;
-        else a.x = a.z = a.vx = a.vz = 0;
-      }
-    }
-    return moving;
-  }
-
-  /** A tapped ball leaves the floor, lands, bounces once and lies still. Its landing moves the ones beside it a little. */
-  function hops(dt: number) {
-    let moving = false;
-    for (const { id, ball } of live) {
-      const a = hop[id];
-      if (!a.y && !a.v) continue;
-      a.v -= 26 * dt; a.y += a.v * dt;
-      if (a.y <= 0) {
-        const hit = -a.v;
-        a.y = 0; a.v = hit > 2 ? hit * 0.34 : 0;
-        if (hit > 2 && playable()) for (const l of live) {
-          const dx = l.ball.p.x - ball.p.x, dz = l.ball.p.z - ball.p.z, d = Math.hypot(dx, dz);
-          if (l.id === id || d > 3.6) continue;
-          const b = push[slotOf(l.id)], s = 0.13 * hit * (1 - d / 3.6) / d;
-          b.vx += dx * s; b.vz += dz * s;
-        }
-      }
-      if (ball.red <= 1) ball.p.y += a.y;
-      moving = true;
-    }
-    return moving;
-  }
-
-  /** Draw the current scroll position. Returns true while something is still settling. */
-  function paint(dt: number) {
-    const top = (el: HTMLElement) => el.getBoundingClientRect().top;
-    const quiet = calm.matches, heroTop = top(hero), gateTop = top(gate), blockedTop = top(blocked), gateEnd = gateTop + gate.offsetHeight, end = contact.getBoundingClientRect();
-    const whyTop = top(why), hold = why.offsetHeight - H;
-    // The statement's sphere follows the hero's and stays until the arch is about to appear.
-    const leave = 0.6 * H, arrive = 0.64 * H, whyFrom = whyTop - heroTop - leave, whyTo = arrive - (gateTop - whyTop);
-    if (!quiet) light(words, (0.35 * H - whyTop) / (0.35 * H + 0.7 * hold));
-
-    const next = -heroTop < (quiet ? H : leave) ? "hero" : !quiet && gateTop > arrive ? "why" : gateTop < H * 1.2 && blockedTop > -0.25 * H ? "gate" : end.top < 0.52 * H ? "contact" : inView(dot) ? "dot" : inView(frames) ? "frames" : inView(orb) ? "rest" : inView(roller) ? "trail" : run.on && run.t > 0 && run.first < 1 ? "seam" : "";
-    const target = next === "hero" ? -heroTop / H
-      : next === "why" ? (whyFrom - whyTop) / (whyFrom - whyTo)
-      : next === "gate" ? -gateTop / H
-      : next === "contact" ? (0.52 * H - end.top) / (0.52 * H - (end.top - (document.documentElement.scrollHeight - innerHeight - scrollY)))
-      : 0;
-    if (next !== act || quiet) p = target;
-    if (next !== act) for (const a of hop) a.y = a.v = 0;
-    canvas.dataset.act = act = next;
-    // The gate run has a top speed, so every catch is seen even when the page is flicked past it.
-    const step = (target - p) * (1 - Math.exp(-dt * 11)), most = act === "gate" ? 0.75 * dt : 9;
-    p += Math.max(-most, Math.min(most, step));
-    if (Math.abs(target - p) < 0.0004) p = target;
-    let moving = p !== target;
-
-    // Paper is light in both themes, and the steel on it is lit to match.
-    const night = theme() === "dark" && document.body.dataset.ground !== "paper" ? 1 : 0;
-    dusk = quiet || Math.abs(night - dusk) < 0.004 ? night : dusk + (night - dusk) * (1 - Math.exp(-dt * 5.5));
-    if (dusk !== night) moving = true;
-
-    live = [];
-    let flat = false;
-    if (act === "hero" || act === "contact") {
-      const isHero = act === "hero", pose = poses[isHero ? "hero" : "contact"], ids = isHero ? ALL : TEN;
-      radius = pose.radius;
-      shift = isHero ? heroTop : end.bottom - H;
-      if (!quiet) moving = settle(dt, pose.p) || moving;
-      const inkTo = isHero ? 0 : 1;
-      ink = quiet || isHero ? inkTo : ink + (1 - ink) * (1 - Math.exp(-dt * 6));
-      if (inkTo - ink > 0.004) moving = true; else ink = inkTo;
-      if (isHero && intro < 1 && !waiting()) { intro = Math.min(1, intro + dt / 1.4); moving = true; }
-      lamp = isHero ? 0.38 * (1 - ramp(0.3, 0.6, p)) * ramp(0, 0.6, intro) : 0;
-      pose.p.forEach((rest, k) => {
-        const id = ids[k], a = push[k];
-        let x = 0;
-        if (isHero && intro < 1) {
-          const s = clamp((intro - Math.max(0, rest.x / pose.span + 0.5) * 0.2) / 0.8);
-          x = (1 - s) ** 3 * Math.cos(s * 2.3) * pose.span * 1.05;
-        }
-        if (!quiet) {
-          const across = rest.x / pose.span + 0.5;
-          if (isHero) x += ramp(0.14 + (1 - across) * 0.1, 0.6, p) * pose.span * 1.15;
-          else x = (1 - clamp((p - Math.max(0, across - 0.5) * 0.36) / 0.6)) ** 3 * pose.span * 0.95;
-        }
-        if (Math.abs(tested[id] - shown[id]) > 0.002) { shown[id] += (tested[id] - shown[id]) * (quiet ? 1 : 1 - Math.exp(-dt * 7)); moving = true; } else shown[id] = tested[id];
-        live.push({ id, ball: { p: new Vector3(rest.x + x + a.x, 1, rest.z + a.z), red: isHero ? shown[id] : 0, q: roll(id, x + a.x, a.z) } });
-      });
-    } else if (act === "why") {
-      // It rolls in looking whole, turns, and shows what was wrong with it.
-      const { p: [rest], radius: r, away } = poses.why, id = BROKEN[2];
-      radius = r; ink = 0; shift = top(why.firstElementChild as HTMLElement);
-      // On tall screens it lies under the words, where AgentGate comes up, so it leaves sooner.
-      const gone = poses.gate.tall ? 1 - ramp(0.76 * H, 0.98 * H, gateTop) : 1 - ramp(arrive, 0.88 * H, gateTop);
-      const x = 0.35 * (1 - ramp(0.24, 0.5, p)) + away * (1 - ramp(0, 0.14, p) + gone);
-      lamp = 0.4 * ramp(0, 0.14, p) * (1 - gone);
-      live.push({ id, ball: { p: new Vector3(rest.x + x, 1, rest.z), red: ramp(0.3, 0.5, p), q: roll(id, x, 0) } });
-    } else if (act === "gate") {
-      const g = poses.gate;
-      radius = g.radius; ink = 0;
-      const time = quiet ? RUN : -1.7 + (p < -0.3 ? (p + 0.3) * 6 : clamp((p + 0.3) / 1.02) * (RUN + 1.7));
-      const { u, caught } = clock(time);
-      lamp = 0.34 * (quiet ? 1 : 1 - ramp(0.1 * H, 0.9 * H, gateTop));
-      // The red is complete exactly as the next heading comes into view, and never later.
-      const last = H - titleTop, begin = gate.offsetHeight - 1.38 * H;
-      const flood = quiet ? 0 : gateEnd <= last ? 1 : clamp((p * H - begin) / (gate.offsetHeight - last - begin));
-      // Past the gate the lamp is off, so no light shows behind the cards.
-      if (gateEnd <= (quiet ? H * 0.5 : last)) lamp = 0;
-      const name = quiet ? 1 : 1 - ramp(12, 13.6, u), words = g.tall && !quiet ? 1 - ramp(7, 8.6, u) : name;
-      shift = quiet ? top(stage) : Math.max(0, gateTop) + Math.max(0, copy.offsetHeight + 124 - g.roof) * words;
-      copy.style.setProperty("--copy", `${words}`);
-      copy.style.setProperty("--name", `${name}`);
-      flat = flood >= 1;
-      const left = 1 - ramp(0.34, 0.6, flood);
-      links.style.setProperty("--links", `${left}`);
-      links.classList.toggle("gone", left < 0.05);
-      stage.style.setProperty("--blocked", `${ramp(14.2, 15.4, u) * left}`);
-      stage.style.setProperty("--passed", `${ramp(16, 17.2, u) * left}`);
-      view.frame(radius, shift);
-      for (const id of ALL) {
-        const k = BROKEN.indexOf(id), at = onLane(g, id, u, caught[k]), { slot } = g.lane[id];
-        const ball: Ball = { p: at, red: k < 0 ? 0 : ramp(0, 0.45, caught[k]), q: roll(id, at.x - slot.x, at.z - slot.z) };
-        if (id === BROKEN[4] && flood > 0) approach(ball, id, flood);
-        live.push({ id, ball });
-      }
-    } else if (act) moving = stand(end.top) || moving;
-    else lamp = 0;
-
-    moving = hops(dt) || moving;
-    blocked.classList.toggle("shown", quiet || flat || blockedTop < 0);
-    if (flat !== flooded) { flooded = flat; document.body.toggleAttribute("data-flood", flat); canvas.style.background = flat ? "#e8401c" : ""; }
-    view.frame(radius, shift);
-    const m = 5 * radius, h = canvas.clientHeight;
-    const seen = !flat && (dusk * lamp * (1 - ink) > 0.002 || live.some(({ ball }) => { const s = view.screen(ball.p); return s.x > -m && s.x < W + m && s.y > -m && s.y < h + m; }));
-    if (seen) { blank = false; view.draw(live.map((l) => l.ball), act === "gate" ? poses.gate.arch : null, { ink, dusk, lamp, ...(act === "gate" ? poses.gate : act === "why" ? poses.why : act in poses ? poses.hero : { pool: live[0]?.ball.p ?? poses.hero.pool, wide: W * 0.3 / radius }) }); }
-    else if (!blank) { blank = true; view.clear(); }
-    return moving && act !== "";
-  }
-
-  const inView = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > -40 && r.top < H + 40 && r.right > -40 && r.left < W + 40; };
+  /* ---------- state ---------- */
+  // Everything that scrolling drives goes through one of these: it follows softly, by time, with a top speed.
+  const story = new Follow(2.1), line = new Follow(12.5, 5, START, .002), red = new Follow(4.5, 14), come = new Follow(1.7), air = new Follow(1.6), head = new Follow(9, 6), airy = new Follow(4, 6), slide = new Follow(2400, 9, 0, .2);
+  const carry = new Carry();
+  const tested = ALL.map(() => false), poked = ALL.map(() => 0);
+  let act = "", time = 4, dusk = theme() === "dark" ? 1 : 0, arrive = calm.matches || scrollY > innerHeight * .3 ? 1 : 0, flooded = false, blank = false, busy = 0, stood = 0, lazy = false;
+  let groups: Group[] = [], hop = 0, hopped = 0, hopOn = "", gateSeen = false;
+  const mouse = { x: 0, y: 0, on: false }; let held = -1, over = false;
+  const kept = new Map<string, string>();
+  const css = (el: HTMLElement, name: string, v: number) => { const s = v.toFixed(3); if (kept.get(name) !== s) { kept.set(name, s); el.style.setProperty(name, s); } };
+  const inView = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > -60 && r.top < full + 60 && r.right > -60 && r.left < W + 60; };
   const middle = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
 
-  /** After the gate a sphere stands wherever the page leaves a place for it. Returns true while that place is moving. */
-  let stood = 0, inked = 0;
-  function stand(endTop: number) {
-    const quiet = calm.matches;
-    shift = 0; ink = 0; lamp = 0.26;
-    let at = middle(dot);
-    const put = (id: number, x: number, y: number, red = 0, turn = 0) => live.push({ id, ball: { p: view.ground(x, y), red, q: roll(id, turn, 0) } });
-    if (act === "dot") {
-      radius = at.r;
-      view.frame(radius, 0);
-      const line = dot.parentElement!.getBoundingClientRect();
-      put(BROKEN[2], at.x, at.y, 1, (at.x - line.left - line.width / 2) / radius);
-    } else if (act === "seam") {
-      // Half in view beside ProofFit, then it drops into the free lane under Research Reader's words and rolls along it, under the screen.
-      const over = stackText.getBoundingClientRect().bottom, under = reader.querySelector(".actions")!.getBoundingClientRect().top;
-      radius = Math.max(8, Math.min(0.1 * H, 0.07 * W, (under - over) * 0.4)); lamp = 0;
-      view.frame(radius, 0);
-      const x = W * (1 - 0.48 * run.first) + 1.6 * radius * (1 - ramp(0.02, 0.26, run.t));
-      at = { ...at, x, y: 0.47 * H + ((over + under) / 2 - 0.47 * H) * ramp(0, 0.12, run.first) };
-      put(TEN[0], x, at.y, 0, (x - W + run.x) / radius);
-    } else if (act === "frames") {
-      // One sphere rolls through a clip and leaves its earlier frames standing.
-      const box = frames.getBoundingClientRect(), n = 7, y = box.top + box.height / 2, tall = W < H || run.on;
-      radius = Math.min(box.height * 0.42, box.width * (tall ? 0.064 : 0.042));
-      view.frame(radius, 0);
-      // In the run the first sphere already shows on Research Reader's paper.
-      const dark = document.body.dataset.ground === "ink" ? 1 : 0;
-      ink = !run.on || Math.abs(dark - inked) < 0.01 ? dark || +!run.on : inked + (dark - inked) * 0.12;
-      if (run.on) lamp *= ink;
-      inked = ink; at = { ...at, x: 0, y: y + ink };
-      const spot = (i: number) => box.left + radius + (box.width - 2 * radius) * (i / (n - 1)) ** (tall ? 1 : 1.12), go = quiet ? 1 : (run.on ? clamp(run.second * 1.08) : clamp((H * 0.92 - y) / (H * 0.5))) * (n - 1);
-      const head = quiet ? n - 1 : go;
-      for (let i = 0; i < Math.floor(head) + (head === n - 1 ? 1 : 0); i++) put(i, spot(i), y);
-      if (head < n - 1 && y < H) { const x = Math.max(spot(head), Math.floor(head) ? spot(Math.floor(head) - 1) + 2.1 * radius : 0); put(n, x, y, 0, run.on ? (x - spot(0)) / radius : 0); }
-    } else {
-      // Small beside the open job; large beside Skills, where it rolls in from the edge and out again.
-      const rest = act === "rest", away = !rest || quiet ? 0 : Math.max(1 - ramp(H * 1.02, H * 0.56, middle(orb).y), ramp(H * 0.7, H * 0.53, endTop));
-      at = middle(rest ? orb : roller);
-      radius = Math.max(4, at.r);
-      view.frame(radius, 0);
-      const out = away * (at.x + 2.5 * radius);
-      at.x -= out;
-      put(TEN[0], at.x, at.y, 0, -out / radius);
-      lamp *= 1 - away;
+  /** Draw the page as it is now. Returns true while something still has to move. */
+  function paint(dt: number) {
+    const quiet = calm.matches, small = shrunk(), heroTop = small ? 0 : top(hero), heroBottom = heroTop + hero.offsetHeight, whyTop = top(whyStage), whySection = top(why), gateTop = top(gate), blockedTop = top(blocked), gateEnd = gateTop + gate.offsetHeight, end = contact.getBoundingClientRect(), k = 1 - Math.exp(-dt / .13);
+    let moving = false;
+    const go = (f: Follow, to: number, seen = true) => { if (quiet || !seen) f.snap(to); else { f.step(to, dt); if (!f.still(to)) moving = true; } return f.x; };
+    if (!quiet) light(words, (.35 * H - whySection) / (.35 * H + .7 * (why.offsetHeight - H)));
+
+    const heroOn = heroBottom > -.1 * H, whyOn = !small && quiet ? !L.tall && whyTop < full && whyTop + whyStage.offsetHeight > 0 : !small && whyTop < full && whyTop + H > 0;
+    const gateOn = gateTop < full * 1.05 && blockedTop > -.6 * H, contactOn = end.top < full * .98;
+    act = -heroTop < (quiet ? H : .6 * H) ? "hero" : !quiet && gateTop > .64 * H ? "why" : gateTop < H * 1.2 && blockedTop > -.25 * H ? "gate" : end.top < .52 * H ? "contact" : inView(dot) ? "dot" : inView(frames) ? "frames" : inView(orb) ? "rest" : inView(roller) ? "trail" : side.on && side.t > 0 && side.first < 1 ? "seam" : "";
+    if (canvas.dataset.act !== act) canvas.dataset.act = act;
+
+    // Paper is light in both themes, black is dark in both, and the parts are lit to match.
+    const ground = document.body.dataset.ground, night = ground === "ink" || (theme() === "dark" && ground !== "paper") ? 1 : 0;
+    dusk = quiet || Math.abs(night - dusk) < .004 ? night : dusk + (night - dusk) * (1 - Math.exp(-dt * 5.5));
+    if (dusk !== night) moving = true;
+
+    const idle = !quiet && !lazy && !waiting() && ((heroOn && heroTop > -H) || contactOn);
+    if (idle) { time += dt; moving = true; }
+    wave.time = quiet || lazy ? 0 : time;
+    hopped -= hop * 420 * dt; hopped *= Math.exp(-dt * 15); hop += hopped * dt;
+    if (Math.abs(hop) + Math.abs(hopped) > .02) moving = true; else hop = hopped = 0;
+    groups = [];
+
+    const scrolled = -heroTop / H, told = quiet ? 2 : go(story, clamp(scrolled, 0, 1.6), heroOn || whyOn);
+    if (heroOn || (whyOn && !quiet && told < .7)) {
+      if (arrive < 1 && !waiting()) { arrive = quiet ? 1 : Math.min(1, arrive + dt / 1.5); moving = true; }
+      const mine = L.tall || quiet ? layers : layers.map((m, i) => (i === LONE ? lone : m)), hover = !quiet && over && held >= 0;
+      focus.at = quiet && !hover ? 3 : mix(focus.at, hover ? held - (held ? .1 : -.5) : 3.5 + 3 * Math.sin(time / 4.2), k * (hover ? .7 : .2)); focus.open = quiet && !hover ? .45 : mix(focus.open, hover ? 1.5 : .45, k * .6);
+      for (const m of mine) {
+        const on = (hover && m.index === held) || poked[m.index] > time ? 1 : 0; if (poked[m.index] > time && !idle) { poked[m.index] -= dt; moving = true; }
+        m.touch = quiet ? on : mix(m.touch, on, k * .8); if (Math.abs(m.touch - on) < .003) m.touch = on; else moving = true;
+        m.swell = quiet ? on : mix(m.swell, on, k);
+        const to = tested[m.index] ? 1 : 0; m.hurt = m.broken ? Math.max(m.touch, to && quiet ? 1 : Math.min(to, mix(m.hurt, to, k * .8) + .002)) : 0;
+        if (to && m.broken && m.hurt < 1) moving = true;
+      }
+      const settle = arrive >= 1 ? 1 : 1 - (1 - arrive) ** 3, g = tower(L, mine, heroTop / U, time, quiet || lazy, mix(.72, 1, settle), dusk);
+      if (mine[LONE] === lone && told > .04) g.list.splice(g.list.indexOf(lone), 1);
+      if (heroOn) { groups.push(g); if (L.hero.labels) { css(names, "opacity", quiet ? 1 : 1 - seg(told, .02, .14)); if (told < .14) label(g.ship, mine[0]); } }
     }
-    const sum = at.x + at.y * 3 + radius, moved = Math.abs(sum - stood) > 0.05;
-    stood = sum;
+    if (whyOn && (told > .04 || L.tall)) { if (L.tall || quiet) lone.hurt = 0; groups.push(statement(L, told, whyTop / U, dusk, quiet, carry, dt)); if (carry.moving) moving = true; } else carry.snap(heroTop / U);
+
+    // The gate. It runs by time towards where the scroll is, so every flight is seen even when the page is flicked past it.
+    line.most = L.gate.pace / Math.sqrt(U);
+    const p = -gateTop / H, last = H - titleTop, begin = gate.offsetHeight - 1.38 * H, seen = gateSeen && gateOn;
+    const flood0 = red.x, run = go(line, quiet ? RUN : mix(START, RUN, seg(p, .05, Math.max(.6, begin / H - .1))), seen && flood0 < .999);
+    // The red is complete as the next heading comes into view. In the gate itself it waits for the last piece to land.
+    const past = gateEnd <= last, scrolledRed = seg(p * H, begin, gate.offsetHeight - last - .09 * H), flood = quiet ? 0 : go(red, past ? 1 : scrolledRed * soft(seg(run, LAND, RUN)), seen);
+    const flat = !quiet && flood >= .999 && gateTop < H && blockedTop > -.25 * H;
+    gateSeen = gateOn;
+    if (gateOn) {
+      const tall = L.gate.tall && !quiet, name = quiet ? 1 : 1 - ramp(tall ? .2 : 9.4, tall ? 1.7 : 11, run), left = 1 - ramp(.34, .6, flood);
+      css(copy, "--copy", name); css(copy, "--name", name); css(links, "--links", left); links.classList.toggle("gone", left < .05);
+      css(stage, "--blocked", ramp(11, 12.4, run) * left); css(stage, "--passed", ramp(LAND - .9, LAND + .4, run) * left);
+      if (flood < .999 && blockedTop > -.25 * H) groups.push(gateRun(L, run, (quiet ? top(stage) : Math.max(0, gateTop)) / U, name, flood, full / U, dusk));
+    }
+    blocked.classList.toggle("shown", quiet || flat || blockedTop < 0);
+    if (flat !== flooded) { flooded = flat; document.body.toggleAttribute("data-flood", flat); canvas.style.background = flat ? "#e8401c" : ""; }
+    canvas.toggleAttribute("data-near", flood > 0 && gateOn);
+
+    moving = stand(go, dusk) || moving;
+
+    if (contactOn) {
+      const t = go(come, seg(.94 * H - end.top, 0, .94 * H - Math.max(0, full - H) - 2)), touch = go(airy, over && held >= 0 && act === "contact" ? 1 : 0);
+      groups.push(finished(L, t, (end.bottom - H) / U, time, quiet || lazy, Math.max(0, touch + hop * (hopOn === "contact" ? .09 : 0))));
+    } else come.snap(0);
+    if (hop && hopOn !== "contact") for (const g of groups) if (g.name === hopOn) for (const m of g.list) m.by = [m.by![0], m.by![1] - hop];
+
+    // What is under the mouse shows in the next frame.
+    moving = point() || moving;
+    render(flat);
+    return moving && !waiting();
+  }
+
+  /** Where a part is on the screen. */
+  const on = (m: Part, local?: number[]) => { const c = screen(L, m, local); return { x: c.x * U, y: c.y * U, r: c.r * U }; };
+  function render(flat: boolean) {
+    const near = (m: Part) => { const c = on(m), r = c.r * 2.2 + 40; return c.x > -r && c.x < W + r && c.y > -r && c.y < full + r; };
+    const list = flat ? [] : groups.flatMap((g) => (g.name === "gate" ? g.list : g.list.filter((m) => m.index >= COUNT && m.index < 30 ? true : near(m)))).slice(0, 28);
+    if (!list.length && blank) return;
+    blank = !list.length;
+    put(list, flat ? [] : groups, dusk);
+  }
+  function put(list: Part[], from: Group[], night: number) {
+    build(list);
+    draw!(list, { night, sun: SUN, patches: from.flatMap((g) => g.patches), size: { w: W / U, h: full / U, stage: H / U, ratio: ratio * U } });
+  }
+
+  /** Draws every act once, unseen, so nothing is built or loaded while somebody scrolls, and settles the sharpness by the heaviest one. False if the device is too slow for all of it. */
+  async function rehearse() {
+    const quiet = calm.matches, w = W / U, h = H / U, r = Math.min(w, h) * .1, gl = canvas.getContext("webgl2")!, pixel = new Uint8Array(4);
+    const acts: [() => Group[], number][] = [
+      [() => [tower(L, layers, 0, 4, quiet, 1, 0)], 0], [() => [tower(L, layers, 0, 4, quiet, 1, 1)], 1],
+      [() => [statement(L, 1.2, 0, 0, true, new Carry(), 0)], 0],
+      [() => [gateRun(L, 7, 0, 0, 0, full / U, 0)], 0], [() => [gateRun(L, RUN, 0, 0, .55, full / U, 1)], 1], [() => [gateRun(L, RUN, 0, 0, .9, full / U, 0)], 0],
+      [() => [finished(L, 1, 0, 4, quiet, 0)], 1], [() => [stack(L, w / 2, h / 2, r * 2, 0, .1, 0)], 0],
+      [() => [dotPose(L, r, r, r, 0, 0), beside(L, w - r, r, r, 0), seam(L, r, h - r, r, 0, 0), framesPose(L, { left: r, right: w - r, top: h * .4, bottom: h * .6 }, FRAMES - 1, FRAMES, 0)!], 0],
+    ];
+    const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    const time = async ([pose, night]: typeof acts[0]) => {
+      await new Promise(requestAnimationFrame);
+      if (gl.isContextLost()) return 0;
+      finish(); const from = performance.now(), all = pose();
+      put(all.flatMap((g) => g.list).slice(0, 28), all, night); finish();
+      const ms = performance.now() - from; lone.hurt = 0;
+      // The next picture anybody can see is the right one.
+      if (!waiting()) { blank = false; paint(0); }
+      return ms;
+    };
+    const start = performance.now(); let heavy = acts[0], most = 0;
+    for (const a of acts) {
+      let ms = await time(a);
+      // The first time a device may still be building something.
+      if (ms > 400) { ms = await time(a); while (ms > 400) { if (!settle(ms)) return false; ratio = sharpness(); ms = await time(a); } }
+      if (ms > most) { most = ms; heavy = a; }
+      // Nobody waits longer than this for a slow device: as few pixels as allowed, or the pictures if that is no use.
+      if (performance.now() - start > 2500) { while (settle(most)); ratio = sharpness(); return most < 120; }
+    }
+    let ms: number;
+    do { ratio = sharpness(); ms = [await time(heavy), await time(heavy), await time(heavy)].sort((a, b) => a - b)[1]; } while (settle(ms));
+    canvas.dataset.rehearsed = `${acts.indexOf(heavy)}: ${ms.toFixed(1)} ms at ${ratio.toFixed(2)}x, ${Math.round(performance.now() - start)} ms in all`;
+    return true;
+  }
+
+  /** After the gate a layer stands wherever the page leaves a place for it. */
+  function stand(go: (f: Follow, to: number, seen?: boolean) => number, night: number) {
+    let sum = 0;
+    if (inView(dot)) {
+      const at = middle(dot), r = dot.parentElement!.getBoundingClientRect(); sum += at.x;
+      const slid = go(slide, at.x - r.left - r.width / 2);
+      groups.push(dotPose(L, (r.left + r.width / 2 + slid) / U, at.y / U, at.r / U, slid / U, night));
+    } else slide.snap(0);
+    if (inView(roller)) { const at = middle(roller); sum += at.y; groups.push(beside(L, at.x / U, at.y / U, at.r / U, night)); }
+    if (side.on && side.t > -.5 && side.first < 1 && side.t < 1.6) {
+      // Half in view beside ProofFit, then it comes down into the free lane under Research Reader's words and slides along it, under the screen.
+      const over = stackText.getBoundingClientRect().bottom, under = top(reader.querySelector(".actions")!), r = Math.max(8, Math.min(.1 * H, .07 * W, (under - over) * .44)), rail = top(reader);
+      const x = W * (1 - .48 * side.first) + 1.6 * r * (1 - ramp(.02, .26, side.t)), y = .47 * H + rail + ((over + under) / 2 - .47 * H - rail) * ramp(0, .12, side.first);
+      groups.push(seam(L, x / U, y / U, r / U, (x - W + side.x) / U, night));
+    }
+    if (inView(frames)) {
+      // It waits until the glass around it is dark, so in the run the first frame already shows beside Research Reader.
+      const box = frames.getBoundingClientRect(), y = (box.top + box.bottom) / 2, to = (side.on ? clamp(side.second * 1.08) : clamp((H * .92 - y) / (H * .5))) * (FRAMES - 1);
+      groups.push(framesPose(L, { left: box.left / U, right: box.right / U, top: box.top / U, bottom: box.bottom / U }, calm.matches ? FRAMES - 1 : go(head, to), FRAMES, night)!);
+    } else head.snap(0);
+    if (inView(orb)) {
+      const at = middle(orb), t = go(air, seg(at.y, H * .55, H * 1.02));
+      groups.push(stack(L, at.x / U, at.y / U, at.r / U, calm.matches ? 0 : (at.y - H / 2) / H * 1.5, calm.matches ? 0 : .16 * t, night));
+    } else air.snap(1);
+    const moved = Math.abs(sum - stood) > .05; stood = sum;
     return moved || performance.now() < busy;
   }
 
-  /** One broken ball comes to the lens until its red is the ground of the next section. */
-  function approach(ball: Ball, id: number, f: number) {
-    const eye = view.camera.position, from = ball.p.clone().sub(eye), d0 = from.length();
-    const dir = from.normalize().lerp(view.camera.getWorldDirection(new Vector3()), ramp(0, 0.9, f)).normalize();
-    const e = f * f * (2 - f);
-    ball.p = eye.clone().addScaledVector(dir, d0 ** (1 - e) * view.cover ** e);
-    const turn = 3.3 * ramp(0, 0.8, f);
-    ball.q = roll(id, -0.78 * turn, 0.62 * turn);
-    ball.red = 1 + ramp(0.5, 0.88, f);
+  /** The three names of the opening and the fine lines to what they name. */
+  function label(tile: Part, first: Layer) {
+    const x = W - L.edge * U - Math.max(...labels.map((l) => l.offsetWidth || 0)), board = groups.at(-1)!.list.find((m) => m.tiles)!, last = board.tiles!.reduce((a, b) => (b.y < a.y || (b.y === a.y && b.x > a.x) ? b : a));
+    const rem = L.rem * U, y0 = tile.by![1] * U, at = [on(tile, [tile.w! + .12, .1, .2]), on(first, [.9, -.3, HEIGHT[0]]), on(board, [last.x, board.th! * .75, 0])].map((p) => ({ x: p.x, y: p.y - y0 }));
+    const ys = [at[0].y, Math.max(at[1].y + L.hero.s * U * .1, at[0].y + 2.5 * rem), at[2].y - board.th! * U * .4 - 2.2 * rem];
+    at.forEach((p, i) => {
+      const tx = i === 2 ? p.x : x - 10, ty = i === 2 ? ys[i] + .9 * rem : ys[i];
+      labels[i].style.transform = `translate(${i === 2 ? Math.min(x, p.x - 12) : x}px, ${ys[i].toFixed(1)}px) translateY(-50%)`;
+      for (const [n, v] of [["x1", p.x], ["y1", p.y], ["x2", tx], ["y2", ty]] as const) lines[i].setAttribute(n, v.toFixed(1));
+      ends[i].setAttribute("cx", p.x.toFixed(1)); ends[i].setAttribute("cy", p.y.toFixed(1));
+    });
   }
 
-  let frame = 0, last = 0, slow = 0;
+  /* ---------- frames ---------- */
+  let frame = 0, before = 0, slow = 0, ready = false;
   function tick(now: number) {
-    const gap = last ? now - last : 16.7;
-    // Drop resolution only when frames stay slow while animating.
-    if (last && !document.documentElement.dataset.loading) slow = Math.max(0, slow + (gap > 24 && gap < 200 ? 1 : -1));
-    if (slow > 20 && ratio > 0.8) { slow = 0; ratio *= 0.8; measure(); }
-    last = now;
+    const gap = before ? now - before : 16.7;
+    if (before && !root.dataset.loading && gap < 200) slow = Math.max(0, slow + (gap > 24 ? 1 : -1));
+    // Frames stay slow: no more motion by itself. The picture stays as sharp as it is.
+    if (slow > 24) lazy = true;
+    before = now;
     const more = paint(Math.min(gap, 40) / 1000);
     frame = more && !document.hidden ? requestAnimationFrame(tick) : 0;
-    if (!frame) last = 0;
+    if (!frame) before = 0;
   }
-  const wake = () => { if (!frame && !document.hidden && !("static" in document.documentElement.dataset)) frame = requestAnimationFrame(tick); };
-
+  const wake = () => { if (!frame && (ready || !waiting()) && !document.hidden && !("static" in root.dataset)) frame = requestAnimationFrame(tick); };
   // The place beside the open job slides by itself after a click.
   roller.addEventListener("transitionrun", () => { busy = performance.now() + 700; wake(); });
 
-  /** The ball under a point: the front one, or for a finger the nearest within reach. */
-  const pick = (x: number, y: number, reach = 0) => {
-    let best: (typeof live)[number] | undefined, most = -Infinity;
-    if (!flooded) for (const l of live) {
-      const s = view.screen(l.ball.p), d = Math.hypot(s.x - x, s.y - y), score = d < radius ? 1e4 + l.ball.p.z : -d;
-      if (d < Math.max(radius, reach) && score > most) { best = l; most = score; }
-    }
-    return best;
-  };
-  const playable = () => act === "hero" || act === "contact";
+  /* ---------- pointer ---------- */
   const onControl = (e: Event) => (e.target as Element).closest?.("a, button, dialog, [popover]");
-  const slotOf = (id: number) => (act === "hero" ? id : TEN.indexOf(id));
-
-  let hand: { p: Vector3; t: number } | null = null;
-  addEventListener("pointermove", (e) => {
-    if (!act || e.pointerType !== "mouse") { if (canvas.dataset.over) document.body.style.cursor = canvas.dataset.over = ""; hand = null; return; }
-    const over = (!calm.matches || act === "hero") && !onControl(e) && pick(e.clientX, e.clientY) ? "pointer" : "";
-    if (over !== (canvas.dataset.over ?? "")) document.body.style.cursor = canvas.dataset.over = over;
-    if (calm.matches || !playable()) { hand = null; return; }
-    const at = view.ground(e.clientX, e.clientY), t = e.timeStamp;
-    if (hand && t > hand.t && t - hand.t < 100) {
-      const mx = at.x - hand.p.x, mz = at.z - hand.p.z;
-      for (const { id, ball } of live) {
-        const a = push[slotOf(id)], near = Math.max(0, 1 - Math.hypot(ball.p.x - at.x, ball.p.z - at.z) / 2.3);
-        const s = near * 1.7;
-        a.vx = Math.max(-4, Math.min(4, a.vx + mx * s)); a.vz = Math.max(-4, Math.min(4, a.vz + mz * s));
-      }
-      wake();
-    }
-    hand = { p: at, t };
-  }, { passive: true });
-
+  const under = (x: number, y: number, reach = 0) => { if (!flooded) for (const g of groups) { const hit = pick(L, g.list, x / U, y / U, g.name === "hero" ? held : -1, reach / U); if (hit) return { g, ...hit }; } return null; };
+  /** What the mouse is on now: the parts also move under a mouse that lies still. */
+  function point() {
+    const hit = mouse.on && (act === "hero" || act === "contact") ? under(mouse.x, mouse.y) : null; over = !!hit; const was = held;
+    if (hit) { held = hit.m.index; if (hit.g.name !== "contact") { wave.x = mix(wave.x, hit.x, .18); wave.y = mix(wave.y, hit.y, .18); } } else held = -1;
+    const to = over ? "pointer" : ""; if (to !== (canvas.dataset.over ?? "")) document.body.style.cursor = canvas.dataset.over = to;
+    return held !== was;
+  }
+  addEventListener("pointermove", (e) => { mouse.on = e.pointerType === "mouse" && !onControl(e); mouse.x = e.clientX; mouse.y = e.clientY; if (act === "hero" || act === "contact" || over) wake(); }, { passive: true });
+  root.addEventListener("pointerleave", () => { mouse.on = false; wake(); });
   onTap((x, y, touch) => {
-    const hit = pick(x, y, touch ? 22 : 0);
+    const hit = under(x, y) ?? (touch ? under(x, y, 14) : null);
     if (!hit) return;
-    if (act === "hero" && BROKEN.includes(hit.id)) tested[hit.id] = 1;
-    if (!calm.matches) {
-      // Half a radius high, less for the very large ones. A second tap in the air does nothing.
-      const a = hop[hit.id];
-      if (a.y < 0.12) a.v = Math.sqrt(2 * 26 * Math.min(0.5, 44 / radius));
-      if (playable()) {
-        const at = view.ground(x, y), b = push[slotOf(hit.id)], dx = hit.ball.p.x - at.x, dz = hit.ball.p.z - at.z, d = Math.max(1, Math.hypot(dx, dz));
-        b.vx += (dx / d) * 1.5; b.vz += (dz / d) * 1.5;
-      }
-    }
+    if (hit.g.name === "hero") { if (hit.m.broken) tested[hit.m.index] = true; if (touch && !calm.matches) poked[hit.m.index] = time + .55; }
+    if (!calm.matches && hit.g.name !== "hero" && hit.g.name !== "gate") { hopOn = hit.g.name; if (Math.abs(hop) < 2) hopped = hopOn === "contact" ? 210 : 40 * Math.sqrt(Math.min(64, hit.g.r)); }
     wake();
   });
-  // For the scripts: where the balls are on the screen now, and how large.
-  canvas.addEventListener("where", (e) => (e as CustomEvent).detail(live.map(({ id, ball }) => ({ id, red: ball.red, r: view.screen(new Vector3(1, 0, 0).add(ball.p)).x - view.screen(ball.p).x, ...view.screen(ball.p) })), radius));
 
-  // The browser may take the GPU away. If it does not come back, show the layout made for no canvas.
+  // For the scripts: every layer on the screen now, its middle, its half width, how red it is, and how far the page itself has moved it (none for the one that leaves the tower).
+  canvas.addEventListener("where", (e) => (e as CustomEvent).detail(groups.flatMap((g) => (g.list as Layer[]).filter((m) => m.studs).map((m) => ({ id: m.index, name: g.name, red: m.hurt, page: m === lone && story.x < .67 ? null : g.y * U, ...on(m, [0, 0, m.h / 2]) }))), (groups[0]?.r ?? 0) * U));
+
+  // The browser may take the graphics chip away. If it does not come back, show the pictures made for no canvas.
+  const giveUp = () => { root.dataset.static = ""; canvas.style.background = ""; document.body.removeAttribute("data-flood"); blocked.classList.add("shown"); };
   let lost = 0;
-  canvas.addEventListener("webglcontextlost", () => { lost = window.setTimeout(() => { document.documentElement.dataset.static = ""; canvas.style.background = ""; }, 3000); });
-  canvas.addEventListener("webglcontextrestored", () => { clearTimeout(lost); refit(); });
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); cancelAnimationFrame(frame); frame = 1; lost = window.setTimeout(giveUp, 3000); });
+  canvas.addEventListener("webglcontextrestored", () => { clearTimeout(lost); frame = before = 0; draw = solid(canvas); if (!draw) return giveUp(); delete root.dataset.static; blank = false; refit(); });
 
   // Reached with the keyboard after it has faded: go back to where it can be read.
   links.addEventListener("focusin", () => { if (links.classList.contains("gone")) scrollTo({ top: scrollY + gate.getBoundingClientRect().top, behavior: "instant" }); });
 
-  const refit = () => { measure(); wake(); };
+  const refit = () => { measure(); wake(); }, write = () => { letter(); refit(); };
   onTheme(wake);
-  document.fonts.ready.then(refit);
+  document.fonts.ready.then(write);
   addEventListener("scroll", wake, { passive: true });
   new ResizeObserver(refit).observe(document.body);
   addEventListener("resize", refit);
   document.addEventListener("visibilitychange", wake);
-  onCalm(() => { light(words, 1); for (const a of push) a.x = a.z = a.vx = a.vz = 0; for (const a of hop) a.y = a.v = 0; refit(); });
+  onCalm(() => { light(words, 1); hop = hopped = 0; arrive = 1; refit(); });
   if (calm.matches) light(words, 1);
-  measure();
-  // One hidden picture with everything in it, so the graphics card has built what it needs before the page opens.
-  view.frame(1, 0);
-  view.draw([{ p: new Vector3(0, 1, 0), red: 1, q: roll(0, 0, 0) }], poses.gate.arch, { ink: 0, dusk: 1, lamp: 0, wide: 1, pool: new Vector3() });
-  view.clear();
+  letter(); measure();
+  if (!waiting()) paint(0);
   opened.then(wake);
+  new MutationObserver(() => { if (!root.dataset.loading) refit(); }).observe(root, { attributeFilter: ["data-loading"] });
   wake();
-  document.dispatchEvent(new Event("sceneready"));
+  Promise.race([document.fonts.load(FONT), new Promise((done) => setTimeout(done, 3000))]).catch(() => {}).then(() => { letter(); measure(); return rehearse(); }).then((can) => { if (!can) giveUp(); }).finally(() => {
+    ready = true;
+    if (!("static" in root.dataset)) { blank = false; paint(0); wake(); }
+    document.dispatchEvent(new Event("sceneready"));
+  });
 }
 
 function splitWords(p: HTMLElement) {
@@ -360,8 +312,9 @@ function splitWords(p: HTMLElement) {
 }
 function light(words: HTMLElement[], t: number) {
   words.forEach((w, i) => {
-    const on = clamp(t * (words.length + 5) / 5 - i / 5);
-    w.style.opacity = `${0.16 + 0.84 * on}`;
-    w.closest(".hl")?.classList.toggle("wait", on < 0.9);
+    const on = clamp(t * (words.length + 5) / 5 - i / 5), v = `${.16 + .84 * on}`;
+    if (w.style.opacity === v) return;
+    w.style.opacity = v;
+    w.closest(".hl")?.classList.toggle("wait", on < .9);
   });
 }
