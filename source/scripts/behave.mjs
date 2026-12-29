@@ -5,7 +5,7 @@ const url = process.argv[2], places = JSON.parse(readFileSync(new URL("../src/st
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl", "--enable-unsafe-swiftshader"] });
 let bad = 0;
 const ok = (name, pass, info = "") => { if (!pass) bad++; console.log(pass ? "ok  " : "FAIL", name, info); };
-const open = async (o = {}) => { const p = await (await b.newContext({ viewport: { width: 1366, height: 629 }, ...o })).newPage(); p.errors = []; p.on("pageerror", (e) => p.errors.push(e.message)); p.on("console", (m) => m.type() === "error" && p.errors.push(m.text())); await p.goto(url); if (o.javaScriptEnabled !== false) await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(1500); return p; };
+const open = async (o = {}) => { const { calm, ...rest } = o, p = await (await b.newContext({ viewport: { width: 1366, height: 629 }, ...rest })).newPage(); p.errors = []; if (calm) await p.addInitScript(() => { localStorage.motion ??= "off"; }); p.on("pageerror", (e) => p.errors.push(e.message)); p.on("console", (m) => m.type() === "error" && p.errors.push(m.text())); await p.goto(url); if (o.javaScriptEnabled !== false) await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(1500); return p; };
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 // Smooth scrolling takes a while: wait until the page has stood still for 200 ms.
@@ -65,7 +65,7 @@ const checks = [
     await p.evaluate(() => scrollBy({ top: innerHeight * 0.4, behavior: "instant" })); await p.waitForTimeout(700);
     ok(`${n} jobs change by click and by scroll, card fully shown`, got.join() === "0,1,2,0" && await now() === 2 && fits, got.join());
   }),
-  ...[{ javaScriptEnabled: false }, { reducedMotion: "reduce" }, { javaScriptEnabled: false, ...phone }].map((o) => async () => { const p = await open(o); const n = await p.locator(".job li").evaluateAll((l) => { const b = l.map((e) => e.getBoundingClientRect()); return b.filter((r, i) => r.height && getComputedStyle(l[i].parentElement).opacity === "1" && !b.some((q, k) => k < i && q.bottom > r.top + 1 && q.top < r.bottom - 1 && q.right > r.left + 1 && q.left < r.right - 1)).length; }); ok(`all nine points open ${JSON.stringify(o).slice(0, 40)}`, n === 9, n); }),
+  ...[{ javaScriptEnabled: false }, { calm: true }, { javaScriptEnabled: false, ...phone }].map((o) => async () => { const p = await open(o); const n = await p.locator(".job li").evaluateAll((l) => { const b = l.map((e) => e.getBoundingClientRect()); return b.filter((r, i) => r.height && getComputedStyle(l[i].parentElement).opacity === "1" && !b.some((q, k) => k < i && q.bottom > r.top + 1 && q.top < r.bottom - 1 && q.right > r.left + 1 && q.left < r.right - 1)).length; }); ok(`all nine points open ${JSON.stringify(o).slice(0, 40)}`, n === 9, n); }),
   ...[{}, phone].map((o) => async () => { const p = await open(o), lost = []; for (const f of [0, .3, .6, .9, 1.1]) { await p.evaluate((f) => scrollTo({ top: scrollY + document.querySelector("#agentgate").getBoundingClientRect().top + f * innerHeight, behavior: "instant" }), f); await p.waitForTimeout(2500);
     if (!await p.$$eval(".gate-stage .actions a", (as) => as.length === 2 && as.every((a) => { const r = a.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return a.contains(h) && +getComputedStyle(a.parentElement).opacity > .95; }))) lost.push(f); } ok(`${o.isMobile ? "phone" : "desktop"} AgentGate links stay through the gate run`, !lost.length, lost.join()); }),
   async () => {
@@ -107,7 +107,7 @@ const checks = [
     ok(`${n} motion button: off and on match a fresh page`, off !== full && off === fresh && on === full && again === full && checked === "false" && !hidden.length && !p.errors.length, [full, off, fresh, on, again, ...hidden, ...p.errors].join(" "));
   })),
   async () => {
-    const p = await open({ reducedMotion: "reduce" }), bad = [];
+    const p = await open({ calm: true }), bad = [];
     for (let w = 280; w <= 2000; w += 40) {
       await p.setViewportSize({ width: w, height: 700 });
       bad.push(...await p.evaluate(() => {
@@ -120,14 +120,15 @@ const checks = [
     ok("nothing in the bar or the menu overlaps, from 280 to 2000 px", !bad.length, bad.slice(0, 4).join(", "));
   },
   async () => {
-    const p = await open({ reducedMotion: "reduce" }), state = () => p.evaluate(() => [document.querySelector(".switch.motion").ariaChecked, "calm" in document.documentElement.dataset].join()), first = await state();
+    const asked = await open({ reducedMotion: "reduce" }); ok("motion is on by default, also when the device asks for less", await asked.evaluate(() => !("calm" in document.documentElement.dataset) && document.querySelector(".switch.motion").ariaChecked === "true"));
+    const p = await open({ calm: true }), state = () => p.evaluate(() => [document.querySelector(".switch.motion").ariaChecked, "calm" in document.documentElement.dataset].join()), first = await state();
     await p.click(".switch.motion"); const chosen = await state(); await p.reload(); await p.waitForFunction(() => !document.documentElement.dataset.loading); await p.waitForTimeout(500); const kept = await state();
     await p.focus(".switch.motion"); await p.keyboard.press("Space"); const key = await state(), q = await p.context().newPage(); await q.goto(url); const loader = await q.evaluate(() => document.documentElement.dataset.loading ?? "none");
-    ok("motion follows the device until chosen, stays chosen, works by key, off has no loader", first === "false,true" && chosen === "true,false" && kept === chosen && key === first && loader === "none", [first, chosen, kept, key, loader].join(" "));
+    ok("motion switch stays as chosen, works by key, off has no loader", first === "false,true" && chosen === "true,false" && kept === chosen && key === first && loader === "none", [first, chosen, kept, key, loader].join(" "));
   },
   // A tapped layer hops and lies still again; a broken one also turns red. A finger that scrolls taps nothing.
-  ...[["hero", {}], ["hero", phone], ["contact", {}], ["contact", phone], ["why", {}], ["hero", { reducedMotion: "reduce" }]].map(([place, o]) => async () => {
-    const p = await open(o), quiet = !!o.reducedMotion;
+  ...[["hero", {}], ["hero", phone], ["contact", {}], ["contact", phone], ["why", {}], ["hero", { calm: true }]].map(([place, o]) => async () => {
+    const p = await open(o), quiet = !!o.calm;
     await p.evaluate((s) => scrollTo({ top: s === "hero" ? 0 : s === "contact" ? 1e7 : document.querySelector("#why").offsetTop + innerHeight * .25, behavior: "instant" }), place); await p.waitForTimeout(3000);
     await p.evaluate(() => { window.where = () => { let r; document.querySelector("#scene").dispatchEvent(new CustomEvent("where", { detail: (at, radius) => { r = { at, radius }; } })); return r; }; });
     const { at, radius } = await p.evaluate(() => where()), free = [];
@@ -182,8 +183,8 @@ const checks = [
     for (const n of ["prooffit", "reader", "guardnet", "fraud"]) { const q = await (await b.newContext({ viewport: { width: 1366, height: 629 } })).newPage(); await q.goto(`${url}#${n}`); await q.waitForTimeout(1500); ok(`direct link to #${n}`, await q.evaluate((n) => { const r = document.querySelector(`section.${n} h2`).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 40 && r.bottom < innerHeight; }, n)); await q.close(); }
     await p.focus(".guardnet .button"); await p.keyboard.press("Shift+Tab"); await still(p); ok("tabbing back brings Research Reader back", await fits("reader") && await p.evaluate(() => !!document.activeElement.closest(".reader")));
   },
-  ...[{ reducedMotion: "reduce" }, phone].map((o) => async () => { const p = await open(o); ok(`projects stay stacked ${JSON.stringify(o).slice(0, 26)}`, await p.evaluate(() => !document.querySelector(".sideways"))); }),
-  ...[{}, { reducedMotion: "reduce" }].map((o) => async () => {
+  ...[{ calm: true }, phone].map((o) => async () => { const p = await open(o); ok(`projects stay stacked ${JSON.stringify(o).slice(0, 26)}`, await p.evaluate(() => !document.querySelector(".sideways"))); }),
+  ...[{}, { calm: true }].map((o) => async () => {
     const p = await open(o); await p.mouse.move(600, 300);
     const go = (dy) => p.evaluate(() => { window.ys = []; const t0 = performance.now(), f = () => { ys.push(scrollY); if (performance.now() - t0 < 1400) requestAnimationFrame(f); }; f(); }).then(() => p.mouse.wheel(0, dy)).then(() => p.waitForTimeout(1500)).then(() => p.evaluate(() => ys));
     const down = await go(240), steps = new Set(down.map(Math.round)).size, up = await go(-240);
@@ -192,12 +193,12 @@ const checks = [
     ok(`wheel moves the page the right distance and gives way to links ${JSON.stringify(o)}`, Math.round(down.at(-1)) === 240 && Math.round(up.at(-1)) === 0 && down.every((y, i) => !i || y >= down[i - 1]) && link, [down.at(-1), up.at(-1), steps + " steps", link].join());
   }),
   async () => { const p = await open({ javaScriptEnabled: false }); ok("complete without script", (await p.locator("main").innerText()).includes("5 of 5") && await p.locator("#contact .email a").isVisible()); },
-  async () => { const p = await open({ reducedMotion: "reduce" }); ok("reduced motion has no errors", !p.errors.length, p.errors.join(" | ")); },
+  async () => { const p = await open({ calm: true }); ok("reduced motion has no errors", !p.errors.length, p.errors.join(" | ")); },
   ...[320, 390, 820, 1366, 1440, 1920].map((w) => async () => { const p = await open({ viewport: { width: w, height: w < 600 ? 844 : 800 } }); const r = await p.evaluate(async () => { const over = document.documentElement.scrollWidth - innerWidth; scrollTo({ top: 1e7, behavior: "instant" }); await new Promise((r) => setTimeout(r, 900)); return { over, gap: Math.round(document.querySelector("#contact").getBoundingClientRect().bottom - innerHeight) }; }); ok(`${w} wide: no sideways scroll, ends at contact`, r.over <= 0 && Math.abs(r.gap) <= 1, JSON.stringify(r)); }),
 ];
 // Four at a time: the next one starts as soon as one ends.
-// ONLY=tap runs just the checks whose code has that word, SKIP=40 leaves out the first 40, TABS=1 one after the other.
+// ONLY=tap runs just the checks whose code has that word, SKIP=40 leaves out the first 40, TABS=1 one after the other, PART=1/2 every second one.
 if (process.env.ONLY) checks.splice(0, Infinity, ...checks.filter((c) => c.toString().includes(process.env.ONLY)));
-checks.splice(0, +(process.env.SKIP ?? 0)); console.log(`${checks.length} checks`);
+checks.splice(0, +(process.env.SKIP ?? 0)); if (process.env.PART) { const [k, of] = process.env.PART.split("/").map(Number); checks.splice(0, Infinity, ...checks.filter((_, i) => i % of === k - 1)); } console.log(`${checks.length} checks`);
 try { await Promise.all(Array.from({ length: +(process.env.TABS ?? 4) }, async () => { for (let c; (c = checks.shift());) await c().catch((e) => ok("check crashed", false, e.message.slice(0, 200))); })); } finally { await b.close(); }
 process.exit(bad ? 1 : 0);

@@ -28,13 +28,24 @@ export function initScene() {
   const top = (el: Element) => el.getBoundingClientRect().top;
   const labels = [...names.querySelectorAll("span")], lines = [...names.querySelectorAll("line")], ends = [...names.querySelectorAll("circle")];
   // On a screen larger than a laptop the scene is laid out as on a laptop and drawn U times larger, so the parts are always seen from the same distance.
-  let W = 1, H = 1, U = 1, full = 1, L!: Layout, ratio = 1, titleTop = 0;
+  let W = 1, H = 1, U = 1, full = 1, tallest = 0, L!: Layout, ratio = 1, titleTop = 0;
+  /** The canvas reaches past the screen by this much above and below, and starts at `start` on the page (or is pinned to the screen). `lift`: from its top to the top of the screen. */
+  let spare = 0, start = 0, lift = 0, pinned = false;
+  const strip = $(".run"), jobs = roller.closest<HTMLElement>(".jobs");
+  /** Between two of our frames the browser scrolls by itself, on a phone often twice (Low Power Mode draws scripts at 30 a second). What belongs to the page must go with it, what is pinned must not. */
+  function ride(pin: boolean) {
+    // Never past the end of the page, or the page would grow.
+    const y = scrollY, to = pin ? 0 : clamp(y - spare, 0, Math.max(0, document.body.offsetHeight - tallest));
+    lift = pin ? spare : y - to;
+    if (pin !== pinned) { pinned = pin; canvas.toggleAttribute("data-pin", pin); }
+    if (to !== start) { start = to; canvas.style.translate = to ? `0 ${to}px` : ""; }
+  }
   /** During the way in the loader makes the whole page smaller, so nothing can be measured. */
   const shrunk = () => !!root.dataset.loading && Math.abs(canvas.getBoundingClientRect().width - canvas.clientWidth) > 1;
   function measure() {
     if (shrunk() && W > 1) return;
     // Not when only the address bar comes or goes: the canvas keeps its size then, and its sharpness too.
-    if (W !== canvas.clientWidth || full !== canvas.clientHeight) { W = canvas.clientWidth; full = canvas.clientHeight; ratio = sharpness(); }
+    if (W !== canvas.clientWidth || tallest !== canvas.clientHeight) { W = canvas.clientWidth; tallest = canvas.clientHeight; full = tallest / 1.3; spare = (tallest - full) / 2; ratio = sharpness(); }
     H = stage.offsetHeight; U = Math.max(1, Math.min(W / 1366, H / 629));
     const quiet = calm.matches, above = top(blocked), h = top(hero), w = top(whyStage), g = top(stage), end = contact.getBoundingClientRect().bottom - H, p = why.querySelector("p")!, result = (n: string) => from(around(...[...stage.querySelectorAll(`[data-result="${n}"] > *`)].map(text)), g);
     if (above > 0) titleTop = top(blocked.querySelector("h2")!) - above; else titleTop ||= .24 * H;
@@ -127,6 +138,8 @@ export function initScene() {
     canvas.toggleAttribute("data-near", flood > 0 && gateOn);
 
     moving = stand(go, dusk) || moving;
+    const box = side.on ? strip.getBoundingClientRect() : null, stuck = !!jobs && inView(roller) && getComputedStyle(jobs).position === "sticky" && Math.abs(top(jobs) - parseFloat(getComputedStyle(jobs).top)) < 1;
+    ride(!small && !quiet && ((whyTop <= .5 && whySection + why.offsetHeight >= H && whyOn) || (gateTop <= .5 && blockedTop > -.25 * H) || flood > 0 && gateOn || (!!box && box.top <= .5 && box.bottom >= innerHeight) || stuck));
 
     if (contactOn) {
       const t = go(come, seg(.94 * H - end.top, 0, .94 * H - Math.max(0, full - H) - 2)), touch = go(airy, over && held >= 0 && act === "contact" ? 1 : 0);
@@ -143,7 +156,7 @@ export function initScene() {
   /** Where a part is on the screen. */
   const on = (m: Part, local?: number[]) => { const c = screen(L, m, local); return { x: c.x * U, y: c.y * U, r: c.r * U }; };
   function render(flat: boolean) {
-    const near = (m: Part) => { const c = on(m), r = c.r * 2.2 + 40; return c.x > -r && c.x < W + r && c.y > -r && c.y < full + r; };
+    const near = (m: Part) => { const c = on(m), r = c.r * 2.2 + 40; return c.x > -r && c.x < W + r && c.y > -r - spare && c.y < full + r + spare; };
     const list = flat ? [] : groups.flatMap((g) => (g.name === "gate" ? g.list : g.list.filter((m) => m.index >= COUNT && m.index < 30 ? true : near(m)))).slice(0, 28);
     if (!list.length && blank) return;
     blank = !list.length;
@@ -151,7 +164,7 @@ export function initScene() {
   }
   function put(list: Part[], from: Group[], night: number) {
     build(list);
-    draw!(list, { night, sun: SUN, patches: from.flatMap((g) => g.patches), size: { w: W / U, h: full / U, stage: H / U, ratio: ratio * U } });
+    draw!(list, { night, sun: SUN, patches: from.flatMap((g) => g.patches), size: { w: W / U, h: tallest / U, stage: H / U, ratio: ratio * U, lift: lift / U } });
   }
 
   /** Draws every act once, unseen, so nothing is built or loaded while somebody scrolls, and settles the sharpness by the heaviest one. False if the device is too slow for all of it. */
@@ -235,7 +248,8 @@ export function initScene() {
   let frame = 0, before = 0, slow = 0, ready = false;
   function tick(now: number) {
     const gap = before ? now - before : 16.7;
-    if (before && !root.dataset.loading && gap < 200) slow = Math.max(0, slow + (gap > 24 ? 1 : -1));
+    if (before && !root.dataset.loading && gap < 200) slow = Math.max(0, slow + (gap > 45 ? 1 : -1));
+    // Slow is under 22 frames a second: a phone in Low Power Mode draws a steady 30, and keeps its motion.
     // Frames stay slow: no more motion by itself. The picture stays as sharp as it is.
     if (slow > 24) lazy = true;
     before = now;

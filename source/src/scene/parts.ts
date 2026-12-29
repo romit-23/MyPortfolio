@@ -12,8 +12,8 @@ export type Part = { index: number; p: Vec; q: Vec; s: number; b?: Vec; by?: Vec
 export type Layer = Part & { kind: number; broken: boolean; cut: Vec; hurt: number; touch: number; swell: number; flat: number; pulse?: number; h: number; studs: Stud[]; rank: number; red: number };
 /** A soft patch of shadow or light: its middle and two half axes. A negative core cuts a clean hole. */
 export type Patch = { p: Vec; x: Vec; y: Vec; tint: Vec; core: number; by?: Vec };
-/** `sharp`: canvas pixels for one CSS pixel, sharpness() if left out. `size` is in CSS pixels; `stage` is the height the picture is centred in, when the canvas is taller. */
-export type Look = { night: number; sun: Vec; patches?: Patch[]; black?: boolean; fog?: number; sweep?: Vec; sharp?: number; size?: { w: number; h: number; stage: number; ratio: number } };
+/** `sharp`: canvas pixels for one CSS pixel, sharpness() if left out. `size` is in CSS pixels; `stage` is the height the picture is centred in, when the canvas is taller; `lift` is how far below the top of the canvas that stage starts. */
+export type Look = { night: number; sun: Vec; patches?: Patch[]; black?: boolean; fog?: number; sweep?: Vec; sharp?: number; size?: { w: number; h: number; stage: number; ratio: number; lift?: number } };
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t, seg = (x: number, a: number, b: number) => clamp((x - a) / (b - a)), ease = (x: number) => x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;
 const random = (seed: number) => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const COUNT = 15, EYE = 1900;                             // distance of the camera, in CSS pixels: at z = 0 one unit is one pixel
@@ -253,7 +253,7 @@ export function solid(canvas: HTMLCanvasElement) {
   const place = new Float32Array(PLACES * 4), rot = new Float32Array(PLACES * 9), over = new Float32Array(PLACES * 4), cuts = new Float32Array(PLACES * 4), slide = new Float32Array(PLACES * 2), tex = gl.createTexture(); let age = -1;
   gl.bindTexture(gl.TEXTURE_2D, tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return (list: Part[], o: Look) => {
-    const { w: W, h: H, stage, ratio: d } = o.size ?? { w: innerWidth, h: innerHeight, stage: innerHeight, ratio: o.sharp ?? sharpness() }, up = (H - stage) / 2, w = Math.round(W * d), h = Math.round(H * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const { w: W, h: H, stage, ratio: d, lift = 0 }: NonNullable<Look["size"]> = o.size ?? { w: innerWidth, h: innerHeight, stage: innerHeight, ratio: o.sharp ?? sharpness() }, up = (H - stage) / 2 - lift, w = Math.round(W * d), h = Math.round(H * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     if (age !== sheetAge) { age = sheetAge; gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet); gl.generateMipmap(gl.TEXTURE_2D); }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, o.black ? 1 : 0); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE); gl.useProgram(patch.p); gl.bindVertexArray(flat); gl.uniform2f(patch.u("view"), W, H); gl.uniform1f(patch.u("eye"), EYE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);

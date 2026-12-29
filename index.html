@@ -18,19 +18,19 @@
 { const h = document.documentElement; let t; h.classList.add("js"); try { t = localStorage.theme } catch {}
   h.dataset.theme = t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   let m; try { m = localStorage.motion } catch {}
-  if (m === "on" || m === "off" ? m === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches) h.dataset.calm = "";
-  // The loader plays once a visit, only at the top of the page and only if motion is welcome.
+  if (m === "off") h.dataset.calm = "";
+  // The loader plays once a visit, only at the top of the page and only if motion is on.
   let seen; try { seen = sessionStorage.opened } catch {}
   if (!seen && !location.hash && !("calm" in h.dataset)) h.dataset.loading = "wait"; }
 </script>
-  <script type="module" crossorigin src="./assets/index-DOacT1Rg.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DDow4Xrl.css">
+  <script type="module" crossorigin src="./assets/index-CC51p_pd.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CYer98ty.css">
 </head>
 <body>
 <div class="loader" aria-hidden="true"><div class="film"><img alt="" width="1620" height="1620"><img class="lit" alt="" width="1620" height="1620"></div><canvas></canvas><span class="loader-name">Romit Addagatla</span></div>
 <script>if (document.documentElement.dataset.loading) { const film = document.querySelector(".film img"); film.fetchPriority = "high"; film.onload = () => { film.className = "in"; }; film.src = "./loader/closed.webp"; }</script>
 <a class="skip-link" href="#main">Skip to content</a>
-<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
 <header class="top">
   <a class="name" href="#top">Romit Addagatla</a>
   <button class="menu-button" type="button" popovertarget="menu">Menu</button>

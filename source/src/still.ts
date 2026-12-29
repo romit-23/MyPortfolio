@@ -4,6 +4,10 @@ import places from "./still.json";
 
 /** Without WebGL the layers are pictures: the one that is tapped swells a little and settles. Places come from scripts/still.mjs. */
 export function initStill() {
+  // Without WebGL the gate's run is not drawn: its result counts itself in when it is reached.
+  const result = document.querySelector<HTMLElement>(".gate-result")!;
+  result.classList.add("unseen");
+  new IntersectionObserver((seen, watch) => { if (!seen.some((s) => s.isIntersecting)) return; watch.disconnect(); result.classList.replace("unseen", "count"); }, { rootMargin: "0px 0px -15%" }).observe(result);
   onTap((x, y, touch) => {
     if (!("static" in document.documentElement.dataset) || calm.matches) return;
     for (const still of document.querySelectorAll<HTMLElement>(".still")) {

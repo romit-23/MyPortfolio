@@ -1,7 +1,12 @@
-/* The canvas is as tall as the largest viewport, so a phone's address bar never rescales the picture. */
-#scene { height: 100vh; height: 100lvh; }
-/* Going up with the page, the parts pass out of sight before they reach the navigation. */
-#scene:not([data-near]) { mask-image: linear-gradient(transparent 3.4rem, #000 5rem); }
+/* The canvas is the largest viewport and 15% more above and below, so a phone's address bar never rescales the picture.
+   It lies on the page and is scrolled by the browser together with the words (src/scene/index.ts moves it along). Only while a scene is pinned to the screen, the canvas is too. */
+#scene { height: 130vh; height: 130lvh; }
+#scene[data-pin] { position: fixed; top: -15vh; top: -15lvh; }
+/* Going up with the page, the parts pass out of sight before they reach the navigation. A veil in the colour of the ground, because a mask on the canvas would scroll with it. It reaches past the top for phones that show the page behind the status bar. */
+.veil { display: none; position: fixed; z-index: 0; inset: -8rem 0 auto; height: 13rem; background: var(--bg); pointer-events: none; transition: background-color .5s var(--ease); -webkit-mask-image: linear-gradient(#000 11.4rem, transparent); mask-image: linear-gradient(#000 11.4rem, transparent); }
+html[data-scene]:not([data-static]) .veil { display: block; }
+[data-calm] .veil { transition: none; }
+#scene[data-near] + .veil { visibility: hidden; }
 
 /* The canvas is already red a little before the page ground is, so the words must be dark by then. */
 body[data-flood] { --fg: #160501; --mute: #160501; }
@@ -116,6 +121,13 @@ html.js:not([data-static]) .gate-note { position: absolute; left: var(--col8); r
 [data-static] .gate-result > div::before, html:not(.js) .gate-result > div::before { content: ""; width: 5em; height: 1em; margin-bottom: 1.5rem; font-size: clamp(1.5rem, 2.6vw, 2.75rem); background: var(--ball-red) 0 0 / 1em 1em; }
 [data-static] .gate-result [data-result="passed"]::before, html:not(.js) .gate-result [data-result="passed"]::before { width: 10em; background: var(--steel) 0 0 / 1em 1em; }
 [data-static] .gate-note, html:not(.js) .gate-note { margin-top: 2rem; }
+/* The pictures move a little too: they float, and the five and the ten are counted in one by one when they are reached (src/still.ts). */
+[data-static]:not([data-calm]) .still { animation: float 3.6s ease-in-out infinite alternate; }
+@keyframes float { from { translate: 0 .45rem; } to { translate: 0 -.45rem; } }
+[data-static]:not([data-calm]) .gate-result.unseen > div::before { width: 0; }
+[data-static]:not([data-calm]) .gate-result.count > div::before { animation: count 1.1s steps(5) backwards; }
+[data-static]:not([data-calm]) .gate-result.count > [data-result="passed"]::before { animation-duration: 1.6s; animation-delay: .9s; animation-timing-function: steps(10); }
+@keyframes count { from { width: 0; } }
 /* The red arrives behind words that are already in place, so the screen is never empty. */
 html.js:not([data-static], [data-calm]) .blocked { margin-top: -50vh; margin-top: -50svh; }
 html.js:not([data-static], [data-calm]) .blocked:not(.shown) .blocked-in { opacity: 0; }

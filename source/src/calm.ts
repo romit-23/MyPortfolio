@@ -1,6 +1,5 @@
-/** Whether the page moves: what the visitor chose with the button, or else what the device asks for. `data-calm` is first set in the head of index.html. */
-const root = document.documentElement, system = matchMedia("(prefers-reduced-motion: reduce)");
-const stored = () => { try { return localStorage.motion as "on" | "off" | undefined; } catch { return undefined; } };
+/** Whether the page moves: always, until the visitor switches it off with the button. The device setting is not followed (Romit's choice). `data-calm` is first set in the head of index.html. */
+const root = document.documentElement;
 
 export const calm = { get matches() { return "calm" in root.dataset; } };
 /** `early` is for the parts that change the height of the page: the sideways run finds its place again after them. */
@@ -28,5 +27,4 @@ export function initCalm(button: HTMLElement) {
     try { localStorage.motion = on ? "off" : "on"; } catch { /* private mode: the choice lasts for this page */ }
     apply(on);
   });
-  system.addEventListener("change", () => { if (!stored()) apply(system.matches); });
 }
